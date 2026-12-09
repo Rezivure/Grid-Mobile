@@ -1,18 +1,35 @@
+import 'dart:convert';
 import 'dart:math' as math;
 
+import 'package:crypto/crypto.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../utilities/lat_lng_validation.dart';
 import 'location_update.dart';
 
 /// Final privacy check used by every location sender, including headless work.
-/// Each isolate starts paused until it can confirm that the device is away.
+/// Departure evidence survives the native worker's 30-second idle shutdown.
 class LocationSharingGuard {
-  LocationSharingGuard({DateTime Function()? now}) : _now = now ?? DateTime.now;
+  LocationSharingGuard({
+    DateTime Function()? now,
+    Future<SharedPreferences> Function()? preferences,
+  })  : _now = now ?? DateTime.now,
+        _preferences = preferences ?? SharedPreferences.getInstance;
 
   static final instance = LocationSharingGuard();
+  static const _settingsKey = 'home_pause_settings_v1';
+  static const _barrierKey = 'home_pause_barrier_v1';
+  static const _evidenceKey = 'home_pause_departure_v1';
+  // Native Balanced/Light updates can be 15/30 minutes apart. Each new fix
+  // must still be <=2 minutes old; this limit only joins sparse observations.
+  static const _evidenceLifetime = Duration(minutes: 45);
+
   final DateTime Function() _now;
+  final Future<SharedPreferences> Function() _preferences;
   void Function(bool)? onHomePauseChanged;
+  Future<void> _pending = Future.value();
+  int _entryGeneration = 0;
+  bool _revocationPending = false;
 
   bool _enabled = false;
   bool _paused = false;
@@ -21,32 +38,48 @@ class LocationSharingGuard {
   double? _latitude;
   double? _longitude;
   double? _radius;
-  DateTime? _lastObservation;
-  DateTime? _outsideSince;
 
   bool get pausedAtHome => _enabled && _paused;
 
-  Future<void> refresh() async {
-    final prefs = await SharedPreferences.getInstance();
+  Future<T> _serial<T>(Future<T> Function() action) {
+    final next = _pending.then((_) => action());
+    _pending = next.then<void>((_) {}, onError: (Object _, StackTrace __) {});
+    return next;
+  }
+
+  Future<void> refresh() => _serial(() async {
+        await _readSettings();
+      });
+
+  Future<SharedPreferences> _readSettings() async {
+    final prefs = await _preferences();
     // Headless and UI isolates have separate SharedPreferences caches.
     await prefs.reload();
     _incognito = prefs.getBool('incognito_mode') ?? false;
     final enabled = prefs.getBool('auto_pause_at_home_enabled') ?? false;
     final raw = prefs.getString('home_location');
     final radius = prefs.getDouble('home_radius') ?? 25;
-    final settings = '$enabled|$raw|$radius';
-    if (_settings == settings) return;
-    _settings = settings;
-    _enabled = enabled;
-    final parts = raw?.split(',');
-    _latitude = parts?.length == 2 ? double.tryParse(parts![0]) : null;
-    _longitude = parts?.length == 2 ? double.tryParse(parts![1]) : null;
-    _radius = radius.isFinite && radius > 0 ? math.max(50, radius) : null;
-    _lastObservation = null;
-    _outsideSince = null;
-    // Enabling at home must not wait for a native ENTER event. Missing or
-    // invalid saved coordinates also fail closed until settings are repaired.
-    _setPaused(enabled);
+    final settings = _settingsFingerprint(prefs);
+    if (_revocationPending) await _revoke(prefs);
+    if (_settings != settings) {
+      _settings = settings;
+      _enabled = enabled;
+      final parts = raw?.split(',');
+      _latitude = parts?.length == 2 ? double.tryParse(parts![0]) : null;
+      _longitude = parts?.length == 2 ? double.tryParse(parts![1]) : null;
+      _radius = radius.isFinite && radius > 0 ? math.max(50, radius) : null;
+      // No native ENTER is needed to pause after enabling or changing home.
+      _setPaused(enabled);
+    }
+    if (prefs.getString(_settingsKey) != settings) {
+      // A separate token prevents a late outside writer from restoring old
+      // evidence after another isolate pauses or changes privacy settings.
+      await _revoke(prefs);
+      if (!await prefs.setString(_settingsKey, settings)) {
+        throw StateError('Could not save home sharing settings');
+      }
+    }
+    return prefs;
   }
 
   void _setPaused(bool value) {
@@ -54,37 +87,62 @@ class LocationSharingGuard {
     onHomePauseChanged?.call(pausedAtHome);
   }
 
-  /// ENTER is useful evidence to pause. EXIT alone never resumes sharing:
-  /// indoor GPS errors can emit an exit while the device remains at home.
-  void onHomeEntry() {
-    if (!_enabled) return;
-    _outsideSince = null;
-    _setPaused(true);
+  Future<void> _revoke(SharedPreferences prefs) async {
+    _revocationPending = true;
+    _setPaused(_enabled);
+    final random = math.Random.secure();
+    final token = List.generate(4, (_) => random.nextInt(1 << 32)).join('-');
+    if (!await prefs.setString(_barrierKey, token)) {
+      throw StateError('Could not save home pause');
+    }
+    _revocationPending = false;
   }
 
-  /// [observe] is false for queued payloads: old locations must not decide
-  /// whether the device is currently at home or count as an exit confirmation.
-  Future<bool> allows(LocationUpdate fix, {bool observe = true}) async {
-    try {
-      await refresh();
-    } catch (_) {
-      // A storage error must not turn a privacy setting into permission.
-      return false;
-    }
+  /// ENTER pauses immediately and revokes persisted departure evidence.
+  /// EXIT alone never resumes sharing: indoor errors can trigger a false exit.
+  Future<void> onHomeEntry() {
+    _entryGeneration++;
+    _setPaused(true);
+    return _serial(() async {
+      final prefs = await _readSettings();
+      if (_enabled) await _revoke(prefs);
+    });
+  }
+
+  /// Queued payloads cannot create departure evidence or refresh its age.
+  Future<bool> allows(LocationUpdate fix, {bool observe = true}) {
+    final generation = _entryGeneration;
+    return _serial(() async {
+      try {
+        if (generation != _entryGeneration) return false;
+        return await _allows(fix, observe: observe, generation: generation);
+      } catch (_) {
+        // Storage errors must not turn a privacy setting into permission.
+        _setPaused(_enabled);
+        return false;
+      }
+    });
+  }
+
+  Future<bool> _allows(
+    LocationUpdate fix, {
+    required bool observe,
+    required int generation,
+  }) async {
+    final prefs = await _readSettings();
     if (_incognito) return false;
     if (!_valid(fix)) {
-      if (_enabled && observe) {
-        _outsideSince = null;
-        _setPaused(true);
-      }
+      if (_enabled && observe) await _revoke(prefs);
       return false;
     }
-    if (!_enabled) return true;
+    if (!_enabled) {
+      return _settingsAreCurrent(prefs,
+          settings: _settings,
+          barrier: prefs.getString(_barrierKey),
+          generation: generation);
+    }
     if (fix.accuracy > 100) {
-      if (observe) {
-        _outsideSince = null;
-        _setPaused(true);
-      }
+      if (observe) await _revoke(prefs);
       return false;
     }
     if (_latitude == null ||
@@ -94,32 +152,92 @@ class LocationSharingGuard {
       return false;
     }
 
-    final distance = _distance(fix.latitude, fix.longitude);
-    final safelyOutside = distance - fix.accuracy > _radius! + 50;
     if (observe) {
       final age = _now().difference(fix.timestamp);
       if (age.isNegative || age > const Duration(minutes: 2)) return false;
-      if (_lastObservation == null ||
-          fix.timestamp.isAfter(_lastObservation!)) {
-        _lastObservation = fix.timestamp;
-        if (!safelyOutside) {
-          _outsideSince = null;
-          _setPaused(true);
-        } else if (_paused) {
-          final first = _outsideSince;
-          if (first == null ||
-              fix.timestamp.difference(first) > const Duration(minutes: 10)) {
-            _outsideSince = fix.timestamp;
-          } else if (fix.timestamp.difference(first) >=
-              const Duration(seconds: 30)) {
-            _setPaused(false);
-          }
-        }
-      }
     }
-    // Also inspect the payload itself: a location queued at home must never
-    // be replayed after the user leaves, even when the current state is away.
-    return !_paused && safelyOutside;
+    final safelyOutside =
+        _distance(fix.latitude, fix.longitude) - fix.accuracy > _radius! + 50;
+    if (!safelyOutside) {
+      if (observe) await _revoke(prefs);
+      return false;
+    }
+
+    final barrier = prefs.getString(_barrierKey);
+    final settings = _settings;
+    final evidence = _readEvidence(prefs, barrier);
+    var confirmed = evidence?.confirmed ?? false;
+    if (observe && (evidence == null || fix.timestamp.isAfter(evidence.last))) {
+      final first = evidence?.first ?? fix.timestamp;
+      confirmed = confirmed ||
+          fix.timestamp.difference(first) >= const Duration(seconds: 30);
+      final saved = jsonEncode({
+        'settings': settings,
+        'barrier': barrier,
+        'first': first.millisecondsSinceEpoch,
+        'last': fix.timestamp.millisecondsSinceEpoch,
+        'confirmed': confirmed,
+      });
+      if (!await prefs.setString(_evidenceKey, saved)) return false;
+    }
+
+    // An ENTER or settings change can arrive while the evidence write waits.
+    // Recheck the independent token: a stale writer may replace evidence,
+    // but can never replace the token that makes that evidence invalid.
+    final unchanged = await _settingsAreCurrent(prefs,
+        settings: settings, barrier: barrier, generation: generation);
+    _setPaused(!confirmed || !unchanged);
+    return confirmed && unchanged;
+  }
+
+  String _settingsFingerprint(SharedPreferences prefs) => sha256
+      .convert(utf8.encode(
+        '${prefs.getBool('auto_pause_at_home_enabled') ?? false}|'
+        '${prefs.getString('home_location')}|'
+        '${prefs.getDouble('home_radius') ?? 25}|'
+        '${prefs.getBool('incognito_mode') ?? false}',
+      ))
+      .toString();
+
+  Future<bool> _settingsAreCurrent(
+    SharedPreferences prefs, {
+    required String? settings,
+    required String? barrier,
+    required int generation,
+  }) async {
+    await prefs.reload();
+    return prefs.getString(_barrierKey) == barrier &&
+        prefs.getString(_settingsKey) == settings &&
+        _settingsFingerprint(prefs) == settings &&
+        generation == _entryGeneration &&
+        !_revocationPending;
+  }
+
+  _DepartureEvidence? _readEvidence(SharedPreferences prefs, String? barrier) {
+    try {
+      final raw = prefs.getString(_evidenceKey);
+      if (raw == null || barrier == null) return null;
+      final data = jsonDecode(raw) as Map<String, dynamic>;
+      if (data['settings'] != _settings || data['barrier'] != barrier) {
+        return null;
+      }
+      final first = DateTime.fromMillisecondsSinceEpoch(data['first'] as int);
+      final last = DateTime.fromMillisecondsSinceEpoch(data['last'] as int);
+      final confirmed = data['confirmed'] as bool;
+      final age = _now().difference(last);
+      if (age.isNegative || age > _evidenceLifetime || first.isAfter(last)) {
+        return null;
+      }
+      if (confirmed && last.difference(first) < const Duration(seconds: 30)) {
+        return null;
+      }
+      if (!confirmed && _now().difference(first) > _evidenceLifetime) {
+        return null;
+      }
+      return _DepartureEvidence(first, last, confirmed);
+    } catch (_) {
+      return null;
+    }
   }
 
   bool _valid(LocationUpdate fix) =>
@@ -137,4 +255,11 @@ class LocationSharingGuard {
             math.pow(math.sin(dLng / 2), 2);
     return 6371000 * 2 * math.asin(math.sqrt(a.clamp(0, 1)));
   }
+}
+
+class _DepartureEvidence {
+  const _DepartureEvidence(this.first, this.last, this.confirmed);
+  final DateTime first;
+  final DateTime last;
+  final bool confirmed;
 }

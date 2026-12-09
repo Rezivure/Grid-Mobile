@@ -140,7 +140,10 @@ class HomeGeofenceService {
     if (event.geofence.id != _geofenceId) return;
     switch (event.transition) {
       case libre.GeofenceTransition.enter:
-        _sharingGuard.onHomeEntry();
+        unawaited(_sharingGuard.onHomeEntry().catchError((Object _) {
+          // The local pause is already set. Each send also fails closed if
+          // its own preference read or evidence write fails.
+        }));
         break;
       case libre.GeofenceTransition.exit:
         // Resume only after two accurate outside fixes. A platform exit can
