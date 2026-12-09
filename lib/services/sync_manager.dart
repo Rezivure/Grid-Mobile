@@ -406,10 +406,8 @@ class SyncManager with ChangeNotifier {
       for (var entry in syncUpdate.rooms!.join!.entries) {
         final roomId = entry.key;
         final joinedRoomUpdate = entry.value;
+        await _processRoomJoin(roomId, joinedRoomUpdate);
         await _processRoomMessages(roomId, joinedRoomUpdate);
-        if ((joinedRoomUpdate.state ?? []).isNotEmpty) {
-          await _processRoomJoin(roomId, joinedRoomUpdate);
-        }
       }
     }
     
@@ -881,91 +879,12 @@ class SyncManager with ChangeNotifier {
         print('[Sync Debug] Processing ${event.type} from ${event.senderId} in room $roomId');
       }
       
-      // Check for member events in timeline (when someone accepts an invite or leaves)
-      if (event.type == 'm.room.member' && event.stateKey != null) {
-        final membershipStatus = event.content['membership'] as String?;
-        final prevMembership = event.prevContent?['membership'] as String?;
-        
-        print("[SyncManager] Timeline member event: ${event.stateKey} from $prevMembership to $membershipStatus");
-        
-        // Handle member leave events
-        if (membershipStatus == 'leave' && event.stateKey != client.userID) {
-          print("[SyncManager] Detected ${event.stateKey} left room $roomId");
-          await _handleMemberLeave(roomId, event.stateKey);
-        }
-        // If someone just joined (accepted invite), send them our location
-        // prevMembership can be 'invite' or null (if we don't have previous state)
-        // BUT: Skip if this is us joining (we see our own join event)
-        else if (membershipStatus == 'join' && event.stateKey != client.userID) {
-          print("[SyncManager] Detected ${event.stateKey} joined room $roomId (prev: $prevMembership)");
-          
-          // Only send if they weren't already in the room
-          if (prevMembership != 'join') {
-            print("[SyncManager] User ${event.stateKey} is newly joined, sending avatar and initial location");
-            
-            // IMPORTANT: Send our avatar when they accept our invite (bidirectional exchange)
-            try {
-              final avatarService = AvatarAnnouncementService(client);
-              print("[Avatar Exchange] Timeline: Sending our avatar to ${event.stateKey} who just joined");
-              await avatarService.announceProfPicToRoom(roomId);
-              
-              // For groups, also send avatar state, group avatar, and map icons
-              final room = await roomRepository.getRoomById(roomId);
-              if (room != null && room.isGroup) {
-                // Send all member avatars
-                await avatarService.sendAvatarState(roomId, targetUserId: event.stateKey);
-                
-                // Send group avatar
-                print("[Avatar Exchange] Sending group avatar to new member");
-                await avatarService.announceGroupAvatarToRoom(roomId);
-                
-                // Send all map icons to new member
-                if (mapIconSyncService != null) {
-                  // Small delay to ensure the new member's session is ready
-                  Future.delayed(const Duration(seconds: 1), () async {
-                    if (_stopped) return;
-                    print('[MapIconSync] Timeline: Sending icon state to new member ${event.stateKey}');
-                    await mapIconSyncService!.sendIconState(roomId, targetUserId: event.stateKey);
-                  });
-                }
-              }
-            } catch (e) {
-              print("[Avatar Exchange] Error sending avatar in timeline event: $e");
-            }
-            
-            try {
-              final room = await roomRepository.getRoomById(roomId);
-              if (room != null) {
-                // Check sharing preferences for direct rooms
-                if (!room.isGroup) {
-                  final sharingPrefs = await sharingPreferencesRepository.getSharingPreferences(event.stateKey!, 'user');
-                  final isSharingEnabled = sharingPrefs?.activeSharing ?? true;
-                  
-                  if (isSharingEnabled) {
-                    print("[SyncManager] Sharing enabled for ${event.stateKey}, sending location to room $roomId");
-                    await locationManager?.grabLocationAndPing();
-                    await roomService.updateSingleRoom(roomId);
-                    print("[SyncManager] Successfully sent initial location to ${event.stateKey}");
-                  } else {
-                    print("[SyncManager] Sharing disabled for ${event.stateKey}, not sending location");
-                  }
-                } else {
-                  // For groups, always send
-                  print("[SyncManager] Group room, sending location to new member ${event.stateKey}");
-                  await locationManager?.grabLocationAndPing();
-                  await roomService.updateSingleRoom(roomId);
-                  print("[SyncManager] Successfully sent initial location to group member ${event.stateKey}");
-                }
-              } else {
-                print("[SyncManager] Warning: Room $roomId not found in local database");
-              }
-            } catch (e) {
-              print("[SyncManager] Error sending location on invite accept: $e");
-            }
-          }
-        }
+      // Incremental sync normally delivers accepted invites in the timeline,
+      // not the state block. Persist membership through the same handler.
+      if (event.type == EventTypes.RoomMember && event.stateKey != null) {
+        await _processMemberStateEvent(roomId, event);
       }
-      
+
       if (!_isActive) {
         // Queue message if app is in background
         print('[Sync Debug] App inactive, queuing event ${event.eventId}');
@@ -1126,6 +1045,18 @@ class SyncManager with ChangeNotifier {
   Future<void> _processMemberStateEvent(String roomId, MatrixEvent event) async {
     print("Processing member event: ${event.stateKey} with content: ${event.content}");
 
+    // Initial history can contain an old leave/invite followed by a later
+    // membership already applied by the SDK. Do not undo that newer state.
+    if (event.stateKey != null) {
+      final current = client.getRoomById(roomId)?.getState(
+        EventTypes.RoomMember, event.stateKey!,
+      );
+      if (current is MatrixEvent && current.eventId != event.eventId &&
+          current.originServerTs.isAfter(event.originServerTs)) {
+        return;
+      }
+    }
+
     final room = await roomRepository.getRoomById(roomId);
     if (room == null) return;
 
@@ -1210,6 +1141,34 @@ class SyncManager with ChangeNotifier {
 
       if (membershipStatus == 'join') {
         try {
+          // Update or create user profile
+          final existingUser = await userRepository.getUserById(event.stateKey!);
+          final gridUser = GridUser.GridUser(
+            userId: event.stateKey!,
+            displayName: event.content['displayname'] as String? ?? existingUser?.displayName,
+            avatarUrl: event.content['avatar_url'] as String? ?? existingUser?.avatarUrl,
+            lastSeen: existingUser?.lastSeen ?? DateTime.now().toIso8601String(),
+            profileStatus: existingUser?.profileStatus,
+          );
+          await userRepository.insertUser(gridUser);
+
+          // Update relationship — this is the join handler, so mark joined
+          // (repo now defaults to 'invite', which would be wrong here).
+          await userRepository.insertUserRelationship(
+            event.stateKey!,
+            roomId,
+            !room.isGroup, // isDirect
+            membershipStatus: 'join',
+          );
+
+          // Update UI based on room type
+          if (room.isGroup) {
+            groupsBloc.add(UpdateGroup(roomId));
+          } else {
+            print("Direct room join detected, refreshing contacts");
+            contactsBloc.add(RefreshContacts());
+          }
+
           // Check if this is a new member joining (not us)
           final prevMembership = event.prevContent?['membership'] as String?;
           print("[SyncManager] Member state change: ${event.stateKey} from $prevMembership to $membershipStatus");
@@ -1305,33 +1264,6 @@ class SyncManager with ChangeNotifier {
             }
           }
           
-          // Update or create user profile
-          final profileInfo = await client.getUserProfile(event.stateKey!);
-          final gridUser = GridUser.GridUser(
-            userId: event.stateKey!,
-            displayName: profileInfo.displayname,
-            avatarUrl: profileInfo.avatarUrl?.toString(),
-            lastSeen: DateTime.now().toIso8601String(),
-            profileStatus: "",
-          );
-          await userRepository.insertUser(gridUser);
-
-          // Update relationship — this is the join handler, so mark joined
-          // (repo now defaults to 'invite', which would be wrong here).
-          await userRepository.insertUserRelationship(
-            event.stateKey!,
-            roomId,
-            !room.isGroup, // isDirect
-            membershipStatus: 'join',
-          );
-
-          // Update UI based on room type
-          if (room.isGroup) {
-            groupsBloc.add(UpdateGroup(roomId));
-          } else {
-            print("Direct room join detected, refreshing contacts");
-            contactsBloc.add(RefreshContacts());
-          }
         } catch (e) {
           print('Error updating user profile for ${event.stateKey}: $e');
         }
@@ -1473,10 +1405,8 @@ class SyncManager with ChangeNotifier {
         if (timelineEventCount > 0) {
           print('[Sync Debug] Room $roomId has $timelineEventCount timeline events to process');
         }
+        await _processRoomJoin(roomId, joinedRoomUpdate);
         await _processRoomMessages(roomId, joinedRoomUpdate);
-        if ((joinedRoomUpdate.state ?? []).isNotEmpty) {
-          await _processRoomJoin(roomId, joinedRoomUpdate);
-        }
       }
     }
     
@@ -1484,7 +1414,7 @@ class SyncManager with ChangeNotifier {
 
     for (var room in client.rooms) {
       if (room.membership == Membership.join) {
-        initialProcessRoom(room);
+        await initialProcessRoom(room);
       }
     }
 
@@ -1499,7 +1429,13 @@ class SyncManager with ChangeNotifier {
       return;
     }
 
-    await processJoinedRoom(room);
+    try {
+      await processJoinedRoom(room);
+    } catch (e) {
+      // Keep saved contacts and continue with other rooms. Sync can retry
+      // this room when its member list becomes available.
+      Logs().w('Could not initialize room ${room.id}: $e');
+    }
   }
 
   Future<void> processJoinedRoom(Room room) async {
@@ -1513,15 +1449,14 @@ class SyncManager with ChangeNotifier {
     final existingRoom = await roomRepository.getRoomById(room.id);
 
     final isDirect = isDirectRoom(room.name ?? '');
+    final participants = await room.requestParticipants();
     final customRoom = GridRoom.Room(
       roomId: room.id,
       name: room.name ?? 'Unnamed Room',
       isGroup: !isDirect,
       lastActivity: DateTime.now().toIso8601String(),
       avatarUrl: room.avatar?.toString(),
-      members: isDirect 
-          ? room.getParticipants().map((p) => p.id).toList()
-          : (await room.requestParticipants()).map((p) => p.id).toList(),
+      members: participants.map((p) => p.id).toList(),
       expirationTimestamp: extractExpirationTimestamp(room.name ?? ''),
     );
 
@@ -1539,27 +1474,35 @@ class SyncManager with ChangeNotifier {
     final currentParticipants = customRoom.members;
     final existingParticipants = await roomRepository.getRoomParticipants(room.id);
 
-    await Future.wait(currentParticipants.map((participantId) async {
+    await Future.wait(participants.map((participant) async {
+      final participantId = participant.id;
       try {
-        // Fetch participant details using client.getUserProfile
-        final profileInfo = await client
-            .getUserProfile(participantId, timeout: const Duration(seconds: 8));
-
-        // Create or update the user in the database
-        final gridUser = GridUser.GridUser(
-          userId: participantId,
-          displayName: profileInfo.displayname,
-          avatarUrl: profileInfo.avatarUrl?.toString(),
-          lastSeen: DateTime.now().toIso8601String(),
-          profileStatus: "", // Future implementations
-        );
-
+        // Membership is enough to create a contact. Self-hosted servers may
+        // disable profile lookups, and a profile request can fail independently.
+        var gridUser = await userRepository.getUserById(participantId) ??
+            GridUser.GridUser(
+              userId: participantId,
+              displayName: participant.displayName,
+              avatarUrl: participant.avatarUrl?.toString(),
+              lastSeen: DateTime.now().toIso8601String(),
+              profileStatus: "",
+            );
+        try {
+          final profileInfo = await client.getUserProfile(
+            participantId, timeout: const Duration(seconds: 8),
+          );
+          gridUser = GridUser.GridUser(
+            userId: participantId,
+            displayName: profileInfo.displayname,
+            avatarUrl: profileInfo.avatarUrl?.toString(),
+            lastSeen: gridUser.lastSeen,
+            profileStatus: gridUser.profileStatus,
+          );
+        } catch (e) {
+          Logs().w('Using room profile for $participantId: $e');
+        }
         await userRepository.insertUser(gridUser);
-
-        // Compute real membership for direct rooms too — the repo now defaults
-        // to 'invite', so a joined contact must be written as 'join' here.
-        final membershipStatus =
-            await roomService.getUserRoomMembership(room.id, participantId) ?? 'invite';
+        final membershipStatus = participant.membership.name;
 
         await userRepository.insertUserRelationship(
             participantId,
@@ -1610,6 +1553,7 @@ class SyncManager with ChangeNotifier {
     // Remove participants who are no longer in the room
     for (var participant in existingParticipants) {
       if (!currentParticipants.contains(participant)) {
+        await userRepository.removeUserRelationship(participant, room.id);
         await roomRepository.removeRoomParticipant(room.id, participant);
         print('Removed participant $participant from room ${room.id}');
       }
@@ -1619,6 +1563,8 @@ class SyncManager with ChangeNotifier {
     if (customRoom.isGroup) {
       print('Updating group in bloc: ${room.id}');
       groupsBloc.add(UpdateGroup(room.id));
+    } else {
+      contactsBloc.add(RefreshContacts());
     }
   }
 
@@ -1633,13 +1579,16 @@ class SyncManager with ChangeNotifier {
         // Remove the invite immediately after accepting
         removeInvite(roomId);
         
-        // Small delay to ensure UI updates
-        await Future.delayed(const Duration(milliseconds: 100));
-
         final room = client.getRoomById(roomId);
         if (room != null) {
-          await processJoinedRoom(room);
-          
+          try {
+            await processJoinedRoom(room);
+          } catch (e) {
+            // The join already succeeded. Normal sync will retry loading the
+            // room; do not tell the user their accepted invite failed.
+            Logs().w('Joined $roomId; contact sync will retry: $e');
+          }
+
           // Fire-and-forget avatar exchange so it doesn't block the accept critical path.
           final avatarService = AvatarAnnouncementService(client);
           unawaited(avatarService
@@ -1859,67 +1808,9 @@ class SyncManager with ChangeNotifier {
       final localRoom = await roomRepository.getRoomById(serverRoom.id);
       if (localRoom == null) return;
       
-      final serverMembers = serverRoom.getParticipants()
-          .where((p) => p.membership == Membership.join)
-          .map((p) => p.id)
-          .toSet();
-      final localMembers = localRoom.members.toSet();
-      
-      final missingLocally = serverMembers.difference(localMembers);
-      final extraLocally = localMembers.difference(serverMembers);
-      
-      if (missingLocally.isNotEmpty || extraLocally.isNotEmpty) {
-        print("[SyncManager] Room ${serverRoom.id} member mismatch:");
-        print("  - Missing locally: $missingLocally");
-        print("  - Extra locally: $extraLocally");
-        
-        // Update room with correct member list
-        final updatedRoom = GridRoom.Room(
-          roomId: localRoom.roomId,
-          name: localRoom.name,
-          isGroup: localRoom.isGroup,
-          lastActivity: localRoom.lastActivity,
-          avatarUrl: localRoom.avatarUrl,
-          members: serverMembers.toList(),
-          expirationTimestamp: localRoom.expirationTimestamp,
-        );
-        await roomRepository.updateRoom(updatedRoom);
-        
-        // Add missing members
-        for (final memberId in missingLocally) {
-          try {
-            final profileInfo = await client.getUserProfile(memberId);
-            final gridUser = GridUser.GridUser(
-              userId: memberId,
-              displayName: profileInfo.displayname,
-              avatarUrl: profileInfo.avatarUrl?.toString(),
-              lastSeen: DateTime.now().toIso8601String(),
-              profileStatus: "",
-            );
-            await userRepository.insertUser(gridUser);
-            
-            String? membershipStatus;
-            if (localRoom.isGroup) {
-              membershipStatus = await roomService.getUserRoomMembership(serverRoom.id, memberId) ?? 'joined';
-            }
-            
-            await userRepository.insertUserRelationship(
-              memberId,
-              serverRoom.id,
-              !localRoom.isGroup,
-              membershipStatus: membershipStatus,
-            );
-          } catch (e) {
-            print("[SyncManager] Error adding member $memberId: $e");
-          }
-        }
-        
-        // Remove extra members
-        for (final memberId in extraLocally) {
-          await userRepository.removeUserRelationship(memberId, serverRoom.id);
-          await roomRepository.removeRoomParticipant(serverRoom.id, memberId);
-        }
-      }
+      // Reconcile statuses even when the member IDs did not change. An
+      // invite becoming a join has the same IDs but a different relationship.
+      await processJoinedRoom(serverRoom);
     } catch (e) {
       print("[SyncManager] Error reconciling room members: $e");
     }

@@ -142,21 +142,14 @@ class ContactsBloc extends Bloc<ContactsEvent, ContactsState> {
       String? membershipStatus;
       
       if (directRoomId != null) {
-        // For direct rooms, check stored relationship status first (more reliable for recent invites)
-        final relationships = await userRepository.getUserRelationshipsForRoom(directRoomId);
-        final userRelationship = relationships.where((r) => r['userId'] == contact.userId).firstOrNull;
-        if (userRelationship != null) {
-          final storedStatus = userRelationship['membershipStatus'] as String?;
-          if (storedStatus != null) {
-            membershipStatus = storedStatus;
-            print("ContactsBloc: Using stored membership status: $membershipStatus for ${contact.userId}");
-          }
-        }
-        
-        // If no stored status, fall back to Matrix room status
+        // Synced Matrix state can be newer than the saved outgoing invite.
+        membershipStatus = await roomService.getUserRoomMembership(
+          directRoomId, contact.userId,
+        );
         if (membershipStatus == null) {
-          membershipStatus = await roomService.getUserRoomMembership(directRoomId, contact.userId);
-          print("ContactsBloc: Contact ${contact.userId} has Matrix membership status: $membershipStatus in room $directRoomId");
+          final relationships = await userRepository.getUserRelationshipsForRoom(directRoomId);
+          final relationship = relationships.where((r) => r['userId'] == contact.userId).firstOrNull;
+          membershipStatus = relationship?['membershipStatus'] as String?;
         }
       } else {
         print("ContactsBloc: No direct room found for contact ${contact.userId}");
