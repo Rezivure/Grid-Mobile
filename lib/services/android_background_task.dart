@@ -1,4 +1,6 @@
 import 'dart:ui' show DartPluginRegistrant;
+import 'location/location_sharing_guard.dart';
+import 'location/location_update.dart';
 import 'package:flutter/foundation.dart' show compute;
 import 'package:flutter/widgets.dart' show WidgetsFlutterBinding;
 import 'package:flutter/services.dart' show MethodChannel;
@@ -136,7 +138,22 @@ Future<void> processBackgroundLocation(
   double? batteryLevel,
   bool? isCharging,
 }) async {
+  final location = LocationUpdate(
+    latitude: latitude,
+    longitude: longitude,
+    accuracy: accuracy,
+    timestamp: timestamp,
+    isMoving: isMoving,
+    speed: speed ?? 0,
+    heading: heading ?? 0,
+    altitude: 0,
+    batteryLevel: batteryLevel,
+    isCharging: isCharging,
+  );
   try {
+    // Check before opening Matrix or its database. This also protects a
+    // headless cold start at home when no platform geofence event fires.
+    if (!await LocationSharingGuard.instance.allows(location)) return;
     // Reuse cached instances if available
     if (_cachedClient == null) {
       print('[HeadlessTask] 🔄 Initializing Matrix client (first run)');
@@ -220,6 +237,7 @@ Future<void> processBackgroundLocation(
             latitude,
             longitude,
             accuracy,
+            location: location,
             speed: speed,
             heading: heading,
             batteryLevel: batteryLevel,
@@ -306,6 +324,7 @@ Future<void> _sendLocationUpdate(
   double latitude,
   double longitude,
   double accuracy, {
+  required LocationUpdate location,
   double? speed,
   double? heading,
   double? batteryLevel,
@@ -343,6 +362,7 @@ Future<void> _sendLocationUpdate(
     return;
   }
 
+  if (!await LocationSharingGuard.instance.allows(location)) return;
   await room.sendEvent(eventContent);
   DebugLogService.instance.log('bg_location_sent', {
     'roomId': room.id,
