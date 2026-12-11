@@ -1075,9 +1075,9 @@ packages:
     dependency: "direct main"
     description:
       path: "."
-      ref: "fix/android-background-fresh-fixes"
-      resolved-ref: c3b76fae575f97ba56ead1f3431c50f5de23766b
-      url: "https://github.com/Sekyntosh/libre-location.git"
+      ref: "6ad5dee540a6107b84bbecab75f3dc145ed53349"
+      resolved-ref: "6ad5dee540a6107b84bbecab75f3dc145ed53349"
+      url: "https://github.com/Rezivure/libre-location.git"
     source: git
     version: "0.4.3"
   lints:
