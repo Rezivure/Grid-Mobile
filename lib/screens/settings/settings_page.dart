@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:latlong2/latlong.dart' as ll;
 import 'package:grid_frontend/services/room_service.dart';
 import 'package:provider/provider.dart';
 import 'package:matrix/matrix.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
+import '../../dialogs/account_deletion_support_dialog.dart';
 import '../../services/sync_manager.dart';
 import '/services/database_service.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -52,7 +54,10 @@ import 'package:grid_frontend/screens/settings/home_location_picker_screen.dart'
 import 'package:grid_frontend/services/home_location_signals.dart';
 import 'package:grid_frontend/screens/settings/profile_photo_screen.dart';
 import 'package:grid_frontend/screens/settings/appearance_settings_screen.dart';
+import 'package:grid_frontend/screens/map/grid_map_style.dart';
 import 'package:grid_frontend/screens/settings/sharing_mode_screen.dart';
+import 'package:grid_frontend/screens/settings/speed_units_screen.dart';
+import 'package:grid_frontend/services/units_controller.dart';
 import 'dart:io' show Platform;
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -62,8 +67,6 @@ import '../../widgets/grid/grid_avatar.dart';
 import '../../widgets/grid/grid_button.dart';
 import '../../widgets/grid/grid_mono.dart';
 import '../../widgets/grid/grid_segmented.dart';
-
-
 
 class SettingsPage extends StatefulWidget {
   @override
@@ -109,8 +112,7 @@ class _SettingsPageState extends State<SettingsPage> {
 
   void _onFooterTapped() {
     final now = DateTime.now();
-    if (_lastDevTapAt != null &&
-        now.difference(_lastDevTapAt!) <= const Duration(seconds: 3)) {
+    if (_lastDevTapAt != null && now.difference(_lastDevTapAt!) <= const Duration(seconds: 3)) {
       _devTapCount += 1;
     } else {
       _devTapCount = 1;
@@ -128,7 +130,6 @@ class _SettingsPageState extends State<SettingsPage> {
     }
   }
 
-
   @override
   void initState() {
     super.initState();
@@ -141,7 +142,7 @@ class _SettingsPageState extends State<SettingsPage> {
     _loadCachedAvatar();
     _loadAppVersion();
   }
-  
+
   /// Best-effort: if GAUTH is unreachable the tile just keeps saying
   /// "Set a password", which the setup screen re-checks anyway.
   Future<void> _loadPasswordStatus() async {
@@ -179,7 +180,7 @@ class _SettingsPageState extends State<SettingsPage> {
       setState(() {
         _userID = client.userID?.replaceAll('@', '');
         _localpart = _userID?.split(':')[0].replaceAll('@', '') ?? 'Unknown User';
-        _username =  isCustomServer ? _userID : _userID?.split(':')[0].replaceAll('@', '') ?? 'Unknown User';
+        _username = isCustomServer ? _userID : _userID?.split(':')[0].replaceAll('@', '') ?? 'Unknown User';
         _displayName = prefs.getString('displayName') ?? _username;
       });
     } catch (e) {
@@ -203,8 +204,7 @@ class _SettingsPageState extends State<SettingsPage> {
     final prefs = await SharedPreferences.getInstance();
     if (!mounted) return;
     setState(() {
-      _sharingMode =
-          SharingModePref.fromPrefValue(prefs.getString('sharing_mode'));
+      _sharingMode = SharingModePref.fromPrefValue(prefs.getString('sharing_mode'));
     });
   }
 
@@ -212,8 +212,7 @@ class _SettingsPageState extends State<SettingsPage> {
     final prefs = await SharedPreferences.getInstance();
     final saved = prefs.getString('home_location');
     setState(() {
-      _autoPauseAtHome =
-          prefs.getBool('auto_pause_at_home_enabled') ?? false;
+      _autoPauseAtHome = prefs.getBool('auto_pause_at_home_enabled') ?? false;
       _homeLocationSet = saved != null && saved.trim().isNotEmpty;
     });
   }
@@ -364,10 +363,17 @@ class _SettingsPageState extends State<SettingsPage> {
   Future<void> _changeHomeLocation() async {
     final prefs = await SharedPreferences.getInstance();
     final initialRadius = prefs.getDouble('home_radius') ?? 25;
+    final saved = prefs.getString('home_location')?.split(',');
+    final initialCenter = saved != null && saved.length == 2
+        ? ll.LatLng(double.tryParse(saved[0]) ?? double.nan,
+            double.tryParse(saved[1]) ?? double.nan)
+        : null;
     final picked = await Navigator.of(context).push<HomeLocationResult>(
       MaterialPageRoute(
-        builder: (_) =>
-            HomeLocationPickerScreen(initialRadiusMeters: initialRadius),
+        builder: (_) => HomeLocationPickerScreen(
+          initialRadiusMeters: initialRadius,
+          initialCenter: initialCenter,
+        ),
       ),
     );
     if (picked == null || !mounted) return;
@@ -483,15 +489,13 @@ class _SettingsPageState extends State<SettingsPage> {
                     GridButton(
                       label: 'Pick on map',
                       icon: Icons.map_outlined,
-                      onPressed: () =>
-                          Navigator.of(sheetContext).pop(true),
+                      onPressed: () => Navigator.of(sheetContext).pop(true),
                     ),
                     const SizedBox(height: 8),
                     GridButton(
                       label: 'Cancel',
                       style: GridButtonStyle.ghost,
-                      onPressed: () =>
-                          Navigator.of(sheetContext).pop(false),
+                      onPressed: () => Navigator.of(sheetContext).pop(false),
                     ),
                   ],
                 ),
@@ -525,8 +529,8 @@ class _SettingsPageState extends State<SettingsPage> {
 
   Future<void> _getDeviceAndIdentityKey() async {
     final client = Provider.of<Client>(context, listen: false);
-    final deviceId = client.deviceID;  // Get device ID
-    final identityKey = client.identityKey;  // Get identity key
+    final deviceId = client.deviceID; // Get device ID
+    final identityKey = client.identityKey; // Get identity key
 
     setState(() {
       this.deviceID = deviceId ?? 'Device ID not available';
@@ -537,7 +541,7 @@ class _SettingsPageState extends State<SettingsPage> {
   void _showInfoModal(String title, String content) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
-    
+
     showDialog(
       context: context,
       barrierDismissible: true,
@@ -588,9 +592,7 @@ class _SettingsPageState extends State<SettingsPage> {
                           borderRadius: BorderRadius.circular(12),
                         ),
                         child: Icon(
-                          title.toLowerCase().contains('device') 
-                              ? Icons.device_hub 
-                              : Icons.key,
+                          title.toLowerCase().contains('device') ? Icons.device_hub : Icons.key,
                           color: colorScheme.primary,
                           size: 24,
                         ),
@@ -635,7 +637,7 @@ class _SettingsPageState extends State<SettingsPage> {
                     ],
                   ),
                 ),
-                
+
                 // Content Section
                 Flexible(
                   child: Container(
@@ -675,7 +677,7 @@ class _SettingsPageState extends State<SettingsPage> {
                           ),
                         ),
                         SizedBox(height: 20),
-                        
+
                         // Info Section
                         Container(
                           padding: EdgeInsets.all(16),
@@ -714,7 +716,7 @@ class _SettingsPageState extends State<SettingsPage> {
                     ),
                   ),
                 ),
-                
+
                 // Actions Section
                 Container(
                   padding: EdgeInsets.all(24),
@@ -891,11 +893,12 @@ class _SettingsPageState extends State<SettingsPage> {
 
         // 6. Clear shared preferences (but preserve some app settings if needed)
         print("[Logout] Clearing preferences...");
-        final preserveKeys = ['app_theme', 'onboarding_complete']; // Add keys you want to preserve
+        final preserveKeys = ['app_theme', 'onboarding_complete', 'speed_unit']; // Add keys you want to preserve
         final keysToRemove = sharedPreferences.getKeys().where((key) => !preserveKeys.contains(key)).toList();
         for (final key in keysToRemove) {
           await sharedPreferences.remove(key);
         }
+        applySavedMapsUrl(sharedPreferences);
 
         print("[Logout] Logout complete, navigating to welcome screen");
         // Navigate to welcome screen
@@ -910,7 +913,6 @@ class _SettingsPageState extends State<SettingsPage> {
     }
   }
 
-
   Future<void> _editDisplayName() async {
     final TextEditingController controller = TextEditingController(text: _displayName ?? _username);
     final theme = Theme.of(context);
@@ -922,7 +924,7 @@ class _SettingsPageState extends State<SettingsPage> {
       final trimmedName = name.trim();
       if (trimmedName.isEmpty) return false;
       if (trimmedName.length < 3 || trimmedName.length > 14) return false;
-      
+
       // Allow letters, numbers, spaces, emojis, and basic punctuation
       // This regex allows Unicode characters (including emojis)
       final invalidChars = RegExp(r'[<>"/\\|?*]'); // Only block truly problematic characters
@@ -974,8 +976,7 @@ class _SettingsPageState extends State<SettingsPage> {
                             height: 40,
                             decoration: BoxDecoration(
                               color: context.gridColors.mintSoft,
-                              borderRadius:
-                                  BorderRadius.circular(GridTokens.rMd),
+                              borderRadius: BorderRadius.circular(GridTokens.rMd),
                             ),
                             alignment: Alignment.center,
                             child: Icon(
@@ -1047,40 +1048,28 @@ class _SettingsPageState extends State<SettingsPage> {
                                   color: context.gridColors.text3,
                                   size: 20,
                                 ),
-                                counterText:
-                                    '${controller.text.trim().length}/14',
+                                counterText: '${controller.text.trim().length}/14',
                                 counterStyle: GoogleFonts.getFont(
                                   'Geist',
                                   fontSize: 11,
-                                  color: hasError
-                                      ? context.gridColors.danger
-                                      : context.gridColors.text3,
+                                  color: hasError ? context.gridColors.danger : context.gridColors.text3,
                                 ),
                                 border: OutlineInputBorder(
-                                  borderRadius:
-                                      BorderRadius.circular(GridTokens.rMd),
+                                  borderRadius: BorderRadius.circular(GridTokens.rMd),
                                   borderSide: BorderSide(
-                                    color: hasError
-                                        ? context.gridColors.danger
-                                        : context.gridColors.hairline,
+                                    color: hasError ? context.gridColors.danger : context.gridColors.hairline,
                                   ),
                                 ),
                                 enabledBorder: OutlineInputBorder(
-                                  borderRadius:
-                                      BorderRadius.circular(GridTokens.rMd),
+                                  borderRadius: BorderRadius.circular(GridTokens.rMd),
                                   borderSide: BorderSide(
-                                    color: hasError
-                                        ? context.gridColors.danger
-                                        : context.gridColors.hairline,
+                                    color: hasError ? context.gridColors.danger : context.gridColors.hairline,
                                   ),
                                 ),
                                 focusedBorder: OutlineInputBorder(
-                                  borderRadius:
-                                      BorderRadius.circular(GridTokens.rMd),
+                                  borderRadius: BorderRadius.circular(GridTokens.rMd),
                                   borderSide: BorderSide(
-                                    color: hasError
-                                        ? context.gridColors.danger
-                                        : context.gridColors.mint,
+                                    color: hasError ? context.gridColors.danger : context.gridColors.mint,
                                     width: 1.5,
                                   ),
                                 ),
@@ -1095,17 +1084,13 @@ class _SettingsPageState extends State<SettingsPage> {
                                   if (hasError) {
                                     final trimmed = value.trim();
                                     if (trimmed.isEmpty) {
-                                      errorText =
-                                          'Display name cannot be empty';
+                                      errorText = 'Display name cannot be empty';
                                     } else if (trimmed.length < 3) {
-                                      errorText =
-                                          'Must be at least 3 characters';
+                                      errorText = 'Must be at least 3 characters';
                                     } else if (trimmed.length > 14) {
-                                      errorText =
-                                          'Must be 14 characters or less';
+                                      errorText = 'Must be 14 characters or less';
                                     } else {
-                                      errorText =
-                                          'Contains invalid characters';
+                                      errorText = 'Contains invalid characters';
                                     }
                                   } else {
                                     errorText = null;
@@ -1129,10 +1114,8 @@ class _SettingsPageState extends State<SettingsPage> {
                               padding: const EdgeInsets.all(14),
                               decoration: BoxDecoration(
                                 color: context.gridColors.surface2,
-                                borderRadius:
-                                    BorderRadius.circular(GridTokens.rMd),
-                                border:
-                                    Border.all(color: context.gridColors.hairline),
+                                borderRadius: BorderRadius.circular(GridTokens.rMd),
+                                border: Border.all(color: context.gridColors.hairline),
                               ),
                               child: Row(
                                 children: [
@@ -1183,8 +1166,7 @@ class _SettingsPageState extends State<SettingsPage> {
                                   ? null
                                   : () {
                                       if (isValidName(controller.text)) {
-                                        Navigator.pop(
-                                            context, controller.text.trim());
+                                        Navigator.pop(context, controller.text.trim());
                                       }
                                     },
                             ),
@@ -1244,222 +1226,223 @@ class _SettingsPageState extends State<SettingsPage> {
 
     // When called from the new ProfilePhotoScreen we already know which
     // source the user picked, so skip the legacy in-method chooser.
-    final ImageSource? source = presetSource ?? await showDialog<ImageSource>(
-      context: context,
-      builder: (BuildContext context) {
-        final theme = Theme.of(context);
-        final colorScheme = theme.colorScheme;
-        
-        return Dialog(
-          backgroundColor: Colors.transparent,
-          child: Container(
-            constraints: BoxConstraints(maxWidth: 360),
-            decoration: BoxDecoration(
-              color: colorScheme.surface,
-              borderRadius: BorderRadius.circular(24),
-              boxShadow: [
-                BoxShadow(
-                  color: colorScheme.shadow.withOpacity(0.15),
-                  blurRadius: 20,
-                  offset: Offset(0, 10),
+    final ImageSource? source = presetSource ??
+        await showDialog<ImageSource>(
+          context: context,
+          builder: (BuildContext context) {
+            final theme = Theme.of(context);
+            final colorScheme = theme.colorScheme;
+
+            return Dialog(
+              backgroundColor: Colors.transparent,
+              child: Container(
+                constraints: BoxConstraints(maxWidth: 360),
+                decoration: BoxDecoration(
+                  color: colorScheme.surface,
+                  borderRadius: BorderRadius.circular(24),
+                  boxShadow: [
+                    BoxShadow(
+                      color: colorScheme.shadow.withOpacity(0.15),
+                      blurRadius: 20,
+                      offset: Offset(0, 10),
+                    ),
+                  ],
                 ),
-              ],
-            ),
-            child: Padding(
-              padding: EdgeInsets.all(24),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  // Icon
-                  Container(
-                    width: 64,
-                    height: 64,
-                    decoration: BoxDecoration(
-                      color: colorScheme.primary.withOpacity(0.1),
-                      shape: BoxShape.circle,
-                    ),
-                    child: Icon(
-                      Icons.account_circle,
-                      color: colorScheme.primary,
-                      size: 32,
-                    ),
-                  ),
-                  SizedBox(height: 16),
-                  
-                  // Title
-                  Text(
-                    'Update Profile Photo',
-                    style: theme.textTheme.headlineSmall?.copyWith(
-                      fontWeight: FontWeight.bold,
-                      color: colorScheme.onSurface,
-                    ),
-                  ),
-                  SizedBox(height: 24),
-                  
-                  // Options
-                  InkWell(
-                    onTap: () => Navigator.pop(context, ImageSource.camera),
-                    borderRadius: BorderRadius.circular(16),
-                    child: Container(
-                      padding: EdgeInsets.all(16),
-                      decoration: BoxDecoration(
-                        color: colorScheme.primary.withOpacity(0.05),
-                        borderRadius: BorderRadius.circular(16),
-                      ),
-                      child: Row(
-                        children: [
-                          Container(
-                            width: 48,
-                            height: 48,
-                            decoration: BoxDecoration(
-                              color: colorScheme.primary.withOpacity(0.1),
-                              borderRadius: BorderRadius.circular(12),
-                            ),
-                            child: Icon(
-                              Icons.camera_alt,
-                              color: colorScheme.primary,
-                              size: 24,
-                            ),
-                          ),
-                          SizedBox(width: 16),
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  'Take Photo',
-                                  style: theme.textTheme.bodyLarge?.copyWith(
-                                    fontWeight: FontWeight.w600,
-                                    color: colorScheme.onSurface,
-                                  ),
-                                ),
-                                SizedBox(height: 2),
-                                Text(
-                                  'Use your camera',
-                                  style: theme.textTheme.bodySmall?.copyWith(
-                                    color: colorScheme.onSurfaceVariant,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                          Icon(
-                            Icons.chevron_right,
-                            color: colorScheme.onSurfaceVariant.withOpacity(0.5),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                  SizedBox(height: 12),
-                  InkWell(
-                    onTap: () => Navigator.pop(context, ImageSource.gallery),
-                    borderRadius: BorderRadius.circular(16),
-                    child: Container(
-                      padding: EdgeInsets.all(16),
-                      decoration: BoxDecoration(
-                        color: colorScheme.primary.withOpacity(0.05),
-                        borderRadius: BorderRadius.circular(16),
-                      ),
-                      child: Row(
-                        children: [
-                          Container(
-                            width: 48,
-                            height: 48,
-                            decoration: BoxDecoration(
-                              color: colorScheme.primary.withOpacity(0.1),
-                              borderRadius: BorderRadius.circular(12),
-                            ),
-                            child: Icon(
-                              Icons.photo_library,
-                              color: colorScheme.primary,
-                              size: 24,
-                            ),
-                          ),
-                          SizedBox(width: 16),
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  'Choose from Gallery',
-                                  style: theme.textTheme.bodyLarge?.copyWith(
-                                    fontWeight: FontWeight.w600,
-                                    color: colorScheme.onSurface,
-                                  ),
-                                ),
-                                SizedBox(height: 2),
-                                Text(
-                                  'Select existing photo',
-                                  style: theme.textTheme.bodySmall?.copyWith(
-                                    color: colorScheme.onSurfaceVariant,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                          Icon(
-                            Icons.chevron_right,
-                            color: colorScheme.onSurfaceVariant.withOpacity(0.5),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                  SizedBox(height: 24),
-                  
-                  // End-to-end encryption notice
-                  Container(
-                    padding: EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                    decoration: BoxDecoration(
-                      color: colorScheme.primary.withOpacity(0.1),
-                      borderRadius: BorderRadius.circular(20),
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Icon(
-                          Icons.lock_rounded,
-                          size: 14,
+                child: Padding(
+                  padding: EdgeInsets.all(24),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      // Icon
+                      Container(
+                        width: 64,
+                        height: 64,
+                        decoration: BoxDecoration(
+                          color: colorScheme.primary.withOpacity(0.1),
+                          shape: BoxShape.circle,
+                        ),
+                        child: Icon(
+                          Icons.account_circle,
                           color: colorScheme.primary,
+                          size: 32,
                         ),
-                        SizedBox(width: 6),
-                        Text(
-                          'End-to-end encrypted',
-                          style: theme.textTheme.bodySmall?.copyWith(
-                            color: colorScheme.primary,
-                            fontWeight: FontWeight.w500,
+                      ),
+                      SizedBox(height: 16),
+
+                      // Title
+                      Text(
+                        'Update Profile Photo',
+                        style: theme.textTheme.headlineSmall?.copyWith(
+                          fontWeight: FontWeight.bold,
+                          color: colorScheme.onSurface,
+                        ),
+                      ),
+                      SizedBox(height: 24),
+
+                      // Options
+                      InkWell(
+                        onTap: () => Navigator.pop(context, ImageSource.camera),
+                        borderRadius: BorderRadius.circular(16),
+                        child: Container(
+                          padding: EdgeInsets.all(16),
+                          decoration: BoxDecoration(
+                            color: colorScheme.primary.withOpacity(0.05),
+                            borderRadius: BorderRadius.circular(16),
+                          ),
+                          child: Row(
+                            children: [
+                              Container(
+                                width: 48,
+                                height: 48,
+                                decoration: BoxDecoration(
+                                  color: colorScheme.primary.withOpacity(0.1),
+                                  borderRadius: BorderRadius.circular(12),
+                                ),
+                                child: Icon(
+                                  Icons.camera_alt,
+                                  color: colorScheme.primary,
+                                  size: 24,
+                                ),
+                              ),
+                              SizedBox(width: 16),
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      'Take Photo',
+                                      style: theme.textTheme.bodyLarge?.copyWith(
+                                        fontWeight: FontWeight.w600,
+                                        color: colorScheme.onSurface,
+                                      ),
+                                    ),
+                                    SizedBox(height: 2),
+                                    Text(
+                                      'Use your camera',
+                                      style: theme.textTheme.bodySmall?.copyWith(
+                                        color: colorScheme.onSurfaceVariant,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                              Icon(
+                                Icons.chevron_right,
+                                color: colorScheme.onSurfaceVariant.withOpacity(0.5),
+                              ),
+                            ],
                           ),
                         ),
-                      ],
-                    ),
-                  ),
-                  SizedBox(height: 16),
-                  
-                  // Cancel button
-                  TextButton(
-                    onPressed: () => Navigator.pop(context),
-                    style: TextButton.styleFrom(
-                      minimumSize: Size(double.infinity, 48),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12),
                       ),
-                    ),
-                    child: Text(
-                      'Cancel',
-                      style: TextStyle(
-                        color: colorScheme.onSurfaceVariant,
-                        fontWeight: FontWeight.w600,
+                      SizedBox(height: 12),
+                      InkWell(
+                        onTap: () => Navigator.pop(context, ImageSource.gallery),
+                        borderRadius: BorderRadius.circular(16),
+                        child: Container(
+                          padding: EdgeInsets.all(16),
+                          decoration: BoxDecoration(
+                            color: colorScheme.primary.withOpacity(0.05),
+                            borderRadius: BorderRadius.circular(16),
+                          ),
+                          child: Row(
+                            children: [
+                              Container(
+                                width: 48,
+                                height: 48,
+                                decoration: BoxDecoration(
+                                  color: colorScheme.primary.withOpacity(0.1),
+                                  borderRadius: BorderRadius.circular(12),
+                                ),
+                                child: Icon(
+                                  Icons.photo_library,
+                                  color: colorScheme.primary,
+                                  size: 24,
+                                ),
+                              ),
+                              SizedBox(width: 16),
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      'Choose from Gallery',
+                                      style: theme.textTheme.bodyLarge?.copyWith(
+                                        fontWeight: FontWeight.w600,
+                                        color: colorScheme.onSurface,
+                                      ),
+                                    ),
+                                    SizedBox(height: 2),
+                                    Text(
+                                      'Select existing photo',
+                                      style: theme.textTheme.bodySmall?.copyWith(
+                                        color: colorScheme.onSurfaceVariant,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                              Icon(
+                                Icons.chevron_right,
+                                color: colorScheme.onSurfaceVariant.withOpacity(0.5),
+                              ),
+                            ],
+                          ),
+                        ),
                       ),
-                    ),
+                      SizedBox(height: 24),
+
+                      // End-to-end encryption notice
+                      Container(
+                        padding: EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                        decoration: BoxDecoration(
+                          color: colorScheme.primary.withOpacity(0.1),
+                          borderRadius: BorderRadius.circular(20),
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(
+                              Icons.lock_rounded,
+                              size: 14,
+                              color: colorScheme.primary,
+                            ),
+                            SizedBox(width: 6),
+                            Text(
+                              'End-to-end encrypted',
+                              style: theme.textTheme.bodySmall?.copyWith(
+                                color: colorScheme.primary,
+                                fontWeight: FontWeight.w500,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      SizedBox(height: 16),
+
+                      // Cancel button
+                      TextButton(
+                        onPressed: () => Navigator.pop(context),
+                        style: TextButton.styleFrom(
+                          minimumSize: Size(double.infinity, 48),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                        ),
+                        child: Text(
+                          'Cancel',
+                          style: TextStyle(
+                            color: colorScheme.onSurfaceVariant,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
-                ],
+                ),
               ),
-            ),
-          ),
+            );
+          },
         );
-      },
-    );
 
     if (source == null) return;
 
@@ -1468,7 +1451,7 @@ class _SettingsPageState extends State<SettingsPage> {
       if (Platform.isAndroid) {
         await Future.delayed(const Duration(milliseconds: 100));
       }
-      
+
       // Pick image
       print('[Avatar] Starting image picker...');
       final XFile? image = await picker.pickImage(
@@ -1482,12 +1465,12 @@ class _SettingsPageState extends State<SettingsPage> {
         print('[Avatar] Image picker cancelled');
         return;
       }
-      
+
       print('[Avatar] Image picked successfully: ${image.path}');
 
       // Step 2: Apply circular cropping (skip on Android due to v8.0.2 crash)
       String finalImagePath;
-      
+
       if (Platform.isIOS) {
         // iOS - use the cropper as normal
         CroppedFile? croppedFile;
@@ -1513,7 +1496,7 @@ class _SettingsPageState extends State<SettingsPage> {
           print('Image cropper error: $e');
           return;
         }
-        
+
         if (croppedFile == null) return;
         finalImagePath = croppedFile.path;
       } else {
@@ -1550,7 +1533,7 @@ class _SettingsPageState extends State<SettingsPage> {
   Future<void> _uploadAvatarToR2(String imagePath) async {
     final colorScheme = Theme.of(context).colorScheme;
     final secureStorage = SecureStorageProvider.instance();
-    
+
     try {
       // Show subtle loading indicator
       showDialog(
@@ -1608,7 +1591,7 @@ class _SettingsPageState extends State<SettingsPage> {
       // Generate encryption key and IV
       final key = encrypt.Key.fromSecureRandom(32); // 256-bit key
       final iv = encrypt.IV.fromSecureRandom(16); // 128-bit IV
-      
+
       // Encrypt the image
       final encrypter = encrypt.Encrypter(encrypt.AES(key));
       final encrypted = encrypter.encryptBytes(imageBytes, iv: iv);
@@ -1616,23 +1599,23 @@ class _SettingsPageState extends State<SettingsPage> {
       // Get JWT token
       final prefs = await SharedPreferences.getInstance();
       final jwt = prefs.getString('loginToken');
-      
+
       if (jwt == null) {
         throw Exception('No authentication token found');
       }
 
       // Get middleware URL (GAUTH_URL)
       final middlewareUrl = dotenv.env['GAUTH_URL'];
-      
+
       // Create multipart request to middleware
       final request = http.MultipartRequest(
         'POST',
         Uri.parse('$middlewareUrl/upload-profile-pic'),
       );
-      
+
       // Add JWT token
       request.headers['Authorization'] = 'Bearer $jwt';
-      
+
       // Add encrypted file
       request.files.add(
         http.MultipartFile.fromBytes(
@@ -1653,22 +1636,23 @@ class _SettingsPageState extends State<SettingsPage> {
       if (response.statusCode == 200) {
         final responseData = json.decode(response.body);
         final filename = responseData['filename'];
-        
+
         // Construct CDN URL using the filename
-        final cdnBaseUrl = dotenv.env['PROFILE_PIC_CDN_URL'] ?? 'https://profile-store.mygrid.app';;
+        final cdnBaseUrl = dotenv.env['PROFILE_PIC_CDN_URL'] ?? 'https://profile-store.mygrid.app';
+        ;
         final cdnUrl = '$cdnBaseUrl/$filename';
 
         // Store encryption metadata in secure storage
         final client = Provider.of<Client>(context, listen: false);
         final userId = client.userID ?? '';
-        
+
         final avatarData = {
           'uri': cdnUrl,
           'key': key.base64,
           'iv': iv.base64,
           'filename': filename,
         };
-        
+
         await secureStorage.write(
           key: 'avatar_$userId',
           value: json.encode(avatarData),
@@ -1688,11 +1672,11 @@ class _SettingsPageState extends State<SettingsPage> {
         _avatarBytes = null;
         _cachedAvatarUri = null;
         _hasLoadedAvatar = false; // Reset flag to allow reload
-        
+
         // Clear static cache for this user
         _avatarCache.remove(userId);
         _avatarUriCache.remove(userId);
-        
+
         // Notify AvatarBloc about the update
         final avatarBloc = context.read<AvatarBloc>();
         avatarBloc.add(AvatarUpdateReceived(
@@ -1702,10 +1686,10 @@ class _SettingsPageState extends State<SettingsPage> {
           encryptionIv: iv.base64,
           isMatrixUrl: false,
         ));
-        
+
         // Force rebuild to show the new avatar
         setState(() {});
-        
+
         // Step 5: Broadcast avatar announcement to all rooms
         print('[Avatar Upload] Broadcasting avatar announcement to all rooms');
         final avatarService = AvatarAnnouncementService(client);
@@ -1718,7 +1702,7 @@ class _SettingsPageState extends State<SettingsPage> {
       if (Navigator.canPop(context)) {
         Navigator.of(context).pop();
       }
-      
+
       InAppNotifier.instance.show(
         title: 'Failed to upload avatar',
         message: '$e',
@@ -1730,7 +1714,7 @@ class _SettingsPageState extends State<SettingsPage> {
   Future<void> _uploadAvatarToMatrix(String imagePath) async {
     final colorScheme = Theme.of(context).colorScheme;
     final secureStorage = SecureStorageProvider.instance();
-    
+
     try {
       // Show subtle loading indicator
       showDialog(
@@ -1783,19 +1767,19 @@ class _SettingsPageState extends State<SettingsPage> {
 
       // Get Matrix client
       final client = Provider.of<Client>(context, listen: false);
-      
+
       // Read image file
       final imageFile = File(imagePath);
       final imageBytes = await imageFile.readAsBytes();
-      
+
       // Generate encryption key and IV (same as R2)
       final key = encrypt.Key.fromSecureRandom(32); // 256-bit key
       final iv = encrypt.IV.fromSecureRandom(16); // 128-bit IV
-      
+
       // Encrypt the image
       final encrypter = encrypt.Encrypter(encrypt.AES(key));
       final encrypted = encrypter.encryptBytes(imageBytes, iv: iv);
-      
+
       // Upload encrypted file to Matrix media store
       print('[Matrix Avatar] Starting upload of encrypted file to Matrix media store');
       final uploadResp = await client.uploadContent(
@@ -1827,7 +1811,7 @@ class _SettingsPageState extends State<SettingsPage> {
           'iv': iv.base64,
           'isMatrix': true, // Flag to indicate this is a Matrix URL
         };
-        
+
         await secureStorage.write(
           key: 'avatar_$userId',
           value: json.encode(avatarData),
@@ -1851,11 +1835,11 @@ class _SettingsPageState extends State<SettingsPage> {
         _avatarBytes = null;
         _cachedAvatarUri = null;
         _hasLoadedAvatar = false; // Reset flag to allow reload
-        
+
         // Clear static cache for this user
         _avatarCache.remove(userId);
         _avatarUriCache.remove(userId);
-        
+
         // Notify AvatarBloc about the update
         final avatarBloc = context.read<AvatarBloc>();
         avatarBloc.add(AvatarUpdateReceived(
@@ -1865,10 +1849,10 @@ class _SettingsPageState extends State<SettingsPage> {
           encryptionIv: iv.base64,
           isMatrixUrl: true,
         ));
-        
+
         // Force rebuild to show the new avatar
         setState(() {});
-        
+
         print('[Matrix Avatar] Reload complete');
 
         // Step 5: Broadcast avatar announcement to all rooms
@@ -1883,7 +1867,7 @@ class _SettingsPageState extends State<SettingsPage> {
       if (Navigator.canPop(context)) {
         Navigator.of(context).pop();
       }
-      
+
       InAppNotifier.instance.show(
         title: 'Failed to upload avatar',
         message: '$e',
@@ -1947,7 +1931,7 @@ class _SettingsPageState extends State<SettingsPage> {
   Future<void> _loadCachedAvatar() async {
     final client = Provider.of<Client>(context, listen: false);
     final userId = client.userID ?? '';
-    
+
     // Check static cache first
     if (_avatarCache.containsKey(userId)) {
       print('[Avatar Load] Using avatar from static cache');
@@ -1958,16 +1942,16 @@ class _SettingsPageState extends State<SettingsPage> {
       });
       return;
     }
-    
+
     // Only load once per widget lifecycle
     if (_hasLoadedAvatar) {
       print('[Avatar Load] Already attempted load, skipping');
       return;
     }
-    
+
     print('[Avatar Load] Starting avatar load - not in cache');
     _hasLoadedAvatar = true;
-    
+
     try {
       setState(() {
         _isLoadingAvatar = true;
@@ -1978,24 +1962,24 @@ class _SettingsPageState extends State<SettingsPage> {
       // First check if custom server (Matrix avatar)
       final prefs = await SharedPreferences.getInstance();
       final isMatrixAvatar = prefs.getBool('avatar_is_matrix') ?? false;
-      
+
       if (isMatrixAvatar) {
         // For custom servers, check secure storage for encrypted avatar
         print('[Matrix Avatar Load] Loading avatar for Matrix user: $userId');
-        
+
         final avatarDataStr = await secureStorage.read(key: 'avatar_$userId');
         if (avatarDataStr != null) {
           final avatarData = json.decode(avatarDataStr);
           final uri = avatarData['uri'];
           final keyBase64 = avatarData['key'];
           final ivBase64 = avatarData['iv'];
-          
+
           if (uri != null && keyBase64 != null && ivBase64 != null) {
             // Parse mxc:// URL to get server name and media ID
             final mxcUri = Uri.parse(uri);
             final serverName = mxcUri.host;
             final mediaId = mxcUri.path.substring(1); // Remove leading /
-            
+
             print('[Matrix Avatar Load] Downloading encrypted file from Matrix: server=$serverName, mediaId=$mediaId');
             print('[Matrix Avatar Load] Client logged in: ${client.isLogged()}');
             print('[Matrix Avatar Load] Access token present: ${client.accessToken != null}');
@@ -2021,13 +2005,13 @@ class _SettingsPageState extends State<SettingsPage> {
             // Convert to Encrypted object and decrypt
             final encrypted = encrypt.Encrypted(fileData);
             final decrypted = encrypter.decryptBytes(encrypted, iv: iv);
-            
+
             final avatarBytes = Uint8List.fromList(decrypted);
-            
+
             // Update static cache
             _avatarCache[userId] = avatarBytes;
             _avatarUriCache[userId] = uri;
-            
+
             setState(() {
               _avatarBytes = avatarBytes;
               _cachedAvatarUri = uri; // Cache the Matrix URI
@@ -2054,14 +2038,14 @@ class _SettingsPageState extends State<SettingsPage> {
           final uri = avatarData['uri'];
           final keyBase64 = avatarData['key'];
           final ivBase64 = avatarData['iv'];
-          
+
           if (uri != null && keyBase64 != null && ivBase64 != null) {
             // Download encrypted file
             // print('Downloading avatar from: $uri');
             final response = await http.get(Uri.parse(uri));
             // print('Response status: ${response.statusCode}');
             // print('Response content-type: ${response.headers['content-type']}');
-            
+
             if (response.statusCode == 200) {
               // Check if response is HTML (error page)
               final contentType = response.headers['content-type'] ?? '';
@@ -2073,22 +2057,22 @@ class _SettingsPageState extends State<SettingsPage> {
                 });
                 return;
               }
-              
+
               // Decrypt
               final key = encrypt.Key.fromBase64(keyBase64);
               final iv = encrypt.IV.fromBase64(ivBase64);
               final encrypter = encrypt.Encrypter(encrypt.AES(key));
-              
+
               // Convert response bytes to Encrypted object
               final encrypted = encrypt.Encrypted(response.bodyBytes);
               final decrypted = encrypter.decryptBytes(encrypted, iv: iv);
-              
+
               final avatarBytes = Uint8List.fromList(decrypted);
-              
+
               // Update static cache
               _avatarCache[userId] = avatarBytes;
               _avatarUriCache[userId] = uri;
-              
+
               setState(() {
                 _avatarBytes = avatarBytes;
                 _cachedAvatarUri = uri; // Cache the URI
@@ -2119,9 +2103,7 @@ class _SettingsPageState extends State<SettingsPage> {
     }
   }
 
-
   Future<void> _deleteAccount() async {
-
     // first check which server in use
     final client = Provider.of<Client>(context, listen: false);
     final sharedPreferences = await SharedPreferences.getInstance();
@@ -2136,7 +2118,6 @@ class _SettingsPageState extends State<SettingsPage> {
       await _showDeletionSupportDialog();
       return;
     }
-
 
     // currently uses API directly versus SDK
     // due to issues with SDK
@@ -2167,18 +2148,12 @@ class _SettingsPageState extends State<SettingsPage> {
       "user": client.userID,
       "password": password,
     };
-    final body = jsonEncode({
-      "auth": authData,
-      "erase": true
-    });
+    final body = jsonEncode({"auth": authData, "erase": true});
 
     try {
       final response = await http.post(
         url,
-        headers: {
-          "Authorization": "Bearer ${client.accessToken}",
-          "Content-Type": "application/json"
-        },
+        headers: {"Authorization": "Bearer ${client.accessToken}", "Content-Type": "application/json"},
         body: body,
       );
 
@@ -2193,7 +2168,7 @@ class _SettingsPageState extends State<SettingsPage> {
         syncManager.stopSync();
         databaseService.deleteAndReinitialize();
         await sharedPreferences.clear();
-
+        applySavedMapsUrl(sharedPreferences);
 
         try {
           if (client.isLogged()) {
@@ -2222,8 +2197,6 @@ class _SettingsPageState extends State<SettingsPage> {
       );
     }
   }
-
-
 
   Future<void> _launchURL(String url) async {
     if (await canLaunch(url)) {
@@ -2274,7 +2247,6 @@ class _SettingsPageState extends State<SettingsPage> {
       ),
     );
   }
-
 
   @override
   Widget build(BuildContext context) {
@@ -2332,6 +2304,17 @@ class _SettingsPageState extends State<SettingsPage> {
                     colorScheme: colorScheme,
                   ),
                 ),
+                _buildSettingsDivider(),
+                AnimatedBuilder(
+                  animation: UnitsController.instance,
+                  builder: (context, _) => _buildInfoRow(
+                    icon: Icons.speed_rounded,
+                    title: 'Speed units',
+                    value: UnitsController.instance.speedUnit.label,
+                    onTap: _openSpeedUnits,
+                    colorScheme: colorScheme,
+                  ),
+                ),
               ],
             ),
 
@@ -2362,8 +2345,7 @@ class _SettingsPageState extends State<SettingsPage> {
                 _buildToggleOption(
                   icon: Icons.home_outlined,
                   title: 'Pause sharing at home',
-                  subtitle:
-                      'Pauses automatically when you cross the geofence',
+                  subtitle: 'Pauses automatically when you cross the geofence',
                   value: _autoPauseAtHome,
                   onChanged: _onAutoPauseAtHomeToggled,
                   colorScheme: colorScheme,
@@ -2403,8 +2385,7 @@ class _SettingsPageState extends State<SettingsPage> {
                       Navigator.push(
                         context,
                         MaterialPageRoute(
-                          builder: (context) =>
-                              const PasskeyManagementScreen(),
+                          builder: (context) => const PasskeyManagementScreen(),
                         ),
                       );
                     },
@@ -2573,6 +2554,13 @@ class _SettingsPageState extends State<SettingsPage> {
     );
   }
 
+  void _openSpeedUnits() {
+    Navigator.push(
+      context,
+      MaterialPageRoute(builder: (_) => const SpeedUnitsScreen()),
+    );
+  }
+
   void _openSharingMode() {
     Navigator.push(
       context,
@@ -2605,10 +2593,8 @@ class _SettingsPageState extends State<SettingsPage> {
         builder: (_) => ProfilePhotoScreen(
           userId: client.userID ?? '',
           displayName: _displayName ?? _username ?? 'Grid',
-          onTakePhoto: () =>
-              _pickAndUploadAvatar(presetSource: ImageSource.camera),
-          onChooseFromGallery: () =>
-              _pickAndUploadAvatar(presetSource: ImageSource.gallery),
+          onTakePhoto: () => _pickAndUploadAvatar(presetSource: ImageSource.camera),
+          onChooseFromGallery: () => _pickAndUploadAvatar(presetSource: ImageSource.gallery),
           onRemovePhoto: _removeAvatar,
         ),
       ),
@@ -2674,9 +2660,7 @@ class _SettingsPageState extends State<SettingsPage> {
                       name: _displayName ?? _username ?? 'Grid',
                       size: 56,
                       ring: true,
-                      selfStatus: _incognitoMode
-                          ? SelfSharingStatus.paused
-                          : SelfSharingStatus.sharing,
+                      selfStatus: _incognitoMode ? SelfSharingStatus.paused : SelfSharingStatus.sharing,
                     ),
                     // Live user-uploaded avatar, clipped into the inner disc.
                     Positioned.fill(
@@ -2860,13 +2844,11 @@ class _SettingsPageState extends State<SettingsPage> {
               onChanged: enabled ? onChanged : null,
               thumbColor: WidgetStateProperty.all(Colors.white),
               trackColor: WidgetStateProperty.resolveWith(
-                (states) => states.contains(WidgetState.selected)
-                    ? context.gridColors.mint
-                    : context.gridColors.surface3,
+                (states) =>
+                    states.contains(WidgetState.selected) ? context.gridColors.mint : context.gridColors.surface3,
               ),
               materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
-              trackOutlineColor:
-                  WidgetStateProperty.all(Colors.transparent),
+              trackOutlineColor: WidgetStateProperty.all(Colors.transparent),
             ),
           ],
         ),
@@ -2882,9 +2864,7 @@ class _SettingsPageState extends State<SettingsPage> {
     required ColorScheme colorScheme,
     bool mono = false,
   }) {
-    final displayValue = value.length > 36
-        ? '${value.substring(0, 36)}…'
-        : value;
+    final displayValue = value.length > 36 ? '${value.substring(0, 36)}…' : value;
     return Material(
       color: Colors.transparent,
       child: InkWell(
@@ -2989,9 +2969,7 @@ class _SettingsPageState extends State<SettingsPage> {
                       'Geist',
                       color: titleColor,
                       fontSize: 15,
-                      fontWeight: isHighRisk
-                          ? FontWeight.w600
-                          : FontWeight.w500,
+                      fontWeight: isHighRisk ? FontWeight.w600 : FontWeight.w500,
                       letterSpacing: -0.01,
                     ),
                   ),
@@ -3012,9 +2990,7 @@ class _SettingsPageState extends State<SettingsPage> {
                 Icon(
                   Icons.arrow_forward_ios_rounded,
                   size: 14,
-                  color: isDestructive
-                      ? context.gridColors.danger.withOpacity(0.6)
-                      : context.gridColors.text3,
+                  color: isDestructive ? context.gridColors.danger.withOpacity(0.6) : context.gridColors.text3,
                 ),
               ],
             ),
@@ -3072,22 +3048,16 @@ class _SettingsPageState extends State<SettingsPage> {
         'Requested: ${DateTime.now().toUtc().toIso8601String()}';
 
     if (!mounted) return;
-    await showDialog<void>(
-      context: context,
-      builder: (_) => _AccountDeletionSupportDialog(details: details),
-    );
+
+    await showAccountDeletionSupportDialog(context, details: details);
   }
 
   // Modern Delete Account Dialog Methods
   Widget _buildDeleteConfirmationDialog({bool isCustomServer = false}) {
     final bullets = <_DangerBullet>[
-      const _DangerBullet(Icons.delete_forever,
-          'Your account will be permanently deleted'),
-      const _DangerBullet(Icons.group_remove,
-          'You will be removed from all groups and contacts'),
-      if (isCustomServer)
-        const _DangerBullet(
-            Icons.storage, 'All your data will be permanently erased'),
+      const _DangerBullet(Icons.delete_forever, 'Your account will be permanently deleted'),
+      const _DangerBullet(Icons.group_remove, 'You will be removed from all groups and contacts'),
+      if (isCustomServer) const _DangerBullet(Icons.storage, 'All your data will be permanently erased'),
     ];
 
     return Dialog(
@@ -3192,8 +3162,7 @@ class _SettingsPageState extends State<SettingsPage> {
                       padding: const EdgeInsets.all(14),
                       decoration: BoxDecoration(
                         color: context.gridColors.surface2,
-                        borderRadius:
-                            BorderRadius.circular(GridTokens.rMd),
+                        borderRadius: BorderRadius.circular(GridTokens.rMd),
                         border: Border.all(color: context.gridColors.hairline),
                       ),
                       child: Column(
@@ -3261,7 +3230,6 @@ class _SettingsPageState extends State<SettingsPage> {
       ),
     );
   }
-
 
   Widget _buildPasswordConfirmationDialog(TextEditingController passwordController) {
     return Dialog(
@@ -3353,8 +3321,7 @@ class _SettingsPageState extends State<SettingsPage> {
                     padding: const EdgeInsets.all(14),
                     decoration: BoxDecoration(
                       color: context.gridColors.surface2,
-                      borderRadius:
-                          BorderRadius.circular(GridTokens.rMd),
+                      borderRadius: BorderRadius.circular(GridTokens.rMd),
                       border: Border.all(color: context.gridColors.hairline),
                     ),
                     child: Row(
@@ -3406,20 +3373,15 @@ class _SettingsPageState extends State<SettingsPage> {
                         size: 20,
                       ),
                       border: OutlineInputBorder(
-                        borderRadius:
-                            BorderRadius.circular(GridTokens.rMd),
-                        borderSide:
-                            BorderSide(color: context.gridColors.hairline),
+                        borderRadius: BorderRadius.circular(GridTokens.rMd),
+                        borderSide: BorderSide(color: context.gridColors.hairline),
                       ),
                       enabledBorder: OutlineInputBorder(
-                        borderRadius:
-                            BorderRadius.circular(GridTokens.rMd),
-                        borderSide:
-                            BorderSide(color: context.gridColors.hairline),
+                        borderRadius: BorderRadius.circular(GridTokens.rMd),
+                        borderSide: BorderSide(color: context.gridColors.hairline),
                       ),
                       focusedBorder: OutlineInputBorder(
-                        borderRadius:
-                            BorderRadius.circular(GridTokens.rMd),
+                        borderRadius: BorderRadius.circular(GridTokens.rMd),
                         borderSide: BorderSide(
                           color: context.gridColors.mint,
                           width: 1.5,
@@ -3452,8 +3414,7 @@ class _SettingsPageState extends State<SettingsPage> {
                     child: GridButton(
                       label: 'Delete',
                       style: GridButtonStyle.danger,
-                      onPressed: () => Navigator.pop(
-                          context, passwordController.text),
+                      onPressed: () => Navigator.pop(context, passwordController.text),
                     ),
                   ),
                 ],
@@ -3467,10 +3428,8 @@ class _SettingsPageState extends State<SettingsPage> {
 
   Widget _buildSignOutDialog() {
     final bullets = <_DangerBullet>[
-      const _DangerBullet(
-          Icons.location_off, 'Location sharing will be stopped'),
-      const _DangerBullet(Icons.sync_disabled,
-          "You'll need to sign in again to access your account"),
+      const _DangerBullet(Icons.location_off, 'Location sharing will be stopped'),
+      const _DangerBullet(Icons.sync_disabled, "You'll need to sign in again to access your account"),
     ];
 
     return Dialog(
@@ -3511,8 +3470,7 @@ class _SettingsPageState extends State<SettingsPage> {
                     height: 40,
                     decoration: BoxDecoration(
                       color: context.gridColors.mintSoft,
-                      borderRadius:
-                          BorderRadius.circular(GridTokens.rMd),
+                      borderRadius: BorderRadius.circular(GridTokens.rMd),
                     ),
                     alignment: Alignment.center,
                     child: Icon(
@@ -3574,8 +3532,7 @@ class _SettingsPageState extends State<SettingsPage> {
                     padding: const EdgeInsets.all(14),
                     decoration: BoxDecoration(
                       color: context.gridColors.surface2,
-                      borderRadius:
-                          BorderRadius.circular(GridTokens.rMd),
+                      borderRadius: BorderRadius.circular(GridTokens.rMd),
                       border: Border.all(color: context.gridColors.hairline),
                     ),
                     child: Column(
@@ -3649,173 +3606,4 @@ class _DangerBullet {
   const _DangerBullet(this.icon, this.text);
   final IconData icon;
   final String text;
-}
-
-
-/// Dialog shown when a default-homeserver (passkey) account asks to be deleted.
-///
-/// There is no in-app deletion endpoint for these accounts, so the useful thing
-/// the app can do is hand the user everything the team needs and a way to reach
-/// them. Copying is the primary action; opening Discord is secondary.
-class _AccountDeletionSupportDialog extends StatefulWidget {
-  final String details;
-
-  const _AccountDeletionSupportDialog({required this.details});
-
-  @override
-  State<_AccountDeletionSupportDialog> createState() =>
-      _AccountDeletionSupportDialogState();
-}
-
-class _AccountDeletionSupportDialogState
-    extends State<_AccountDeletionSupportDialog> {
-  bool _copied = false;
-
-  Future<void> _copy() async {
-    await Clipboard.setData(ClipboardData(text: widget.details));
-    if (!mounted) return;
-    setState(() => _copied = true);
-  }
-
-  Future<void> _openDiscord() async {
-    final uri = Uri.parse(gridDiscordInvite);
-    if (await canLaunchUrl(uri)) {
-      await launchUrl(uri, mode: LaunchMode.externalApplication);
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return Dialog(
-      backgroundColor: Colors.transparent,
-      child: Container(
-        constraints: BoxConstraints(
-          maxWidth: MediaQuery.of(context).size.width * 0.9,
-        ),
-        decoration: BoxDecoration(
-          color: context.gridColors.surface,
-          borderRadius: BorderRadius.circular(GridTokens.rXl),
-          border: Border.all(color: context.gridColors.hairline),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withOpacity(0.4),
-              blurRadius: 24,
-              offset: const Offset(0, 12),
-            ),
-          ],
-        ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Container(
-              padding: const EdgeInsets.all(20),
-              decoration: BoxDecoration(
-                color: context.gridColors.dangerSoft,
-                borderRadius: BorderRadius.only(
-                  topLeft: Radius.circular(GridTokens.rXl),
-                  topRight: Radius.circular(GridTokens.rXl),
-                ),
-              ),
-              child: Row(
-                children: [
-                  Container(
-                    width: 40,
-                    height: 40,
-                    decoration: BoxDecoration(
-                      color: context.gridColors.danger.withOpacity(0.18),
-                      borderRadius: BorderRadius.circular(GridTokens.rMd),
-                    ),
-                    alignment: Alignment.center,
-                    child: Icon(
-                      Icons.support_agent,
-                      color: context.gridColors.danger,
-                      size: 20,
-                    ),
-                  ),
-                  const SizedBox(width: 14),
-                  Expanded(
-                    child: Text(
-                      'We\'ll delete it for you',
-                      style: TextStyle(
-                        fontSize: 18,
-                        fontWeight: FontWeight.w600,
-                        color: context.gridColors.text,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(20, 20, 20, 12),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    'Passkey accounts can\'t be deleted in the app yet. Copy '
-                    'the details below and send them to us on Discord — we\'ll '
-                    'remove your account and confirm when it\'s done.',
-                    style: TextStyle(
-                      fontSize: 14,
-                      height: 1.45,
-                      color: context.gridColors.text2,
-                    ),
-                  ),
-                  const SizedBox(height: 16),
-                  Container(
-                    width: double.infinity,
-                    padding: const EdgeInsets.all(12),
-                    decoration: BoxDecoration(
-                      color: context.gridColors.surface2,
-                      borderRadius: BorderRadius.circular(GridTokens.rMd),
-                      border:
-                          Border.all(color: context.gridColors.hairline),
-                    ),
-                    child: SelectableText(
-                      widget.details,
-                      style: TextStyle(
-                        fontSize: 12,
-                        height: 1.4,
-                        fontFamily: 'monospace',
-                        color: context.gridColors.text2,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
-              child: Column(
-                children: [
-                  GridButton(
-                    label: _copied ? 'Copied' : 'Copy account details',
-                    onPressed: _copy,
-                    style: GridButtonStyle.primary,
-                    icon: _copied ? Icons.check : Icons.copy,
-                  ),
-                  const SizedBox(height: 10),
-                  GridButton(
-                    label: 'Open Discord',
-                    onPressed: _openDiscord,
-                    style: GridButtonStyle.secondary,
-                    icon: Icons.open_in_new,
-                  ),
-                  const SizedBox(height: 6),
-                  TextButton(
-                    onPressed: () => Navigator.of(context).pop(),
-                    style: TextButton.styleFrom(
-                      foregroundColor: context.gridColors.text2,
-                    ),
-                    child: const Text('Close'),
-                  ),
-                ],
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
 }

@@ -43,6 +43,7 @@ import 'package:grid_frontend/services/location/home_geofence_service.dart';
 import 'package:grid_frontend/services/user_device_status_cache.dart';
 import 'package:grid_frontend/services/log_stream_service.dart';
 import 'package:grid_frontend/services/theme_controller.dart';
+import 'package:grid_frontend/services/units_controller.dart';
 
 import 'screens/onboarding/splash_screen.dart';
 import 'screens/onboarding/welcome_screen.dart';
@@ -50,6 +51,7 @@ import 'screens/onboarding/server_select_screen.dart';
 import 'widgets/app_initializer.dart';
 import 'screens/onboarding/login_screen.dart';
 import 'screens/onboarding/signup_screen.dart';
+import 'screens/map/grid_map_style.dart';
 import 'screens/map/map_tab.dart';
 
 import 'package:grid_frontend/blocs/map/map_bloc.dart';
@@ -77,19 +79,37 @@ import 'package:firebase_messaging/firebase_messaging.dart';
 
 
 void main() async {
-  WidgetsFlutterBinding.ensureInitialized();
+  // Start the in-app log stream so Developer Tools → Synapse Logs can
+  // tail matrix-sdk events. Matrix logs are pulled via a ticker; raw
+  // `print()` calls land in here via the Zone hook below.
+  LogStreamService.instance.start();
 
-  // Every boot await is bounded: a wedged call must surface as a retryable
-  // error screen, never an eternal native splash (bg-resume hang).
-  while (true) {
-    try {
-      await _boot();
-      return;
-    } catch (e, s) {
-      debugPrint('[Boot] FATAL: $e\n$s');
-      await _runBootErrorFlow(e);
-    }
-  }
+  return runZonedGuarded(
+        () async {
+      WidgetsFlutterBinding.ensureInitialized();
+
+      // Every boot await is bounded: a wedged call must surface as a retryable
+      // error screen, never an eternal native splash (bg-resume hang).
+      while (true) {
+        try {
+          await _boot();
+          return;
+        } catch (e, s) {
+          debugPrint('[Boot] FATAL: $e\n$s');
+          await _runBootErrorFlow(e);
+        }
+      }
+    },
+        (error, stack) {
+      LogStreamService.instance.capturePrint('UNCAUGHT: $error\n$stack');
+    },
+    zoneSpecification: ZoneSpecification(
+      print: (self, parent, zone, line) {
+        LogStreamService.instance.capturePrint(line);
+        parent.print(zone, line);
+      },
+    ),
+  );
 }
 
 /// Non-fatal boot step: log + continue on error/timeout.
@@ -104,6 +124,7 @@ Future<T?> _tryBootStep<T>(String step, Future<T> future, Duration limit) async 
 
 Future<void> _boot() async {
   await _tryBootStep('theme', ThemeController.instance.load(), const Duration(seconds: 5));
+  await _tryBootStep('units', UnitsController.instance.load(), const Duration(seconds: 5));
 
   LibreLocation.registerHeadlessDispatcher(headlessDispatcher, onHeadlessLocation);
 
@@ -129,7 +150,7 @@ Future<void> _boot() async {
   bool encryptionKeyMissing = false;
   try {
     encryptionKeyMissing =
-        !await databaseService.hasEncryptionKey().timeout(const Duration(seconds: 5));
+    !await databaseService.hasEncryptionKey().timeout(const Duration(seconds: 5));
   } catch (e) {
     // Keychain unreachable (locked device, transient error) — the key is not
     // proven missing, so boot on instead of offering destructive recovery.
@@ -209,6 +230,7 @@ Future<void> _boot() async {
   // (client.init() restored creds from the Matrix DB; we just need pushers refreshed.)
   final prefs = await _tryBootStep(
       'prefs', SharedPreferences.getInstance(), const Duration(seconds: 5));
+  if (prefs != null) applySavedMapsUrl(prefs);
   String? token = prefs?.getString('token');
 
   if (token != null && token.isNotEmpty) {
@@ -278,13 +300,7 @@ Future<void> _boot() async {
 
   final messageParser = MessageParser();
 
-  // Start the in-app log stream so Developer Tools → Synapse Logs can
-  // tail matrix-sdk events. Matrix logs are pulled via a ticker; raw
-  // `print()` calls land in here via the Zone hook below.
-  LogStreamService.instance.start();
-
-  runZonedGuarded(
-    () => runApp(
+  runApp(
     MultiProvider(
       providers: [
         Provider<Client>.value(value: client),
@@ -406,7 +422,7 @@ Future<void> _boot() async {
                 mapIconRepository: mapIconRepository,
                 mapIconsBloc: context.read<MapIconsBloc>(),
               );
-              
+
               final messageProcessor = MessageProcessor(
                 locationRepository,
                 locationHistoryRepository,
@@ -514,17 +530,6 @@ Future<void> _boot() async {
           ),
         ),
       ),
-    ),
-  ),
-    (error, stack) {
-      LogStreamService.instance
-          .capturePrint('UNCAUGHT: $error\n$stack');
-    },
-    zoneSpecification: ZoneSpecification(
-      print: (self, parent, zone, line) {
-        LogStreamService.instance.capturePrint(line);
-        parent.print(zone, line);
-      },
     ),
   );
 }
@@ -715,12 +720,12 @@ ThemeData _buildTheme(ColorScheme scheme) {
     ),
     switchTheme: SwitchThemeData(
       thumbColor: WidgetStateProperty.resolveWith(
-        (states) => states.contains(WidgetState.selected)
+            (states) => states.contains(WidgetState.selected)
             ? Colors.white
             : scheme.onSurface.withOpacity(0.5),
       ),
       trackColor: WidgetStateProperty.resolveWith(
-        (states) => states.contains(WidgetState.selected)
+            (states) => states.contains(WidgetState.selected)
             ? scheme.primary
             : scheme.surfaceContainerHighest,
       ),

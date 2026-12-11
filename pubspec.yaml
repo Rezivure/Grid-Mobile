@@ -77,8 +77,8 @@ flutter_native_splash:
   image: "assets/brand/01-logos/grid-symbol-color-512.png"
   image_dark: "assets/brand/01-logos/grid-symbol-color-dark-512.png"
   android_12:
-    image: "assets/brand/01-logos/grid-symbol-color-512.png"
-    image_dark: "assets/brand/01-logos/grid-symbol-color-dark-512.png"
+    image: "assets/brand/01-logos/grid-symbol-color-splash12-704.png"
+    image_dark: "assets/brand/01-logos/grid-symbol-color-dark-splash12-704.png"
     color: "#F8F8F7"
     color_dark: "#0B0D0F"
   ios: true
@@ -107,10 +107,11 @@ dependency_overrides:
       url: https://github.com/Rezivure/flutter-maplibre-gl.git
       ref: fix/grid-defer-camera-on-zero-frame
       path: maplibre_gl
+  # Temporary until Rezivure/libre-location#16 lands and is tagged.
   libre_location:
     git:
-      url: https://github.com/Rezivure/libre-location.git
-      ref: v0.4.3
+      url: https://github.com/Sekyntosh/libre-location.git
+      ref: fix/android-background-fresh-fixes
 
 flutter:
   uses-material-design: true
