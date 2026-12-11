@@ -19,9 +19,12 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'location_manager.dart';
 import 'location/location_dispatch.dart';
 import 'location/location_update.dart';
+import 'linked_agent_service.dart';
+import 'location/location_sharing_guard.dart';
 import 'package:grid_frontend/models/room.dart' as GridRoom;
 
 class RoomService {
+  late final LinkedAgentService linkedAgents = LinkedAgentService(client);
   final UserService userService;
   final Client client;
   final UserRepository userRepository;
@@ -57,6 +60,7 @@ class RoomService {
   LocationDispatch? locationDispatch;
 
   StreamSubscription<LocationUpdate>? _locationStreamSub;
+  Timer? _agentRetryTimer;
   bool _disposed = false;
   bool get isDisposed => _disposed;
 
@@ -72,6 +76,10 @@ class RoomService {
       LocationManager locationManager, // Inject LocationManager
       {this.roomLocationHistoryRepository}
       ) {
+    unawaited(linkedAgents.retryPendingChanges());
+    _agentRetryTimer = Timer.periodic(const Duration(seconds: 60), (_) {
+      unawaited(linkedAgents.retryPendingChanges());
+    });
     // Subscribe to location updates
     _locationStreamSub = locationManager.locationStream.listen((location) {
       if (_disposed) return;
@@ -90,6 +98,7 @@ class RoomService {
 
   void dispose() {
     _disposed = true;
+    _agentRetryTimer?.cancel();
     _locationStreamSub?.cancel();
     _locationStreamSub = null;
     _locationUpdateTimer?.cancel();
@@ -98,6 +107,7 @@ class RoomService {
     _recentlySentMessages.clear();
     _lastSentLocationByRoom.clear();
     _offlineQueue.clear();
+    linkedAgents.dispose();
   }
   
   void _handleLocationUpdate(LocationUpdate location) {
@@ -227,7 +237,38 @@ class RoomService {
 
  /// create direct grid room (contact)
   /// Caller is responsible for verifying the user exists before invoking.
+  Future<String> createAgentRoom(LinkedAgent agent) async {
+    if (agent.roomId != null) return agent.roomId!;
+    for (final room in client.rooms) {
+      if (room.getState(agentRoomEvent)?.content['id'] == agent.id &&
+          room.membership == Membership.join) return room.id;
+    }
+    final owner = client.userID!;
+    return client.createRoom(
+      name: 'Grid:Direct:$owner:${agent.userId}',
+      creationContent: {'m.federate': false},
+      isDirect: true,
+      preset: CreateRoomPreset.privateChat,
+      invite: [agent.userId],
+      powerLevelContentOverride: {
+        'users': {owner: 100, agent.userId: 0},
+        'users_default': 0, 'events_default': 100, 'state_default': 100,
+        'invite': 100, 'kick': 100, 'ban': 100, 'redact': 100,
+      },
+      initialState: [
+        StateEvent(type: 'm.room.encryption', content: {'algorithm': 'm.megolm.v1.aes-sha2'}),
+        StateEvent(type: 'm.room.history_visibility', content: {'history_visibility': 'joined'}),
+        StateEvent(type: agentRoomEvent, content: {
+          'id': agent.id, 'owner': owner, 'agent_user_id': agent.userId,
+        }),
+      ],
+    );
+  }
+
   Future<bool> createRoomAndInviteContact(String matrixUserId) async {
+    if (agentIdForUser(matrixUserId) != null) {
+      throw StateError('Use Linked agents in Settings to connect an agent.');
+    }
     // Check if direct grid contact already exists
     final myUserId = client.userID ?? 'error';
 
@@ -676,6 +717,9 @@ class RoomService {
   }
 
   Future<String> createGroup(String groupName, List<String> userIds, int durationInHours) async {
+    if (userIds.any((id) => agentIdForUser(normalizeToMatrixId(id)) != null)) {
+      throw StateError('Linked agents use their own private connection, not group rooms.');
+    }
     final effectiveUserId = client.userID ?? client.userID?.localpart;
     if (effectiveUserId == null) {
       throw Exception('Unable to determine current user ID');
@@ -814,7 +858,9 @@ class RoomService {
           longitude,
         );
 
-        if (distance < 10) {
+        // The dispatcher already throttles agent updates. Preserve its
+        // stationary heartbeats so capture time stays useful to the agent.
+        if (distance < 10 && !isAgentRoom(room)) {
           print("⚠️  Skipping - only moved ${distance.toStringAsFixed(1)}m (threshold: 10m)");
           return false;
         }
@@ -842,6 +888,7 @@ class RoomService {
           'geo_uri': 'geo:$latitude,$longitude',
           'description': 'Current location',
           'timestamp': DateTime.now().toUtc().toIso8601String(),
+          'captured_at': location.timestamp.toUtc().toIso8601String(),
           'gridv': 2,
           'accuracy': accuracy,
           'speed': location.speed,
@@ -855,7 +902,11 @@ class RoomService {
         }
 
         try {
-          await room.sendEvent(eventContent);
+          final content = isAgentRoom(room) ? agentLocationPayload(eventContent) : eventContent;
+          final eventId = await sendLocationWithPolicy(room, userService, linkedAgents, content,
+              isPaused: () => locationDispatch?.isPaused ?? false);
+          if (eventId == null) return false;
+          await _recordAgentSend(room, content, eventId);
           print("✓ Location event sent to room $roomId: ${room.name}  $latitude, $longitude");
 
           // Track the sent message
@@ -895,7 +946,7 @@ class RoomService {
             _offlineQueue.add({
               'roomId': roomId,
               'location': location,
-              'eventContent': eventContent,
+              'eventContent': isAgentRoom(room) ? agentLocationPayload(eventContent) : eventContent,
               'timestamp': DateTime.now(),
             });
             print("📦 Queued location for offline sync (${_offlineQueue.length} pending)");
@@ -905,7 +956,7 @@ class RoomService {
             _offlineQueue.add({
               'roomId': roomId,
               'location': location,
-              'eventContent': eventContent,
+              'eventContent': isAgentRoom(room) ? agentLocationPayload(eventContent) : eventContent,
               'timestamp': DateTime.now(),
             });
           }
@@ -989,7 +1040,7 @@ class RoomService {
 
         if (joinedMembers.length > 1) {
 
-          if (joinedMembers.length == 2 && room.name.startsWith('Grid:Direct:')) {
+          if (joinedMembers.length == 2 && room.name.startsWith('Grid:Direct:') && !isAgentRoom(room)) {
             final myUserId = getMyUserId();
             var otherUsers = joinedMembers.where((member) =>
             member.id != myUserId);
@@ -1264,6 +1315,17 @@ class RoomService {
     }
   }
 
+  Future<void> _recordAgentSend(Room room, Map<String, dynamic> content, String eventId) async {
+    final id = room.getState(agentRoomEvent)?.content['id'];
+    if (id is! String) return;
+    try {
+      await linkedAgents.recordSent(id, content, eventId);
+    } catch (_) {
+      // A local storage failure must not resend an already delivered location.
+      Logs().w('Could not save the last agent update.');
+    }
+  }
+
   // Process offline queue - retry failed location sends
   Future<void> _processOfflineQueue() async {
     if (_offlineQueue.isEmpty) return;
@@ -1292,8 +1354,12 @@ class RoomService {
     for (final item in itemsToRetry) {
       try {
         final room = client.getRoomById(item['roomId']);
-        if (room != null && room.membership == Membership.join) {
-          await room.sendEvent(item['eventContent']);
+        if (room != null) {
+          final queued = Map<String, dynamic>.from(item['eventContent']);
+          final content = isAgentRoom(room) ? agentLocationPayload(queued) : queued;
+          final eventId = await sendLocationWithPolicy(room, userService, linkedAgents, content,
+              isPaused: () => locationDispatch?.isPaused ?? false);
+          if (eventId != null) await _recordAgentSend(room, content, eventId);
           successCount++;
         }
       } catch (e) {

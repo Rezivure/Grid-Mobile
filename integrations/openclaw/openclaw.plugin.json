@@ -1,0 +1,16 @@
+{
+  "id": "grid",
+  "name": "Grid",
+  "description": "Read your location after approval in the Grid app",
+  "version": "0.1.0",
+  "contracts": {"tools": ["grid_get_location"]},
+  "activation": {"onStartup": true},
+  "configSchema": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "stateDir": {"type": "string", "description": "Private directory for this agent's Grid session and encryption keys"},
+      "authUrl": {"type": "string", "default": "https://gauth.mygrid.app"}
+    }
+  }
+}

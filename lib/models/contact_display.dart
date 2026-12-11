@@ -5,6 +5,7 @@ class ContactDisplay {
   final String lastSeen;
   final DateTime? lastUpdateAt;
   final String? membershipStatus;
+  final bool isAgent;
 
   ContactDisplay({
     required this.userId,
@@ -13,5 +14,6 @@ class ContactDisplay {
     required this.lastSeen,
     this.lastUpdateAt,
     this.membershipStatus,
+    this.isAgent = false,
   });
 }

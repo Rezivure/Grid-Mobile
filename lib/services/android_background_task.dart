@@ -1,4 +1,6 @@
 import 'dart:ui' show DartPluginRegistrant;
+import 'linked_agent_service.dart';
+import 'location/location_sharing_guard.dart';
 import 'package:flutter/foundation.dart' show compute;
 import 'package:flutter/widgets.dart' show WidgetsFlutterBinding;
 import 'package:flutter/services.dart' show MethodChannel;
@@ -188,6 +190,7 @@ Future<void> processBackgroundLocation(
       sharingPreferencesRepository,
     );
 
+    final agents = LinkedAgentService(_cachedClient!);
     // Process rooms and send updates
     List<Room> rooms = _cachedClient!.rooms;
     print("Grid: Found ${rooms.length} total rooms to process");
@@ -213,13 +216,16 @@ Future<void> processBackgroundLocation(
         }
 
         if (joinedMembers.length > 1) {
-          if (!await _checkSharingWindow(room, joinedMembers, _cachedClient!, userService)) continue;
+          if (!isAgentRoom(room) && !await _checkSharingWindow(room, joinedMembers, _cachedClient!, userService)) continue;
 
           await _sendLocationUpdate(
             room,
             latitude,
             longitude,
             accuracy,
+            agents: agents,
+            users: userService,
+            capturedAt: timestamp,
             speed: speed,
             heading: heading,
             batteryLevel: batteryLevel,
@@ -234,6 +240,7 @@ Future<void> processBackgroundLocation(
       }
     }
 
+    agents.dispose();
     // Note: We DON'T dispose the client here since we're caching it for reuse!
     print('[HeadlessTask] ✓ Location processing complete');
   } catch (e) {
@@ -306,6 +313,9 @@ Future<void> _sendLocationUpdate(
   double latitude,
   double longitude,
   double accuracy, {
+  required LinkedAgentService agents,
+  required UserService users,
+  required DateTime capturedAt,
   double? speed,
   double? heading,
   double? batteryLevel,
@@ -324,6 +334,7 @@ Future<void> _sendLocationUpdate(
     'geo_uri': 'geo:$latitude,$longitude',
     'description': 'Current location',
     'timestamp': DateTime.now().toUtc().toIso8601String(),
+    'captured_at': capturedAt.toUtc().toIso8601String(),
     'gridv': 2,
     'accuracy': accuracy,
     if (speed != null) 'speed': speed,
@@ -343,7 +354,16 @@ Future<void> _sendLocationUpdate(
     return;
   }
 
-  await room.sendEvent(eventContent);
+  final content = isAgentRoom(room) ? agentLocationPayload(eventContent) : eventContent;
+  final eventId = await sendLocationWithPolicy(room, users, agents, content);
+  final agentId = room.getState(agentRoomEvent)?.content['id'];
+  if (eventId != null && agentId is String) {
+    try {
+      await agents.recordSent(agentId, content, eventId);
+    } catch (_) {
+      Logs().w('Could not save the last background agent update.');
+    }
+  }
   DebugLogService.instance.log('bg_location_sent', {
     'roomId': room.id,
     'encrypted': room.encrypted,

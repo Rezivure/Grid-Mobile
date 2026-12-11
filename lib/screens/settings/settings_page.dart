@@ -45,6 +45,7 @@ import 'package:grid_frontend/blocs/invitations/invitations_event.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:grid_frontend/screens/settings/subscription_screen.dart';
 import 'package:grid_frontend/screens/settings/passkey_management_screen.dart';
+import 'linked_agents_screen.dart';
 import 'package:grid_frontend/screens/settings/password_setup_screen.dart';
 import 'package:grid_frontend/services/password_auth_service.dart';
 import 'package:grid_frontend/screens/settings/developer_tools_screen.dart';
@@ -2353,6 +2354,15 @@ class _SettingsPageState extends State<SettingsPage> {
               colorScheme: colorScheme,
               children: [
                 if (!isCustom) ...[
+                  _buildMenuOption(
+                    icon: Icons.smart_toy_outlined,
+                    title: 'Linked agents',
+                    onTap: () => Navigator.push(context, MaterialPageRoute(
+                      builder: (_) => const LinkedAgentsScreen(),
+                    )),
+                    colorScheme: colorScheme,
+                  ),
+                  _buildSettingsDivider(),
                   _buildMenuOption(
                     icon: Icons.key_outlined,
                     title: 'Passkeys',
