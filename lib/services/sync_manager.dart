@@ -89,6 +89,40 @@ class SyncManager with ChangeNotifier {
   bool _isInitialized = false;
   String? _sinceToken;
   bool _authenticationFailed = false;
+  int _authenticationGeneration = 0;
+  Future<void>? _authenticationFailureTask;
+  int _authenticationNavigationDeferrals = 0;
+  bool _authenticationNavigationScheduled = false;
+
+  /// Keep a deletion receipt/retry screen mounted when Synapse revokes its
+  /// session. Releasing the scope resumes normal authentication navigation.
+  VoidCallback deferAuthenticationNavigation() {
+    _authenticationNavigationDeferrals++;
+    var released = false;
+    return () {
+      if (released) return;
+      released = true;
+      _authenticationNavigationDeferrals--;
+      if (!_disposed && authenticationFailed) notifyListeners();
+    };
+  }
+
+  void navigateAfterAuthenticationFailure(VoidCallback navigate) {
+    if (!authenticationFailed ||
+        _authenticationNavigationDeferrals > 0 ||
+        _authenticationNavigationScheduled) {
+      return;
+    }
+    _authenticationNavigationScheduled = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _authenticationNavigationScheduled = false;
+      if (!_disposed &&
+          authenticationFailed &&
+          _authenticationNavigationDeferrals == 0) {
+        navigate();
+      }
+    });
+  }
 
   // Track decryption errors
   final List<DecryptionError> _decryptionErrors = [];
@@ -194,6 +228,7 @@ class SyncManager with ChangeNotifier {
 
   Future<void> initialize() async {
     if (_isInitialized || _syncState != SyncState.uninitialized) return;
+    _authenticationGeneration++;
     _isShuttingDown = false;
 
     // Defer state change to avoid build phase conflicts
@@ -209,6 +244,7 @@ class SyncManager with ChangeNotifier {
         return;
       }
       print('[SyncManager] Token valid for user: ${tokenOwner.userId}');
+      _authenticationFailed = false;
     } catch (e) {
       if (_isAuthenticationError(e)) {
         print('[SyncManager] Token invalid or device deleted: $e');
@@ -630,7 +666,9 @@ class SyncManager with ChangeNotifier {
   }
 
   Future<void> clearAllState() async {
+    _authenticationGeneration++;
     _isShuttingDown = true;
+    _authenticationFailed = false;
     invitationsBloc.add(ClearInvitations());
     _roomMessages.clear();
     _pendingMessages.clear();
@@ -2012,26 +2050,56 @@ class SyncManager with ChangeNotifier {
     return false;
   }
 
+  /// Drain a revoked session's in-flight local cleanup before allowing the
+  /// deletion screen to finish or a new account to sign in on this client.
+  Future<void> clearSessionForDeletion() async {
+    _authenticationGeneration++;
+    await _authenticationFailureTask;
+    await clearAllState();
+  }
+
   Future<void> _handleAuthenticationFailure() async {
+    final running = _authenticationFailureTask;
+    if (running != null) return running;
+    final task = _clearRevokedSession();
+    _authenticationFailureTask = task;
+    try {
+      await task;
+    } finally {
+      if (identical(_authenticationFailureTask, task)) {
+        _authenticationFailureTask = null;
+      }
+    }
+  }
+
+  Future<void> _clearRevokedSession() async {
+    final generation = _authenticationGeneration + 1;
+    final token = client.accessToken;
+    bool sameSession() => !_disposed &&
+        generation == _authenticationGeneration &&
+        client.accessToken == token;
     try {
       // Clear all local state
       await clearAllState();
+      if (!sameSession()) return;
       
       // Clear stored credentials only — preserve user preferences
       final prefs = await SharedPreferences.getInstance();
-      await prefs.remove('token');
-      await prefs.remove('loginToken');
-      await prefs.remove('accessToken');
-      await prefs.remove('refreshToken');
-      await prefs.remove('userId');
-      await prefs.remove('deviceId');
-      await prefs.remove('homeserver');
-      await prefs.remove('syncSinceToken');
+      for (final key in [
+        'token', 'loginToken', 'accessToken', 'refreshToken',
+        'userId', 'deviceId', 'homeserver', 'syncSinceToken',
+      ]) {
+        if (!sameSession()) return;
+        await prefs.remove(key);
+      }
       
       // Force logout from matrix client
+      if (!sameSession()) return;
       if (client.isLogged()) {
         try {
-          await client.logout();
+          // The server already revoked this token. Avoid an old network
+          // logout completing later and clearing a newly signed-in session.
+          await client.clear();
         } catch (e) {
           // Ignore logout errors since token is already invalid
           print("Logout error (ignored): $e");
@@ -2039,6 +2107,7 @@ class SyncManager with ChangeNotifier {
       }
       
       // Set authentication failed flag
+      if (_disposed || generation != _authenticationGeneration) return;
       _authenticationFailed = true;
       notifyListeners();
     } catch (e) {

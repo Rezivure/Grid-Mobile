@@ -585,17 +585,15 @@ class _MapTabState extends State<MapTab>
   }
 
   void _checkAuthenticationStatus() {
-    if (_syncManager?.authenticationFailed == true) {
-      // Authentication failed, navigate to login screen
-
-      // Clear the flag so we don't repeatedly navigate
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted) {
-          Navigator.of(context)
-              .pushNamedAndRemoveUntil('/welcome', (route) => false);
-        }
-      });
-    }
+    _syncManager?.navigateAfterAuthenticationFailure(() {
+      if (!mounted) return;
+      // Startup also recovers a saved deletion after session revocation.
+      final client = context.read<Client>();
+      Navigator.of(context).pushAndRemoveUntil(
+        MaterialPageRoute(builder: (_) => AppInitializer(client: client)),
+        (_) => false,
+      );
+    });
   }
 
   void _onSubscreenChanged() {

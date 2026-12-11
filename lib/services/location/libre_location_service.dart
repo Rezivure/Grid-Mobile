@@ -143,8 +143,8 @@ class LibreLocationService implements LocationService {
 
   @override
   Future<void> stop() async {
-    if (!_isTracking) return;
-
+    // Native tracking can outlive this Dart instance. The native stop call is
+    // idempotent and must run even before this instance has called start().
     print("====== STOPPING LIBRE LOCATION TRACKING ======");
 
     try {
