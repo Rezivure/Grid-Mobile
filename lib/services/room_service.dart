@@ -303,15 +303,7 @@ class RoomService {
       } catch (e) {
         print("RoomService: User $userId not found in participants, checking if room was just created");
         
-        // If this is a Grid room that was just created, the invited user might not appear
-        // in participants yet, so we assume they're invited
-        final roomName = room.name ?? '';
-        if (roomName.startsWith('Grid:Direct:') || roomName.startsWith('Grid:Group:')) {
-          print("RoomService: Grid room detected, assuming user $userId is invited");
-          return 'invite';
-        }
-        
-        print("RoomService: User $userId not found, returning null");
+        // Missing lazy-loaded state is unknown, not proof of an invitation.
         return null;
       }
     }
@@ -433,37 +425,8 @@ class RoomService {
       await client.joinRoom(roomId);
       print("Successfully joined room: $roomId");
 
-      // Brief wait so sync populates participants before the validity check below.
-      await Future.delayed(const Duration(milliseconds: 200));
-
-      // Check if the room exists
-      final room = client.getRoomById(roomId);
-      if (room == null) {
-        print("Room not found after joining - might be sync delay.");
-        // Don't auto-leave - might just need more time to sync
-        return false; // Invalid invite
-      }
-
-      // Check participants - but be more lenient
-      final participants = await room.getParticipants();
-      final joinedParticipants = participants.where(
-        (user) => user.membership == Membership.join
-      ).toList();
-      
-      // Check for invited participants too (they might not have joined yet)
-      final invitedParticipants = participants.where(
-        (user) => user.membership == Membership.invite && user.id != client.userID
-      ).toList();
-      
-      if (joinedParticipants.length == 1 && 
-          joinedParticipants.first.id == client.userID &&
-          invitedParticipants.isEmpty) {
-        // We're alone and no one is invited - this is actually invalid
-        print("No valid participants found, leaving the room.");
-        await leaveRoom(roomId);
-        return false; // Invalid invite
-      }
-      
+      // The server accepted the join. A slow sync or a lazy-loaded member
+      // list must not turn that success into a failure or leave the room.
       return true; // Successfully joined
     } catch (e) {
       print("Error during acceptInvitation: $e");
@@ -517,8 +480,15 @@ class RoomService {
           continue;
         }
         
-        print("Trying to get rooms");
-        final participants = await room.getParticipants();
+        // A lazy-loaded list can omit the peer. Never leave a room on that
+        // evidence; fetch the full list before making a destructive decision.
+        List<User> participants;
+        try {
+          participants = await room.requestParticipants();
+        } catch (e) {
+          Logs().w('[cleanRooms] Could not load members for ${room.id}: $e');
+          continue;
+        }
         bool shouldLeave = false;
         String leaveReason = '';
 
