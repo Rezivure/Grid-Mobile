@@ -5,23 +5,28 @@ import 'package:libre_location/libre_location.dart' as libre;
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../sharing_state_notifier.dart';
+import 'location_sharing_guard.dart';
 
 /// Registers a single libre_location geofence around the user's saved
-/// home, listens for ENTER/EXIT, and flips [SharingStateNotifier] so the
-/// throttle in [LocationDispatch] stops posting while the user is home.
+/// home, listens for ENTER/EXIT, and pauses [SharingStateNotifier] on entry. The shared send guard
+/// confirms departure from accurate fixes before it resumes sharing.
 ///
 /// Reads:
 ///   - `home_location` pref → `"<lat>,<lng>"`
 ///   - `home_radius` pref   → double (meters)
 ///   - `auto_pause_at_home_enabled` pref → bool master switch
 ///
-/// All three are owned by `SettingsPage` today; this service is the only
-/// thing that consumes them outside of the map's visual circle.
+/// Settings and the send guard use the same saved home area.
 ///
 /// `start()` is idempotent. Call `syncFromPrefs()` whenever the user
 /// changes home location / radius / the master toggle.
 class HomeGeofenceService {
-  HomeGeofenceService(this._sharingState);
+  HomeGeofenceService(this._sharingState, {LocationSharingGuard? sharingGuard})
+      : _sharingGuard = sharingGuard ?? LocationSharingGuard.instance {
+    _sharingGuard.onHomePauseChanged = _sharingState.setPausedAtHome;
+  }
+
+  final LocationSharingGuard _sharingGuard;
 
   final SharingStateNotifier _sharingState;
 
@@ -61,6 +66,7 @@ class HomeGeofenceService {
   /// the same id and we explicitly remove first to refresh radius
   /// changes cleanly.
   Future<void> syncFromPrefs() async {
+    await _sharingGuard.refresh();
     // When sharing is fully off, monitor nothing — a live geofence keeps the
     // OS location indicator lit even with tracking stopped.
     if (_sharingState.userIncognito) {
@@ -134,14 +140,14 @@ class HomeGeofenceService {
     if (event.geofence.id != _geofenceId) return;
     switch (event.transition) {
       case libre.GeofenceTransition.enter:
-        // Pause sharing while the user is at home. LocationDispatch
-        // reads isPaused on the next fix and stops posting; an "at
-        // home" final post will already have been sent on the STILL
-        // transition that triggered this enter.
-        _sharingState.setPausedAtHome(true);
+        unawaited(_sharingGuard.onHomeEntry().catchError((Object _) {
+          // The local pause is already set. Each send also fails closed if
+          // its own preference read or evidence write fails.
+        }));
         break;
       case libre.GeofenceTransition.exit:
-        _sharingState.setPausedAtHome(false);
+        // Resume only after two accurate outside fixes. A platform exit can
+        // be caused by one indoor GPS outlier.
         break;
       case libre.GeofenceTransition.dwell:
         // Not registered — no-op.

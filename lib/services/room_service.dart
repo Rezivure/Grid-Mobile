@@ -19,9 +19,11 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'location_manager.dart';
 import 'location/location_dispatch.dart';
 import 'location/location_update.dart';
+import 'location/location_sharing_guard.dart';
 import 'package:grid_frontend/models/room.dart' as GridRoom;
 
 class RoomService {
+  final LocationSharingGuard sharingGuard;
   final UserService userService;
   final Client client;
   final UserRepository userRepository;
@@ -70,14 +72,16 @@ class RoomService {
       this.locationHistoryRepository,
       this.sharingPreferencesRepository,
       LocationManager locationManager, // Inject LocationManager
-      {this.roomLocationHistoryRepository}
-      ) {
+      {this.roomLocationHistoryRepository, LocationSharingGuard? sharingGuard}
+      ) : sharingGuard = sharingGuard ?? LocationSharingGuard.instance {
     // Subscribe to location updates
-    _locationStreamSub = locationManager.locationStream.listen((location) {
+    _locationStreamSub = locationManager.locationStream.listen((location) async {
       if (_disposed) return;
       // Always keep `_currentLocation` warm — it's read by callers like
       // `pingNow()` regardless of whether we choose to post this fix.
       _currentLocation = location;
+      // Observe fixes even while paused so departure can be confirmed.
+      if (!await this.sharingGuard.allows(location) || _disposed) return;
       // Defer to the dispatcher's activity-aware throttle. When unset
       // (very brief window during boot before `main.dart` wires it),
       // fall through to the old "post every fix" behavior so we don't
@@ -788,6 +792,7 @@ class RoomService {
   }
 
   Future<bool> sendLocationEvent(String roomId, LocationUpdate location) async {
+    if (!await sharingGuard.allows(location) || _disposed) return false;
     final room = client.getRoomById(roomId);
     if (room == null || room.membership != Membership.join) {
       print("Skipping location update for room $roomId - no longer a member");
@@ -855,6 +860,7 @@ class RoomService {
         }
 
         try {
+          if (!await sharingGuard.allows(location) || _disposed) return false;
           await room.sendEvent(eventContent);
           print("✓ Location event sent to room $roomId: ${room.name}  $latitude, $longitude");
 
@@ -1293,6 +1299,11 @@ class RoomService {
       try {
         final room = client.getRoomById(item['roomId']);
         if (room != null && room.membership == Membership.join) {
+          final location = item['location'];
+          if (location is! LocationUpdate || _disposed ||
+              !await sharingGuard.allows(location, observe: false)) {
+            continue;
+          }
           await room.sendEvent(item['eventContent']);
           successCount++;
         }
