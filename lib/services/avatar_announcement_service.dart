@@ -1,3 +1,4 @@
+import 'linked_agent_service.dart';
 import 'package:matrix/matrix.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:grid_frontend/services/secure_storage_provider.dart';
@@ -13,7 +14,7 @@ class AvatarAnnouncementService {
   Future<void> announceProfPicToRoom(String roomId) async {
     try {
       final room = client.getRoomById(roomId);
-      if (room == null || room.membership != Membership.join) {
+      if (room == null || room.membership != Membership.join || isAgentRoom(room)) {
         print('[Avatar Announcement] Skipping room $roomId - not a member');
         return;
       }
@@ -67,7 +68,7 @@ class AvatarAnnouncementService {
   Future<void> announceGroupAvatarToRoom(String roomId) async {
     try {
       final room = client.getRoomById(roomId);
-      if (room == null || room.membership != Membership.join) {
+      if (room == null || room.membership != Membership.join || isAgentRoom(room)) {
         print('[Group Avatar Announcement] Skipping room $roomId - not a member');
         return;
       }
@@ -114,7 +115,7 @@ class AvatarAnnouncementService {
   Future<void> announceProfPicRemovalToRoom(String roomId) async {
     try {
       final room = client.getRoomById(roomId);
-      if (room == null || room.membership != Membership.join) {
+      if (room == null || room.membership != Membership.join || isAgentRoom(room)) {
         print('[Avatar Removal] Skipping room $roomId - not a member');
         return;
       }
@@ -183,7 +184,7 @@ class AvatarAnnouncementService {
   Future<void> sendAvatarState(String roomId, {String? targetUserId}) async {
     try {
       final room = client.getRoomById(roomId);
-      if (room == null || room.membership != Membership.join) {
+      if (room == null || room.membership != Membership.join || isAgentRoom(room)) {
         print('[Avatar State] Skipping room $roomId - not a member');
         return;
       }
@@ -270,7 +271,7 @@ class AvatarAnnouncementService {
   Future<void> requestAvatars(String roomId, {List<String>? userIds}) async {
     try {
       final room = client.getRoomById(roomId);
-      if (room == null || room.membership != Membership.join) {
+      if (room == null || room.membership != Membership.join || isAgentRoom(room)) {
         print('[Avatar Request] Skipping room $roomId - not a member');
         return;
       }
@@ -330,7 +331,7 @@ class AvatarAnnouncementService {
   Future<void> _announceAvatarAbsent(String roomId) async {
     try {
       final room = client.getRoomById(roomId);
-      if (room == null || room.membership != Membership.join) return;
+      if (room == null || room.membership != Membership.join || isAgentRoom(room)) return;
       final eventContent = {
         'msgtype': 'm.avatar.absent',
         'body': 'No avatar set',
@@ -348,7 +349,7 @@ class AvatarAnnouncementService {
   Future<void> requestLocations(String roomId, {List<String>? userIds}) async {
     try {
       final room = client.getRoomById(roomId);
-      if (room == null || room.membership != Membership.join) {
+      if (room == null || room.membership != Membership.join || isAgentRoom(room)) {
         print('[Location Request] Skipping room $roomId - not a member');
         return;
       }

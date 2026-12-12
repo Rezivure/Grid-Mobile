@@ -1,0 +1,28 @@
+{
+  "name": "@mygrid/openclaw-grid",
+  "version": "0.1.0",
+  "description": "Connect your Grid location to your personal OpenClaw agent",
+  "type": "module",
+  "license": "AGPL-3.0-only",
+  "engines": {
+    "node": ">=24"
+  },
+  "files": [
+    "*.js",
+    "openclaw.plugin.json",
+    "README.md"
+  ],
+  "scripts": {
+    "test": "node --test test/*.test.js"
+  },
+  "dependencies": {
+    "@vector-im/matrix-bot-sdk": "0.12.0",
+    "proper-lockfile": "4.1.2",
+    "qrcode": "1.5.4"
+  },
+  "openclaw": {
+    "extensions": [
+      "./index.js"
+    ]
+  }
+}
