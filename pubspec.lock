@@ -1075,11 +1075,11 @@ packages:
     dependency: "direct main"
     description:
       path: "."
-      ref: "6ad5dee540a6107b84bbecab75f3dc145ed53349"
-      resolved-ref: "6ad5dee540a6107b84bbecab75f3dc145ed53349"
+      ref: cd2d405cc685f9d8eaf10520cfe553a32e7ea4c3
+      resolved-ref: cd2d405cc685f9d8eaf10520cfe553a32e7ea4c3
       url: "https://github.com/Rezivure/libre-location.git"
     source: git
-    version: "0.4.3"
+    version: "0.4.4"
   lints:
     dependency: transitive
     description:
