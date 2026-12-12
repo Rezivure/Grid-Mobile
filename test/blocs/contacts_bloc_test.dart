@@ -192,6 +192,48 @@ void main() {
       );
     });
 
+    group('Membership reconciliation', () {
+      setUp(() {
+        when(() => mockUserRepository.getDirectContacts()).thenAnswer((_) async => [
+          GridUser(userId: 'peer', displayName: 'Peer', lastSeen: ''),
+        ]);
+        when(() => mockUserRepository.getDirectRoomForContact('peer'))
+            .thenAnswer((_) async => 'room');
+        when(() => mockUserRepository.getUserRelationshipsForRoom('room'))
+            .thenAnswer((_) async => [
+              {'userId': 'peer', 'membershipStatus': 'invite'},
+            ]);
+      });
+
+      blocTest<ContactsBloc, ContactsState>(
+        'synced join replaces a stored pending invite',
+        build: () {
+          when(() => mockRoomService.getUserRoomMembership('room', 'peer'))
+              .thenAnswer((_) async => 'join');
+          return bloc;
+        },
+        act: (bloc) => bloc.add(RefreshContacts()),
+        expect: () => [isA<ContactsLoaded>()],
+        verify: (bloc) {
+          expect((bloc.state as ContactsLoaded).contacts.single.membershipStatus, 'join');
+        },
+      );
+
+      blocTest<ContactsBloc, ContactsState>(
+        'saved invite remains visible while Matrix state is missing',
+        build: () {
+          when(() => mockRoomService.getUserRoomMembership('room', 'peer'))
+              .thenAnswer((_) async => null);
+          return bloc;
+        },
+        act: (bloc) => bloc.add(RefreshContacts()),
+        expect: () => [isA<ContactsLoaded>()],
+        verify: (bloc) {
+          expect((bloc.state as ContactsLoaded).contacts.single.membershipStatus, 'invite');
+        },
+      );
+    });
+
     group('SearchContacts', () {
       final mockContacts = [
         ContactDisplay(userId: 'alice123', displayName: 'Alice Smith', lastSeen: 'Offline'),
