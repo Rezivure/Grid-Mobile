@@ -10,6 +10,7 @@ import 'package:grid_frontend/blocs/groups/groups_bloc.dart';
 import 'package:share_plus/share_plus.dart';
 
 import '../repositories/user_repository.dart';
+import '../services/linked_agent_service.dart';
 import '../styles/tokens.dart';
 import '../styles/grid_colors.dart';
 import 'grid/grid_avatar.dart';
@@ -218,6 +219,9 @@ class _AddGroupMemberModalState extends State<AddGroupMemberModal>
       }
 
       // Send the matrix invite
+      if (agentIdForUser(username) != null) {
+        throw StateError('Linked agents use their own private connection, not group rooms.');
+      }
       await widget.roomService.client.inviteUser(widget.roomId, username);
 
       // Let GroupsBloc handle the state updates
