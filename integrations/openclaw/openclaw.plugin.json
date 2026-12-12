@@ -10,7 +10,7 @@
     "additionalProperties": false,
     "properties": {
       "stateDir": {"type": "string", "description": "Private directory for this agent's Grid session and encryption keys"},
-      "authUrl": {"type": "string", "default": "https://gauth.mygrid.app"}
+      "homeserver": {"type": "string", "description": "HTTPS Matrix client homeserver URL, for example https://matrix.example.org"}
     }
   }
 }

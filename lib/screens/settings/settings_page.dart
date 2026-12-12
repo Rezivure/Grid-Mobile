@@ -2353,16 +2353,16 @@ class _SettingsPageState extends State<SettingsPage> {
               theme: theme,
               colorScheme: colorScheme,
               children: [
+                _buildMenuOption(
+                  icon: Icons.smart_toy_outlined,
+                  title: 'Linked agents',
+                  onTap: () => Navigator.push(context, MaterialPageRoute(
+                    builder: (_) => const LinkedAgentsScreen(),
+                  )),
+                  colorScheme: colorScheme,
+                ),
+                _buildSettingsDivider(),
                 if (!isCustom) ...[
-                  _buildMenuOption(
-                    icon: Icons.smart_toy_outlined,
-                    title: 'Linked agents',
-                    onTap: () => Navigator.push(context, MaterialPageRoute(
-                      builder: (_) => const LinkedAgentsScreen(),
-                    )),
-                    colorScheme: colorScheme,
-                  ),
-                  _buildSettingsDivider(),
                   _buildMenuOption(
                     icon: Icons.key_outlined,
                     title: 'Passkeys',

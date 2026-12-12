@@ -59,6 +59,9 @@ void main() {
     room = MockRoom();
     users = MockUsers();
     when(() => client.userID).thenReturn(owner);
+    when(() => client.accessToken).thenReturn('owner-test-token');
+    when(() => client.homeserver)
+        .thenReturn(Uri.parse('https://matrix.example.test'));
     when(() => room.client).thenReturn(client);
     when(() => room.id).thenReturn(roomId);
     when(() => room.name).thenReturn('Grid:Direct:$owner:$bot');
@@ -85,6 +88,17 @@ void main() {
     requests = [];
     service = LinkedAgentService(client, baseUrl: 'https://auth.example.test',
         httpClient: MockClient((request) async {
+      if (request.url.path.endsWith('/capabilities')) {
+        expect(request.headers.containsKey('Authorization'), isFalse);
+        return http.Response(
+            jsonEncode({
+              'version': 1,
+              'modules': {
+                'agents': {'version': 1, 'enabled': true}
+              }
+            }),
+            200);
+      }
       requests.add(request);
       if (offline) throw http.ClientException('offline');
       if (request.method == 'DELETE') removed = true;
@@ -101,6 +115,33 @@ void main() {
     }));
   });
   tearDown(() => service.dispose());
+
+  test('service can be created before Matrix login without resolving a server',
+      () async {
+    when(() => client.homeserver).thenReturn(null);
+    when(() => client.userID).thenReturn(null);
+    when(() => client.accessToken).thenReturn(null);
+    final signedOut = LinkedAgentService(client);
+    await expectLater(signedOut.refresh(), throwsA(isA<StateError>()));
+    signedOut.dispose();
+  });
+
+  test(
+      'self-hosted discovery uses the configured Matrix server without sending credentials',
+      () async {
+    final seen = <http.Request>[];
+    final custom =
+        LinkedAgentService(client, httpClient: MockClient((request) async {
+      seen.add(request);
+      return http.Response('Not found', 404);
+    }));
+    await expectLater(custom.refresh(), throwsA(isA<StateError>()));
+    expect(seen.single.url.toString(),
+        'https://matrix.example.test/_grid/v1/capabilities');
+    expect(seen.single.headers.containsKey('Authorization'), isFalse);
+    expect(seen.single.followRedirects, isFalse);
+    custom.dispose();
+  });
 
   test(
       'QR contains only an opaque pairing id and rejects embedded authorities or secrets',

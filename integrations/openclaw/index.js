@@ -5,7 +5,7 @@ import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { setTimeout as delay } from 'node:timers/promises';
 import QRCode from 'qrcode';
-import { getLocation, privateDirectory, readState, request, secureUrl, writeState } from './state.js';
+import { discoverAgentApi, getLocation, privateDirectory, readState, request, secureUrl, writeState } from './state.js';
 
 const workerPath = fileURLToPath(new URL('./worker.js', import.meta.url));
 function launch(directory) { return fork(workerPath, [directory], { stdio: 'ignore' }); }
@@ -61,7 +61,6 @@ export default {
     const config = api.pluginConfig ?? {};
     const hostState = api.runtime?.state?.resolveStateDir?.() ?? process.env.OPENCLAW_STATE_DIR ?? join(homedir(), '.openclaw');
     const directory = resolve(config.stateDir ?? join(hostState, 'grid'));
-    const authUrl = secureUrl(config.authUrl ?? 'https://gauth.mygrid.app');
     let worker, timer;
     api.registerService({
       id: 'grid-location',
@@ -78,7 +77,11 @@ export default {
     api.registerCli(({ program }) => {
       program.command('grid').description('Connect your Grid location')
         .command('connect').option('--name <name>', 'Name shown in Grid', 'OpenClaw')
-        .action(async ({ name }) => { await connect(directory, authUrl, name); });
+        .option('--homeserver <url>', 'Your HTTPS Matrix client homeserver address', config.homeserver)
+        .action(async ({ name, homeserver }) => {
+          if (!homeserver) throw new Error('Set --homeserver to the HTTPS server shown in your Grid account.');
+          await connect(directory, await discoverAgentApi(homeserver), name);
+        });
     }, { commands: ['grid'] });
     api.registerTool({
       name: 'grid_get_location', label: 'Grid location',

@@ -35,6 +35,22 @@ export function secureUrl(value) {
   return url.href.replace(/\/$/, '');
 }
 
+export async function discoverAgentApi(homeserver, fetcher = fetch) {
+  const server = new URL(secureUrl(homeserver));
+  if (server.pathname !== '/') throw new Error('Use the HTTPS client homeserver address without a path.');
+  const base = server.origin + '/_grid/v1';
+  const response = await fetcher(base + '/capabilities', {
+    redirect: 'error', signal: AbortSignal.timeout(15000),
+  });
+  if (!response.ok) throw new Error('This homeserver does not have Grid Backend agent support.');
+  const capabilities = await response.json();
+  if (capabilities.version !== 1 || capabilities.modules?.agents?.version !== 1) {
+    throw new Error('This homeserver uses an unsupported Grid agent API.');
+  }
+  if (!capabilities.modules.agents.enabled) throw new Error('Agent linking is disabled by this server’s operator.');
+  return base;
+}
+
 export async function request(base, path, body) {
   const response = await fetch(secureUrl(base) + path, {
     method: 'POST', redirect: 'error', signal: AbortSignal.timeout(15000),

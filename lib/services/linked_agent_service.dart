@@ -1,6 +1,5 @@
 import 'dart:convert';
 
-import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:http/http.dart' as http;
 import 'package:matrix/matrix.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -49,15 +48,27 @@ class LinkedAgent {
 class LinkedAgentService {
   LinkedAgentService(this.client, {http.Client? httpClient, String? baseUrl})
       : _http = httpClient ?? http.Client(),
-        _baseUrl = baseUrl ??
-            (dotenv.isInitialized ? dotenv.env['GAUTH_URL'] : null) ??
-            'https://gauth.mygrid.app';
+        _overrideBaseUrl = baseUrl;
+
+  static String _agentApiUrl(Client client) {
+    final server = client.homeserver;
+    if (server == null ||
+        server.scheme != 'https' ||
+        server.userInfo.isNotEmpty ||
+        server.hasQuery ||
+        server.hasFragment) {
+      throw StateError('Agent linking requires an HTTPS homeserver.');
+    }
+    return '${server.origin}/_grid/v1';
+  }
 
   final Client client;
   final http.Client _http;
-  final String _baseUrl;
+  final String? _overrideBaseUrl;
+  String get _baseUrl => _overrideBaseUrl ?? _agentApiUrl(client);
   List<LinkedAgent>? _cached;
   DateTime? _fetchedAt;
+  String? _checkedServer;
 
   String _key(String kind) => 'linked_agents:$kind:${client.userID}';
   Set<String> _pending(SharedPreferences prefs, String kind) {
@@ -71,14 +82,37 @@ class LinkedAgentService {
 
   Future<Map<String, dynamic>> _request(String method, String path,
       [Map<String, dynamic>? body]) async {
-    final prefs = await SharedPreferences.getInstance();
-    final jwt = prefs.getString('loginToken');
-    if (jwt == null || client.userID == null) {
-      throw StateError('Sign in to your Grid account to manage agents.');
+    final token = client.accessToken;
+    if (token == null || client.userID == null) {
+      throw StateError('Sign in to your Matrix account to manage agents.');
     }
-    final request = http.Request(method, Uri.parse('$_baseUrl$path'));
+    final baseUrl = _baseUrl;
+    if (_checkedServer != baseUrl) {
+      final discovery = http.Request('GET', Uri.parse('$baseUrl/capabilities'))
+        ..followRedirects = false;
+      final response = await _http
+          .send(discovery)
+          .then(http.Response.fromStream)
+          .timeout(const Duration(seconds: 15));
+      Map<String, dynamic>? capabilities;
+      try {
+        capabilities = jsonDecode(response.body) as Map<String, dynamic>;
+      } catch (_) {/* A plain Synapse server may return a non-JSON 404. */}
+      final modules = capabilities?['modules'];
+      final agents = modules is Map ? modules['agents'] : null;
+      if (response.statusCode != 200 ||
+          capabilities?['version'] != 1 ||
+          agents is! Map ||
+          agents['version'] != 1) {
+        throw StateError(
+            'This homeserver does not support Grid agent linking. Ask its operator to install Grid Backend.');
+      }
+      _checkedServer = baseUrl;
+    }
+    final request = http.Request(method, Uri.parse('$baseUrl$path'))
+      ..followRedirects = false;
     request.headers.addAll(
-        {'Authorization': 'Bearer $jwt', 'Content-Type': 'application/json'});
+        {'Authorization': 'Bearer $token', 'Content-Type': 'application/json'});
     if (body != null) request.body = jsonEncode(body);
     final response = await _http
         .send(request)

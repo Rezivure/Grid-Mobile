@@ -5,10 +5,9 @@ the phone. The plugin receives encrypted location updates in a dedicated Matrix
 room and exposes one tool, `grid_get_location`. Receiving an update does not run
 an LLM or post a chat message.
 
-This is an unpublished integration. Deploy the linked-agent GAUTH backend and
-its required Synapse agent-room policy, enable `AGENT_LINKING_ENABLED`, and
-install the matching Grid app build before using it. It currently supports
-Grid-hosted accounts, one Grid owner per OpenClaw installation, and Node 24+.
+Install Grid Backend on your homeserver and enable its agents feature. Use a
+compatible Grid app build that discovers `/_grid/v1/capabilities`. This supports
+one Grid owner per OpenClaw installation and requires Node 24+.
 
 ## Install and connect
 
@@ -18,7 +17,7 @@ npm ci
 openclaw plugins install --link .
 openclaw plugins enable grid
 openclaw gateway restart
-openclaw grid connect --name "My assistant"
+openclaw grid connect --homeserver https://matrix.example.org --name "My assistant"
 ```
 
 If OpenClaw uses a plugin allowlist, include `grid`. If your agent uses a tool
@@ -48,12 +47,12 @@ For a different deployment, configure `plugins.entries.grid.config`:
 
 ```json
 {
-  "authUrl": "https://gauth.mygrid.app",
+  "homeserver": "https://matrix.example.org",
   "stateDir": "/absolute/private/path/grid"
 }
 ```
 
-Both server URLs must use HTTPS. `stateDir` is optional; its parent directories
+The homeserver URL must use HTTPS. `stateDir` is optional; its parent directories
 must also be private. All agents allowed to use this plugin in the installation
 can access the connected owner's location.
 
@@ -61,7 +60,7 @@ can access the connected owner's location.
 
 An available result has `status: "last_known"`, latitude, longitude,
 `accuracy_m`, `captured_at`, `received_at`, `age_seconds`, and `stale`.
-`stale` becomes true after five minutes. The tool always checks current GAUTH
+`stale` becomes true after five minutes. The tool always checks current server
 permission before returning cached coordinates. If that check fails, or access
 is paused or removed, it returns a status without coordinates.
 
@@ -94,24 +93,11 @@ npm test
 ```
 
 Unit tests cover filtering, freshness, permission denial, persistent private
-storage, room validation, and plugin registration. The live check uses real
-PostgreSQL, Synapse, the production GAUTH JWT verifier/routes, and the actual
-OpenClaw receiver. It exercises pairing, encrypted delivery, pause, crypto-store
-restart, rejection of a revoked Matrix token, and HTTP 403 for legacy unmarked
-sends and sends during pause:
+storage, room validation, and plugin registration. The live check uses real PostgreSQL, upstream Synapse, the standalone Grid API,
+normal Matrix accounts, and the actual OpenClaw receiver. It exercises pairing,
+encrypted delivery, old-client rejection, pause, crypto restart, and revocation.
+See [Grid Backend validation](https://github.com/Rezivure/Grid-Backend/blob/main/docs/testing.md) for the isolated test setup.
 
-```sh
-NODE_EXTRA_CA_CERTS=/path/to/test.crt \
-GRID_AGENT_TEST_FIXTURE=/path/to/fixture.json \
-node test/live-matrix.js
-```
-
-The companion GAUTH repository's `tests/run_agent_test_server.py` creates that
-fixture; its `docs/linked-agents.md` describes the isolated server setup. The
-synthetic phone in this test uses the Matrix bot SDK. Before release, also test
-the Flutter app on physical iOS and Android devices: camera approval/cancel,
-first fix, locked-phone updates, global/home/agent pause, offline removal and
-retry, force-quit/relaunch, and last-sent preview.
-
-Validated locally with OpenClaw 2026.7.1-2 and Synapse 1.126.0. This integration
-does not yet implement MCP, custom-homeserver enrollment, or agent group rooms.
+Physical iOS/Android camera and background-location behavior must also be tested
+before shipping a compatible app release. Group agents, cross-server agent rooms,
+and multiple Grid owners in one OpenClaw installation are not supported.

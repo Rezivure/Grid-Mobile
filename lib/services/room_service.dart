@@ -245,6 +245,7 @@ class RoomService {
     }
     final owner = client.userID!;
     return client.createRoom(
+      roomVersion: '11', // Explicit owner power levels use the v11 authorization rules.
       name: 'Grid:Direct:$owner:${agent.userId}',
       creationContent: {'m.federate': false},
       isDirect: true,

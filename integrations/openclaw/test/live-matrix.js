@@ -1,12 +1,12 @@
-// Opt-in real Synapse + GAUTH interop check. Fixtures contain synthetic users.
+// Opt-in real Synapse + Grid API interop check. Fixtures contain synthetic users.
 // Run in its own process because the native SDK owns long-lived crypto handles.
 import assert from 'node:assert/strict';
-import { fork } from 'node:child_process';
+import { fork, execFileSync } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
 import { once } from 'node:events';
-import { mkdtemp, readFile, rm } from 'node:fs/promises';
+import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { join, dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { setTimeout as delay } from 'node:timers/promises';
 import { MatrixClient, SimpleFsStorageProvider, RustSdkCryptoStorageProvider, LogService } from '@vector-im/matrix-bot-sdk';
@@ -15,23 +15,32 @@ import { getLocation, readState } from '../state.js';
 
 LogService.setLogger({ trace() {}, debug() {}, info() {}, warn() {}, error() {} });
 const fixture = JSON.parse(await readFile(process.env.GRID_AGENT_TEST_FIXTURE, 'utf8'));
-const login = await fetch(fixture.homeserver + '/_matrix/client/v3/login', {
-  method: 'POST', headers: { 'Content-Type': 'application/json' },
-  body: JSON.stringify({ type: 'org.matrix.login.jwt', token: fixture.owner_jwt,
-    device_id: 'GRID_TEST_PHONE_' + randomUUID().replaceAll('-', '') }),
-});
-assert.equal(login.status, 200);
-fixture.owner = await login.json();
 const directory = await mkdtemp(join(tmpdir(), 'grid-agent-live-'));
 const phone = new MatrixClient(fixture.homeserver, fixture.owner.access_token,
   new SimpleFsStorageProvider(join(directory, 'phone-sync.json')),
   new RustSdkCryptoStorageProvider(join(directory, 'phone-crypto'), 0));
 const botDir = join(directory, 'bot');
-let worker, stage = 'start';
+let worker, stage = 'start', originalConfig;
+const configPath = process.env.GRID_AGENT_TEST_CONFIG;
+const project = process.env.GRID_AGENT_TEST_PROJECT;
+async function toggleAgents(enabled) {
+  assert.match(project, /^grid-(backend-test|public-tests)$/);
+  const config = JSON.parse(await readFile(configPath, 'utf8'));
+  assert.ok(config.server_name.endsWith('.test'));
+  originalConfig ??= { ...config };
+  await writeFile(configPath, JSON.stringify({ ...config, agents_enabled: enabled }), { mode: 0o600 });
+  execFileSync('docker', ['compose', '-p', project, '-f', resolve(dirname(configPath), '../compose.yaml'), 'restart', 'grid-api'], { stdio: 'ignore' });
+  await until(async () => {
+    try {
+      const r = await fetch(fixture.auth_url + '/capabilities');
+      return r.ok && (await r.json()).modules.agents.enabled === enabled;
+    } catch { return false; }
+  }, 'operator toggle');
+}
 
 async function api(method, path, body) {
   const result = await fetch(fixture.auth_url + path, { method,
-    headers: { Authorization: `Bearer ${fixture.owner_jwt}`, 'Content-Type': 'application/json' },
+    headers: { Authorization: `Bearer ${fixture.owner.access_token}`, 'Content-Type': 'application/json' },
     body: body ? JSON.stringify(body) : undefined });
   assert.equal(result.status, 200, `${method} ${path} returned ${result.status}`);
   return result.json();
@@ -73,7 +82,7 @@ try {
   const agent = await api('POST', `/agent-pairings/${id}/approve`);
   const ownerId = fixture.owner.user_id;
   const roomId = await phone.createRoom({ name: `Grid:Direct:${ownerId}:${agent.agent_user_id}`,
-    creation_content: { 'm.federate': false },
+    room_version: '11', creation_content: { 'm.federate': false },
     preset: 'private_chat', is_direct: true, invite: [agent.agent_user_id],
     power_level_content_override: { users: { [ownerId]: 100, [agent.agent_user_id]: 0 },
       users_default: 0, events_default: 100, state_default: 100, invite: 100, kick: 100, ban: 100, redact: 100 },
@@ -133,17 +142,35 @@ try {
     return value.latitude === 40.124 && value;
   }, 'decryption after restart');
   assert.equal(location.captured_at, nextCapture);
+  if (configPath && project) {
+    stage = 'operator toggle';
+    await toggleAgents(false);
+    assert.equal((await getLocation(botDir)).status, 'paused');
+    await assert.rejects(send(content), error => error.statusCode === 403);
+    const blocked = await fetch(fixture.auth_url + '/agent-pairings', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: 'Disabled' }),
+    });
+    assert.equal(blocked.status, 503);
+    await api('PATCH', `/agents/${id}`, { sharing_enabled: false });
+    await toggleAgents(true);
+    assert.equal((await getLocation(botDir)).status, 'paused', 'operator toggle must preserve individual pause');
+    await api('PATCH', `/agents/${id}`, { sharing_enabled: true });
+    assert.equal((await getLocation(botDir)).status, 'last_known');
+    await toggleAgents(false); // Owners must still be able to remove links while disabled.
+  }
   stage = 'revocation';
   await api('DELETE', `/agents/${id}`);
   assert.equal((await getLocation(botDir)).status, 'revoked');
   const rejected = await fetch(session.homeserver + '/_matrix/client/v3/account/whoami', {
     headers: { Authorization: `Bearer ${session.access_token}` } });
   assert.equal(rejected.status, 401, 'revoked Matrix token must fail');
+  if (configPath && project) console.log('PASS: operator toggle denies sends/new pairing, preserves individual pause, and permits removal');
   console.log('PASS: QR pairing → approval → legacy sender blocked → encrypted update → server-enforced pause → crypto restart → revoke → old token rejected');
 } catch (error) {
   console.error(`FAIL during ${stage}: ${error.message}`);
   process.exitCode = 1;
 } finally {
+  if (originalConfig) await toggleAgents(originalConfig.agents_enabled);
   await stopWorker();
   phone.stop();
   await rm(directory, { recursive: true, force: true });
