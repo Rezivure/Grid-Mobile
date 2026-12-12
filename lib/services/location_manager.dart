@@ -117,9 +117,7 @@ class LocationManager with ChangeNotifier {
     });
   }
 
-  // Apply the appropriate config based on battery-saver mode
-  /// The service configuration for the current mode, restart after boot
-  /// included.
+  // Keep boot recovery enabled when starting or changing the sharing mode.
   LocationServiceConfig get _trackingConfig => LocationServiceConfig(
         mode: _trackingMode,
         enableHeadless: true,
@@ -182,8 +180,6 @@ class LocationManager with ChangeNotifier {
     await _locationService.start();
     _isTracking = true;
 
-    // Apply battery-saver/foreground/background config
-    _updateTrackingConfig();
     notifyListeners();
   }
 
