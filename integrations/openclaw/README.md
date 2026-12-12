@@ -1,5 +1,8 @@
 # Grid for OpenClaw
 
+Server setup and the canonical plugin source are maintained in
+[Grid Backend](https://github.com/Rezivure/Grid-Backend).
+
 Connect a personal OpenClaw installation to a Grid account. Approval happens on
 the phone. The plugin receives encrypted location updates in a dedicated Matrix
 room and exposes one tool, `grid_get_location`. Receiving an update does not run
