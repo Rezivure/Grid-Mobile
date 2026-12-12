@@ -98,6 +98,11 @@ class AuthProvider with ChangeNotifier {
       print('Error unregistering push notifications: $e');
     }
 
+    await clearLocalSession();
+  }
+
+  /// Forget a session that the server has already revoked during deletion.
+  Future<void> clearLocalSession() async {
     _isLoggedIn = false;
     _token = null;
     _userId = null;
@@ -105,6 +110,7 @@ class AuthProvider with ChangeNotifier {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setBool('isLoggedIn', _isLoggedIn);
     await prefs.remove('token');
+    await prefs.remove('loginToken');
     await prefs.remove('userId');
     await prefs.remove('custom_homeserver');
 
