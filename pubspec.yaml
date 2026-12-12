@@ -107,12 +107,12 @@ dependency_overrides:
       url: https://github.com/Rezivure/flutter-maplibre-gl.git
       ref: fix/grid-defer-camera-on-zero-frame
       path: maplibre_gl
-  # Android background-fix branch plus idempotent native stop after app restart.
-  # Includes Rezivure/libre-location#19 for safe account-deletion cleanup.
+  # Native main includes boot recovery, fresh background fixes, and safe stop.
+  # Includes Rezivure/libre-location#14, #16, #17, #18, and #19.
   libre_location:
     git:
       url: https://github.com/Rezivure/libre-location.git
-      ref: 6ad5dee540a6107b84bbecab75f3dc145ed53349
+      ref: cd2d405cc685f9d8eaf10520cfe553a32e7ea4c3
 
 flutter:
   uses-material-design: true
