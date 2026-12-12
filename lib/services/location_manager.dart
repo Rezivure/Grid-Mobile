@@ -207,7 +207,8 @@ class LocationManager with ChangeNotifier {
 
   // Stop tracking and remove listeners
   Future<void> stopTracking() async {
-    if (!_isTracking) return;
+    // A native background tracker can survive the Dart process. Always stop
+    // it, including cleanup resumed by a fresh app instance.
     await _locationService.stop();
     _isTracking = false;
     notifyListeners();

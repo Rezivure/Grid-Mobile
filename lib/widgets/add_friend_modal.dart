@@ -7,6 +7,8 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import '../services/linked_agent_service.dart';
+import '../screens/settings/linked_agents_screen.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:grid_frontend/services/in_app_notifier.dart';
 import 'package:grid_frontend/services/user_service.dart';
@@ -364,6 +366,21 @@ class _AddFriendModalState extends State<AddFriendModal>
     controller.scannedDataStream.listen((scanData) async {
       if (!hasScanned) {
         String scannedUserId = scanData.code ?? '';
+        final pairingId = parseAgentPairingQr(scannedUserId);
+        if (pairingId != null) {
+          if (isCustomHomeserver()) {
+            ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+              content: Text('Linked agents currently require a Grid-hosted account.'),
+            ));
+            return;
+          }
+          hasScanned = true;
+          controller.pauseCamera();
+          Navigator.pushReplacement(context, MaterialPageRoute(
+            builder: (_) => LinkedAgentsScreen(pairingId: pairingId),
+          ));
+          return;
+        }
         print('Scanned QR Code: $scannedUserId');
 
         if (scannedUserId.isNotEmpty) {

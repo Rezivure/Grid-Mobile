@@ -103,11 +103,11 @@ class NotificationDisplay {
 
       // Fetch the event from the server
       final eventJson = await client.getOneRoomEvent(roomId, eventId);
-      var event = matrix.Event.fromJson(eventJson, room);
+      var event = matrix.Event.fromMatrixEvent(eventJson, room);
 
       // Decrypt if encrypted
       if (event.type == matrix.EventTypes.Encrypted) {
-        event = await event.decryptAndVerify();
+        event = await client.encryption?.decryptRoomEvent(event) ?? event;
       }
 
       // Classify the decrypted content

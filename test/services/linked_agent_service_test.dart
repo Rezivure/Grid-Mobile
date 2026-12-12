@@ -1,0 +1,342 @@
+import 'dart:convert';
+import 'dart:async';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
+import 'package:matrix/matrix.dart';
+import 'package:matrix/encryption/encryption.dart';
+import 'package:mocktail/mocktail.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:grid_frontend/services/linked_agent_service.dart';
+import 'package:grid_frontend/services/location/location_sharing_guard.dart';
+import 'package:grid_frontend/services/user_service.dart';
+import 'package:grid_frontend/services/avatar_announcement_service.dart';
+import 'package:grid_frontend/services/map_icon_sync_service.dart';
+import 'package:grid_frontend/repositories/map_icon_repository.dart';
+
+class MockMatrixClient extends Mock implements Client {}
+
+class MockRoom extends Mock implements Room {}
+
+class MockUser extends Mock implements User {}
+
+class MockUsers extends Mock implements UserService {}
+
+class MockEncryption extends Mock implements Encryption {}
+
+class MockIcons extends Mock implements MapIconRepository {}
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+  const id = '0123456789abcdef0123456789abcdef';
+  const owner = '@alice:example.test';
+  const bot = '@grid_agent_$id:example.test';
+  const roomId = '!private:example.test';
+  late MockMatrixClient client;
+  late MockRoom room;
+  late MockUsers users;
+  late Map<String, dynamic> row;
+  late List<http.Request> requests;
+  late bool offline, removed;
+  late LinkedAgentService service;
+
+  User member(String userId) {
+    final user = MockUser();
+    when(() => user.id).thenReturn(userId);
+    when(() => user.membership).thenReturn(Membership.join);
+    return user;
+  }
+
+  void setMembers(List<String> ids) {
+    final members = ids.map(member).toList();
+    when(() => room.getParticipants()).thenReturn(members);
+  }
+
+  setUp(() {
+    SharedPreferences.setMockInitialValues({'loginToken': 'owner-test-token'});
+    client = MockMatrixClient();
+    room = MockRoom();
+    users = MockUsers();
+    when(() => client.userID).thenReturn(owner);
+    when(() => client.accessToken).thenReturn('owner-test-token');
+    when(() => client.homeserver)
+        .thenReturn(Uri.parse('https://matrix.example.test'));
+    when(() => room.client).thenReturn(client);
+    when(() => room.id).thenReturn(roomId);
+    when(() => room.name).thenReturn('Grid:Direct:$owner:$bot');
+    when(() => room.membership).thenReturn(Membership.join);
+    when(() => room.encrypted).thenReturn(true);
+    setMembers([owner, bot]);
+    when(() => room.getState(agentRoomEvent)).thenReturn(StrippedStateEvent(
+        type: agentRoomEvent,
+        stateKey: '',
+        senderId: owner,
+        content: {'id': id, 'owner': owner, 'agent_user_id': bot}));
+    row = {
+      'id': id,
+      'name': 'Home agent',
+      'agent_user_id': bot,
+      'room_id': roomId,
+      'state': 'active',
+      'sharing_enabled': true,
+      'confirmation_code': '123456',
+      'created_at': '2026-12-10T12:00:00Z'
+    };
+    offline = false;
+    removed = false;
+    requests = [];
+    service = LinkedAgentService(client, baseUrl: 'https://auth.example.test',
+        httpClient: MockClient((request) async {
+      if (request.url.path.endsWith('/capabilities')) {
+        expect(request.headers.containsKey('Authorization'), isFalse);
+        return http.Response(
+            jsonEncode({
+              'version': 1,
+              'modules': {
+                'agents': {'version': 1, 'enabled': true}
+              }
+            }),
+            200);
+      }
+      requests.add(request);
+      if (offline) throw http.ClientException('offline');
+      if (request.method == 'DELETE') removed = true;
+      if (request.method == 'PATCH') {
+        row['sharing_enabled'] = jsonDecode(request.body)['sharing_enabled'];
+      }
+      return http.Response(
+          jsonEncode(request.method == 'GET'
+              ? {
+                  'agents': removed ? [] : [row]
+                }
+              : row),
+          200);
+    }));
+  });
+  tearDown(() => service.dispose());
+
+  test('service can be created before Matrix login without resolving a server',
+      () async {
+    when(() => client.homeserver).thenReturn(null);
+    when(() => client.userID).thenReturn(null);
+    when(() => client.accessToken).thenReturn(null);
+    final signedOut = LinkedAgentService(client);
+    await expectLater(signedOut.refresh(), throwsA(isA<StateError>()));
+    signedOut.dispose();
+  });
+
+  test(
+      'self-hosted discovery uses the configured Matrix server without sending credentials',
+      () async {
+    final seen = <http.Request>[];
+    final custom =
+        LinkedAgentService(client, httpClient: MockClient((request) async {
+      seen.add(request);
+      return http.Response('Not found', 404);
+    }));
+    await expectLater(custom.refresh(), throwsA(isA<StateError>()));
+    expect(seen.single.url.toString(),
+        'https://matrix.example.test/_grid/v1/capabilities');
+    expect(seen.single.headers.containsKey('Authorization'), isFalse);
+    expect(seen.single.followRedirects, isFalse);
+    custom.dispose();
+  });
+
+  test(
+      'QR contains only an opaque pairing id and rejects embedded authorities or secrets',
+      () {
+    expect(parseAgentPairingQr('grid-agent://pair/$id'), id);
+    for (final value in [
+      'https://pair/$id',
+      'grid-agent://attacker/$id',
+      'grid-agent://secret@pair/$id',
+      'grid-agent://pair:443/$id',
+      'grid-agent://pair/$id?secret=abc',
+      'grid-agent://pair/$id#abc',
+      'grid-agent://pair/$id/extra',
+      'grid-agent://pair/short'
+    ]) {
+      expect(parseAgentPairingQr(value), isNull, reason: value);
+    }
+  });
+
+  test('agent payload omits battery, charging, heading and speed', () {
+    final result = agentLocationPayload({
+      'msgtype': 'm.location',
+      'body': 'Location',
+      'geo_uri': 'geo:40,-73',
+      'captured_at': '2026-12-10T12:00:00Z',
+      'timestamp': '2026-12-10T12:01:00Z',
+      'accuracy': 5,
+      'gridv': 2,
+      'battery': 99,
+      'charging': true,
+      'heading': 90,
+      'speed': 4,
+      'other': 'private'
+    });
+    expect(
+        result.keys,
+        unorderedEquals([
+          'msgtype',
+          'body',
+          'geo_uri',
+          'captured_at',
+          'timestamp',
+          'accuracy',
+          'gridv'
+        ]));
+  });
+
+  test(
+      'agent rooms never receive avatar keys, avatar requests or map-marker state',
+      () async {
+    when(() => client.getRoomById(roomId)).thenReturn(room);
+    final avatars = AvatarAnnouncementService(client);
+    await avatars.announceProfPicToRoom(roomId);
+    await avatars.sendAvatarState(roomId);
+    await avatars.requestAvatars(roomId);
+    final icons = MockIcons();
+    expect(
+        await MapIconSyncService(client: client, mapIconRepository: icons)
+            .sendIconState(roomId),
+        isFalse);
+    verifyZeroInteractions(icons);
+    verifyNever(() => room.sendEvent(any()));
+  });
+
+  test('only an approved encrypted two-member room may receive locations',
+      () async {
+    expect(await canSendLocationToRoom(room, users, service), isTrue);
+    verifyNever(() => users.isInSharingWindow(any()));
+    expect(requests.single.headers['Authorization'], 'Bearer owner-test-token');
+    when(() => room.encrypted).thenReturn(false);
+    expect(await service.canShare(room), isFalse);
+    when(() => room.encrypted).thenReturn(true);
+    setMembers([owner, bot, '@third:test']);
+    expect(await service.canShare(room), isFalse);
+    setMembers([owner, bot]);
+    when(() => room.id).thenReturn('!unapproved:test');
+    expect(await service.canShare(room), isFalse);
+  });
+
+  test('missing metadata and unavailable consent fail closed', () async {
+    offline = true;
+    expect(await service.canShare(room), isFalse);
+    offline = false;
+    when(() => room.getState(agentRoomEvent)).thenReturn(null);
+    expect(isAgentRoom(room),
+        isTrue); // A bot cannot bypass checks by losing its marker.
+    expect(await canSendLocationToRoom(room, users, service), isFalse);
+  });
+
+  test(
+      'global and home pauses block foreground, requested and background sends',
+      () async {
+    final prefs = await SharedPreferences.getInstance();
+    for (final key in ['incognito_mode', 'paused_at_home']) {
+      await prefs.setBool(key, true);
+      expect(await canSendLocationToRoom(room, users, service), isFalse);
+      await prefs.setBool(key, false);
+    }
+    expect(await canSendLocationToRoom(room, users, service, paused: true),
+        isFalse);
+    expect(requests, isEmpty);
+  });
+
+  test(
+      'offline removal immediately blocks cached approval, survives recreation and retries',
+      () async {
+    expect(await service.canShare(room), isTrue);
+    offline = true;
+    await expectLater(service.remove(id), throwsA(isA<http.ClientException>()));
+    expect(await service.canShare(room), isFalse);
+    final another =
+        LinkedAgentService(client, baseUrl: 'https://auth.example.test');
+    expect(await another.pendingRemovals(), {id});
+    another.dispose();
+    offline = false;
+    await service.retryPendingChanges();
+    expect(await service.pendingRemovals(), isEmpty);
+    expect(await service.canShare(room), isFalse);
+    expect(removed, isTrue);
+  });
+
+  test('failed pause remains blocked and failed resume never grants access',
+      () async {
+    expect(await service.canShare(room), isTrue);
+    offline = true;
+    await expectLater(service.setSharing(LinkedAgent.fromJson(row), false),
+        throwsA(isA<http.ClientException>()));
+    expect(await service.canShare(room), isFalse);
+    await expectLater(service.setSharing(LinkedAgent.fromJson(row), true),
+        throwsA(isA<http.ClientException>()));
+    expect(await service.canShare(room), isFalse);
+    offline = false;
+    await service.retryPendingChanges();
+    expect(row['sharing_enabled'], isFalse);
+    expect(await service.canShare(room), isFalse);
+    await service.setSharing(LinkedAgent.fromJson(row), true);
+    expect(await service.canShare(room), isTrue);
+  });
+
+  test('regular contacts still respect sharing windows on the final send check',
+      () async {
+    when(() => room.getState(agentRoomEvent)).thenReturn(null);
+    setMembers([owner, '@friend:test']);
+    when(() => users.isInSharingWindow('@friend:test'))
+        .thenAnswer((_) async => false);
+    expect(await canSendLocationToRoom(room, users, service), isFalse);
+    when(() => users.isInSharingWindow('@friend:test'))
+        .thenAnswer((_) async => true);
+    expect(await canSendLocationToRoom(room, users, service), isTrue);
+    expect(requests, isEmpty);
+  });
+
+  test('pause during key setup cancels the send before any location leaves',
+      () async {
+    final encryption = MockEncryption();
+    when(() => client.encryption).thenReturn(encryption);
+    when(() => client.encryptionEnabled).thenReturn(true);
+    final started = Completer<void>(), finish = Completer<void>();
+    when(() => encryption.encryptGroupMessagePayload(roomId, any(),
+        type: EventTypes.Message)).thenAnswer((_) async {
+      started.complete();
+      await finish.future;
+      return {'ciphertext': 'encrypted'};
+    });
+    final sending =
+        sendLocationWithPolicy(room, users, service, {'msgtype': 'm.location'});
+    await started.future;
+    await service.setSharing(LinkedAgent.fromJson(row), false);
+    finish.complete();
+    expect(await sending, isNull);
+    verifyNever(() => client.sendMessage(any(), any(), any(), any()));
+    verifyNever(() => room.sendEvent(any()));
+  });
+
+  test(
+      'agent send is encrypted, excludes unrelated fields and does not retry inside the SDK queue',
+      () async {
+    final encryption = MockEncryption();
+    when(() => client.encryption).thenReturn(encryption);
+    when(() => client.encryptionEnabled).thenReturn(true);
+    when(() => client.generateUniqueTransactionId()).thenReturn('tx1');
+    when(() => encryption.encryptGroupMessagePayload(roomId, any(),
+        type: EventTypes.Message)).thenAnswer((invocation) async {
+      expect(invocation.positionalArguments[1],
+          {'msgtype': 'm.location', 'geo_uri': 'geo:40,-73'});
+      return {'ciphertext': 'encrypted'};
+    });
+    when(() => client.sendMessage(roomId, EventTypes.Encrypted, 'tx1', any()))
+        .thenThrow(StateError('offline'));
+    await expectLater(
+        sendLocationWithPolicy(room, users, service,
+            {'msgtype': 'm.location', 'geo_uri': 'geo:40,-73', 'battery': 99}),
+        throwsStateError);
+    verify(() => client.sendMessage(roomId, EventTypes.Encrypted, 'tx1', any()))
+        .called(1);
+    verifyNever(() => room.sendEvent(any()));
+  });
+}

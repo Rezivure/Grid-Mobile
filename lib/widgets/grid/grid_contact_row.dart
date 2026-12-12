@@ -26,6 +26,7 @@ class GridContactRow extends StatelessWidget {
     this.onTap,
     this.showDivider = true,
     this.sharingState = SharingRowState.active,
+    this.isAgent = false,
   });
 
   final String name;
@@ -42,6 +43,7 @@ class GridContactRow extends StatelessWidget {
   final VoidCallback? onTap;
   final bool showDivider;
   final SharingRowState sharingState;
+  final bool isAgent;
 
   @override
   Widget build(BuildContext context) {
@@ -93,6 +95,10 @@ class GridContactRow extends StatelessWidget {
                             ),
                           ),
                         ),
+                        if (isAgent) ...[
+                          const SizedBox(width: 6),
+                          const GridMono('Agent', size: 10),
+                        ],
                         if (sharingState == SharingRowState.scheduledOut) ...[
                           const SizedBox(width: 4),
                           Icon(

@@ -6,7 +6,7 @@
 //   * `userIncognito` — the deliberate user toggle from settings.
 //     Persisted under the legacy `incognito_mode` pref key.
 //   * `pausedAtHome` — transient, set by HomeGeofenceService on
-//     ENTER/EXIT. NOT persisted; geofence re-fires on app boot.
+//     ENTER/EXIT. Persisted so headless sends respect the same pause.
 //
 // `isPaused = userIncognito || pausedAtHome` — what LocationDispatch
 // and the map pill consume. Settings UI should render `userIncognito`
@@ -20,6 +20,7 @@ class SharingStateNotifier extends ChangeNotifier {
 
   bool _userIncognito = false;
   bool _pausedAtHome = false;
+  bool _receivedGeofence = false;
 
   bool get userIncognito => _userIncognito;
   bool get pausedAtHome => _pausedAtHome;
@@ -32,10 +33,9 @@ class SharingStateNotifier extends ChangeNotifier {
   Future<void> _load() async {
     final prefs = await SharedPreferences.getInstance();
     final value = prefs.getBool(_userIncognitoKey) ?? false;
-    if (value != _userIncognito) {
-      _userIncognito = value;
-      notifyListeners();
-    }
+    if (!_receivedGeofence) _pausedAtHome = prefs.getBool('paused_at_home') ?? false;
+    _userIncognito = value;
+    notifyListeners();
   }
 
   /// Persists the user's deliberate incognito toggle.
@@ -47,10 +47,13 @@ class SharingStateNotifier extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Ephemeral geofence-driven pause; not persisted.
-  void setPausedAtHome(bool value) {
-    if (_pausedAtHome == value) return;
+  /// Persist the geofence state for the background isolate too.
+  Future<void> setPausedAtHome(bool value) async {
+    _receivedGeofence = true;
+    final changed = _pausedAtHome != value;
     _pausedAtHome = value;
-    notifyListeners();
+    if (changed) notifyListeners();
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool('paused_at_home', _pausedAtHome);
   }
 }

@@ -11,6 +11,7 @@ import 'package:grid_frontend/models/grid_user.dart';
 
 import '../../providers/user_location_provider.dart';
 import '../map/map_event.dart';
+import '../../services/linked_agent_service.dart';
 
 class ContactsBloc extends Bloc<ContactsEvent, ContactsState> {
   final RoomService roomService;
@@ -73,6 +74,11 @@ class ContactsBloc extends Bloc<ContactsEvent, ContactsState> {
       print("ContactsBloc: Found room $roomId for contact ${event.userId}");
 
       if (roomId != null) {
+        final agentId = agentIdForUser(event.userId);
+        if (agentId != null) {
+          // Server revocation must succeed before removing the visible connection.
+          await roomService.linkedAgents.remove(agentId);
+        }
         // Check if user is in any group rooms BEFORE doing any deletions
         final allUserRooms = await userRepository.getUserRooms(event.userId);
         final hasOtherRooms = allUserRooms.length > 1; // More than just the direct room
@@ -168,6 +174,7 @@ class ContactsBloc extends Bloc<ContactsEvent, ContactsState> {
         avatarUrl: contact.avatarUrl,
         lastSeen: 'Offline',
         membershipStatus: membershipStatus,
+        isAgent: agentIdForUser(contact.userId) != null,
       ));
     }
     

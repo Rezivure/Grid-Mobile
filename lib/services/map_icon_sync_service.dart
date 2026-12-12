@@ -1,3 +1,4 @@
+import 'linked_agent_service.dart';
 import 'dart:async';
 import 'dart:convert';
 import 'package:matrix/matrix.dart';
@@ -51,7 +52,7 @@ class MapIconSyncService {
       }
       
       final room = client.getRoomById(roomId);
-      if (room == null) {
+      if (room == null || isAgentRoom(room)) {
         print('[MapIconSync] Room $roomId not found');
         return false;
       }
@@ -102,7 +103,7 @@ class MapIconSyncService {
       }
       
       final room = client.getRoomById(roomId);
-      if (room == null) {
+      if (room == null || isAgentRoom(room)) {
         print('[MapIconSync] Room $roomId not found');
         return false;
       }
@@ -149,7 +150,7 @@ class MapIconSyncService {
       }
       
       final room = client.getRoomById(roomId);
-      if (room == null) {
+      if (room == null || isAgentRoom(room)) {
         print('[MapIconSync] Room $roomId not found');
         return false;
       }
@@ -176,7 +177,7 @@ class MapIconSyncService {
   Future<bool> sendIconState(String roomId, {String? targetUserId}) async {
     try {
       final room = client.getRoomById(roomId);
-      if (room == null) {
+      if (room == null || isAgentRoom(room)) {
         print('[MapIconSync] Room $roomId not found');
         return false;
       }
