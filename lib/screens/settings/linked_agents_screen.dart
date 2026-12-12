@@ -139,6 +139,7 @@ class _LinkedAgentsScreenState extends State<LinkedAgentsScreen> {
             context: context,
             builder: (ctx) => AlertDialog(
                   title: Text('Connect ${pending.name}?'),
+                  scrollable: true,
                   content: Column(
                       mainAxisSize: MainAxisSize.min,
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -149,9 +150,12 @@ class _LinkedAgentsScreenState extends State<LinkedAgentsScreen> {
                         GridMono(pending.confirmationCode, size: 28),
                         const SizedBox(height: 16),
                         const Text(
-                            'Allow this agent to read your location while sharing is enabled. '
-                            'Your AI provider may receive locations when the agent uses them. '
-                            'You can pause or remove access here at any time.'),
+                            'Allow this agent to read your precise location, accuracy, and timestamps '
+                            'while sharing is enabled, including in the background when your phone permits it. '
+                            'This lets the agent provide location-aware assistance. '
+                            'Your AI provider may receive and retain locations when the agent uses them. '
+                            'All agents allowed to use the Grid plugin in that installation can access them. '
+                            'You can pause or remove access here. Locations already received cannot be recalled.'),
                       ]),
                   actions: [
                     TextButton(

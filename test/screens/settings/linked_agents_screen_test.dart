@@ -59,10 +59,14 @@ void main() {
   testWidgets(
       'scanning requires explicit permission and matching code; cancelling creates no account',
       (tester) async {
+    tester.view.physicalSize = const Size(360, 640);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
     await show(tester);
     expect(find.text('Connect My assistant?'), findsOneWidget);
     expect(find.text('123456'), findsOneWidget);
-    expect(find.textContaining('Allow this agent to read your location'),
+    expect(find.textContaining('Allow this agent to read your precise location'),
         findsOneWidget);
     verifyNever(() => agents.approve(id));
     await tester.tap(find.text('Cancel'));
