@@ -74,7 +74,7 @@ void main() {
     verifyNever(() => agents.approve(id));
     expect(
         find.text(
-            'No linked agents yet. Install the Grid plugin in OpenClaw, then scan its pairing code.'),
+            'No linked agents yet. Set up the Grid MCP connector or OpenClaw plugin, then scan its pairing code.'),
         findsOneWidget);
     await tester.pumpWidget(const SizedBox());
   });

@@ -1,6 +1,6 @@
 # Grid for OpenClaw
 
-Server setup and the canonical plugin source are maintained in
+Server setup and the canonical OpenClaw and MCP connectors are maintained in
 [Grid Backend](https://github.com/Rezivure/Grid-Backend).
 
 Connect a personal OpenClaw installation to a Grid account. Approval happens on

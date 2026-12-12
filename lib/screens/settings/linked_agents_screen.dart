@@ -154,7 +154,7 @@ class _LinkedAgentsScreenState extends State<LinkedAgentsScreen> {
                             'while sharing is enabled, including in the background when your phone permits it. '
                             'This lets the agent provide location-aware assistance. '
                             'Your AI provider may receive and retain locations when the agent uses them. '
-                            'All agents allowed to use the Grid plugin in that installation can access them. '
+                            'Any agent allowed to use this Grid connection can access your shared locations. '
                             'You can pause or remove access here. Locations already received cannot be recalled.'),
                       ]),
                   actions: [
@@ -229,7 +229,7 @@ class _LinkedAgentsScreenState extends State<LinkedAgentsScreen> {
                 const Padding(
                     padding: EdgeInsets.symmetric(vertical: 32),
                     child: Text(
-                        'No linked agents yet. Install the Grid plugin in OpenClaw, then scan its pairing code.')),
+                        'No linked agents yet. Set up the Grid MCP connector or OpenClaw plugin, then scan its pairing code.')),
               for (final agent in _agents) _card(agent, globallyPaused),
             ],
           )),
@@ -339,7 +339,7 @@ class _AgentPairingScannerState extends State<AgentPairingScanner> {
                       final id = parseAgentPairingQr(barcode.code ?? '');
                       if (id == null) {
                         setState(() => _error =
-                            'Scan the pairing code displayed by the Grid agent plugin.');
+                            'Scan the pairing code displayed by your Grid agent connector.');
                         return;
                       }
                       _scanned = true;
