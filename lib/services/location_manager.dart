@@ -185,7 +185,7 @@ class LocationManager with ChangeNotifier {
 
   // Manually request the current location (e.g., for a "Ping" button)
   // This ALWAYS gets a fresh location, bypassing any throttling
-  Future<void> grabLocationAndPing() async {
+  Future<LocationUpdate?> grabLocationAndPing() async {
     try {
       final currentPos = await _locationService.getCurrentPosition();
       
@@ -195,9 +195,10 @@ class LocationManager with ChangeNotifier {
       _locationStreamController.add(currentPos);
       notifyListeners();
       
-      print("Manual location ping completed: ${currentPos.latitude}, ${currentPos.longitude}");
+      return currentPos;
     } catch (e) {
       print("Error getting current position: $e");
+      return null;
     }
   }
 
