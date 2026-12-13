@@ -94,7 +94,7 @@ class _ContactProfileModalState extends State<ContactProfileModal> {
   /// Whether the device keys section is expanded
   bool _isDeviceKeysExpanded = false;
 
-  // Relationship snapshot, computed once on modal open.
+  // Refreshed when contacts sync, including accepted friend requests.
   bool _hasDirect = false;
   bool _directPending = false;
   List<_SharedGroupRef> _sharedGroups = const [];
@@ -137,6 +137,14 @@ class _ContactProfileModalState extends State<ContactProfileModal> {
       }
     } catch (_) {}
 
+    try {
+      final contact = context.read<ContactsBloc>().directContactFor(targetId);
+      if (contact != null) {
+        direct = true;
+        pending = contact.membershipStatus == 'invite';
+      }
+    } catch (_) {}
+
     List<_SharedGroupRef> shared = const [];
     try {
       final state = context.read<GroupsBloc>().state;
@@ -156,21 +164,13 @@ class _ContactProfileModalState extends State<ContactProfileModal> {
   void _subscribeToContacts() {
     try {
       final bloc = context.read<ContactsBloc>();
-      _maybeFlipPendingFromContacts(bloc.state);
-      _contactsSub = bloc.stream.listen(_maybeFlipPendingFromContacts);
+      _refreshRelationshipFromContacts(bloc.state);
+      _contactsSub = bloc.stream.listen(_refreshRelationshipFromContacts);
     } catch (_) {}
   }
 
-  void _maybeFlipPendingFromContacts(ContactsState state) {
-    if (!_directPending) return;
-    if (state is! ContactsLoaded) return;
-    final targetId = widget.contact.userId;
-    for (final c in state.contacts) {
-      if (c.userId == targetId && c.membershipStatus == 'join') {
-        if (mounted) setState(() => _directPending = false);
-        return;
-      }
-    }
+  void _refreshRelationshipFromContacts(ContactsState state) {
+    if (state is ContactsLoaded && mounted) setState(_computeRelationship);
   }
 
   _RelationshipState get _relationship {
@@ -204,6 +204,7 @@ class _ContactProfileModalState extends State<ContactProfileModal> {
       // Try 'user' type first (new format), then fall back to 'contact' for backwards compatibility
       var prefs = await widget.sharingPreferencesRepo.getSharingPreferences(widget.contact.userId, 'user');
       prefs ??= await widget.sharingPreferencesRepo.getSharingPreferences(widget.contact.userId, 'contact');
+      if (!mounted) return;
 
       setState(() {
         // Default to true for new contacts if no preferences exist
@@ -212,6 +213,7 @@ class _ContactProfileModalState extends State<ContactProfileModal> {
       });
     } catch (e) {
       print('Error loading sharing preferences: $e');
+      if (!mounted) return;
       setState(() {
         _activeSharing = true; // default for new contacts
         _sharingWindows = [];
