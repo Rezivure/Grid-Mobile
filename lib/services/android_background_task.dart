@@ -1,5 +1,6 @@
 import 'dart:ui' show DartPluginRegistrant;
 import 'linked_agent_service.dart';
+import 'matrix_http_client.dart';
 import 'location/location_sharing_guard.dart';
 import 'package:flutter/foundation.dart' show compute;
 import 'package:flutter/widgets.dart' show WidgetsFlutterBinding;
@@ -206,6 +207,7 @@ Future<void> _processBackgroundLocationBody(
       _cachedClient = Client(
         'Grid App',
         database: _cachedDatabase!,
+        httpClient: MatrixHttpClient(),
         importantStateEvents: {agentRoomEvent},
         nativeImplementations: NativeImplementationsIsolate(
           compute,
