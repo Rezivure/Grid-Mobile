@@ -206,6 +206,7 @@ Future<void> _processBackgroundLocationBody(
       _cachedClient = Client(
         'Grid App',
         database: _cachedDatabase!,
+        importantStateEvents: {agentRoomEvent},
         nativeImplementations: NativeImplementationsIsolate(
           compute,
           vodozemacInit: () => _ensureVodInitialized(),
@@ -255,8 +256,7 @@ Future<void> _processBackgroundLocationBody(
 
         if (!_shouldProcessRoom(room, currentTimestamp)) continue;
 
-        var joinedMembers = room
-            .getParticipants()
+        var joinedMembers = (await room.requestParticipants())
             .where((member) => member.membership == Membership.join)
             .toList();
 

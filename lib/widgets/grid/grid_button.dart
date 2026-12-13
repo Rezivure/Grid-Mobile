@@ -45,8 +45,10 @@ class GridButton extends StatelessWidget {
       GridButtonStyle.danger => context.gridColors.danger,
     };
     final Border? border = switch (style) {
-      GridButtonStyle.primary => Border.all(color: context.gridColors.mint, width: 1.5),
-      GridButtonStyle.secondary => Border.all(color: context.gridColors.hairlineStrong),
+      GridButtonStyle.primary =>
+        Border.all(color: context.gridColors.mint, width: 1.5),
+      GridButtonStyle.secondary =>
+        Border.all(color: context.gridColors.hairlineStrong),
       _ => null,
     };
 
@@ -55,7 +57,8 @@ class GridButton extends StatelessWidget {
       child: InkWell(
         onTap: onPressed,
         borderRadius: BorderRadius.circular(14),
-        highlightColor: isPrimary ? context.gridColors.mint.withValues(alpha: 0.08) : null,
+        highlightColor:
+            isPrimary ? context.gridColors.mint.withValues(alpha: 0.08) : null,
         child: Ink(
           height: height,
           decoration: BoxDecoration(
@@ -71,8 +74,10 @@ class GridButton extends StatelessWidget {
                 Icon(icon, size: 18, color: fg),
                 const SizedBox(width: 8),
               ],
-              Text(
+              Flexible(
+                  child: Text(
                 label,
+                textAlign: TextAlign.center,
                 style: GoogleFonts.getFont(
                   'Geist',
                   fontSize: 16,
@@ -80,7 +85,7 @@ class GridButton extends StatelessWidget {
                   letterSpacing: -0.01,
                   color: fg,
                 ),
-              ),
+              )),
             ],
           ),
         ),

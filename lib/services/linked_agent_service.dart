@@ -219,11 +219,12 @@ class LinkedAgentService {
   }
 
   Future<bool> canShare(Room room) async {
-    final metadata = room.getState(agentRoomEvent)?.content;
-    final id = metadata?['id'];
-    if (id is! String || metadata?['owner'] != client.userID) return false;
-    if ((await locallyBlocked()).contains(id)) return false;
     try {
+      await room.postLoad();
+      final metadata = room.getState(agentRoomEvent)?.content;
+      final id = metadata?['id'];
+      if (id is! String || metadata?['owner'] != client.userID) return false;
+      if ((await locallyBlocked()).contains(id)) return false;
       if (_cached == null ||
           _fetchedAt == null ||
           DateTime.now().difference(_fetchedAt!) >
@@ -233,8 +234,7 @@ class LinkedAgentService {
       final matches = _cached!.where((a) => a.id == id && a.roomId == room.id);
       if (matches.length != 1) return false;
       final agent = matches.single;
-      final joined = room
-          .getParticipants()
+      final joined = (await room.requestParticipants())
           .where((p) => p.membership == Membership.join)
           .toList();
       return agent.state == 'active' &&

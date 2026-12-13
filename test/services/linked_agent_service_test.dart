@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:matrix/matrix.dart';
+import 'package:matrix/src/utils/cached_stream_controller.dart';
 import 'package:matrix/encryption/encryption.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -16,6 +17,8 @@ import 'package:grid_frontend/services/map_icon_sync_service.dart';
 import 'package:grid_frontend/repositories/map_icon_repository.dart';
 
 class MockMatrixClient extends Mock implements Client {}
+
+class MockDatabase extends Mock implements DatabaseApi {}
 
 class MockRoom extends Mock implements Room {}
 
@@ -51,6 +54,7 @@ void main() {
   void setMembers(List<String> ids) {
     final members = ids.map(member).toList();
     when(() => room.getParticipants()).thenReturn(members);
+    when(() => room.requestParticipants()).thenAnswer((_) async => members);
   }
 
   setUp(() {
@@ -62,6 +66,7 @@ void main() {
     when(() => client.accessToken).thenReturn('owner-test-token');
     when(() => client.homeserver)
         .thenReturn(Uri.parse('https://matrix.example.test'));
+    when(() => room.postLoad()).thenAnswer((_) async {});
     when(() => room.client).thenReturn(client);
     when(() => room.id).thenReturn(roomId);
     when(() => room.name).thenReturn('Grid:Direct:$owner:$bot');
@@ -219,6 +224,59 @@ void main() {
     setMembers([owner, bot]);
     when(() => room.id).thenReturn('!unapproved:test');
     expect(await service.canShare(room), isFalse);
+  });
+
+  test('loads persisted agent metadata and membership before the send guard',
+      () async {
+    final database = MockDatabase();
+    final changes =
+        CachedStreamController<({String roomId, StrippedStateEvent state})>();
+    addTearDown(changes.close);
+    when(() => client.onRoomState).thenReturn(changes);
+    when(() => client.database).thenReturn(database);
+    when(() => client.importantStateEvents)
+        .thenReturn({EventTypes.RoomName, EventTypes.Encryption});
+    final restored = Room(
+        id: roomId,
+        client: client,
+        summary: RoomSummary.fromJson(
+            {'m.joined_member_count': 2, 'm.invited_member_count': 0}));
+    Event state(String type, Map<String, dynamic> content, [String key = '']) =>
+        Event.fromJson({
+          'type': type,
+          'content': content,
+          'state_key': key,
+          'sender': owner,
+          'event_id': '\$fixture',
+          'origin_server_ts': 1
+        }, restored);
+    restored.setState(
+        state(EventTypes.RoomName, {'name': 'Grid:Direct:$owner:$bot'}));
+    restored.setState(
+        state(EventTypes.Encryption, {'algorithm': 'm.megolm.v1.aes-sha2'}));
+    final marker =
+        state(agentRoomEvent, {'id': id, 'owner': owner, 'agent_user_id': bot});
+    final members = [owner, bot]
+        .map((id) => state(EventTypes.RoomMember, {'membership': 'join'}, id))
+        .toList();
+    when(() => database.getUnimportantRoomEventStatesForRoom(any(), restored))
+        .thenAnswer((_) async => [marker]);
+    when(() => database.getUsers(restored))
+        .thenAnswer((_) async => members.map((e) => e.asUser).toList());
+
+    expect(restored.getState(agentRoomEvent), isNull);
+    expect(restored.getParticipants(), isEmpty);
+    expect(await canSendLocationToRoom(restored, users, service), isTrue);
+    expect(restored.partial, isFalse);
+    expect(restored.getParticipants(), hasLength(2));
+    verifyNever(() => users.isInSharingWindow(any()));
+
+    // A newly loaded extra member must still block sharing.
+    restored.setState(
+        state(EventTypes.RoomMember, {'membership': 'join'}, '@extra:test'));
+    restored.summary = RoomSummary.fromJson(
+        {'m.joined_member_count': 3, 'm.invited_member_count': 0});
+    expect(await canSendLocationToRoom(restored, users, service), isFalse);
   });
 
   test('missing metadata and unavailable consent fail closed', () async {

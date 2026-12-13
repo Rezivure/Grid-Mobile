@@ -998,8 +998,7 @@ class RoomService {
         }
 
         // Get joined members and log
-        var joinedMembers = room
-            .getParticipants()
+        var joinedMembers = (await room.requestParticipants())
             .where((member) => member.membership == Membership.join)
             .toList();
         print("Grid: Room has ${joinedMembers.length} joined members");
@@ -1114,8 +1113,7 @@ class RoomService {
     final room = client.getRoomById(roomId);
     if (room != null && currentLocation != null) {
       // Verify it's a valid room to send to (direct room or group)
-      var joinedMembers = room
-          .getParticipants()
+      var joinedMembers = (await room.requestParticipants())
           .where((member) => member.membership == Membership.join)
           .toList();
 

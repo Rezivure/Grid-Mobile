@@ -8,6 +8,11 @@ import '../user_service.dart';
 Future<bool> canSendLocationToRoom(
     Room room, UserService users, LinkedAgentService agents,
     {bool paused = false}) async {
+  // Matrix keeps custom state and lazy-loaded members in its database.
+  await room.postLoad();
+  final members = (await room.requestParticipants())
+      .where((p) => p.membership == Membership.join)
+      .toList();
   final prefs = await SharedPreferences.getInstance();
   await prefs.reload();
   if (paused ||
@@ -16,10 +21,6 @@ Future<bool> canSendLocationToRoom(
       room.membership != Membership.join) {
     return false;
   }
-  final members = room
-      .getParticipants()
-      .where((p) => p.membership == Membership.join)
-      .toList();
   if (!members.any((p) => p.id == room.client.userID)) return false;
   if (isAgentRoom(room)) return agents.canShare(room);
   if (room.name.startsWith('Grid:Direct:') && members.length == 2) {
