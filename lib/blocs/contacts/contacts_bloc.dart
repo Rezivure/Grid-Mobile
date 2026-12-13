@@ -18,6 +18,9 @@ class ContactsBloc extends Bloc<ContactsEvent, ContactsState> {
   final UserRepository userRepository;
   final LocationRepository locationRepository;
   List<ContactDisplay> _allContacts = []; // Cache for search filtering
+  // Profiles need the full contact list even while a search hides a friend.
+  ContactDisplay? directContactFor(String userId) =>
+      _allContacts.where((contact) => contact.userId == userId).firstOrNull;
   final MapBloc mapBloc;
   final UserLocationProvider userLocationProvider;
   final SharingPreferencesRepository sharingPreferencesRepository;

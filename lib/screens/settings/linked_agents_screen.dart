@@ -475,7 +475,7 @@ class _LinkedAgentsScreenState extends State<LinkedAgentsScreen> {
                 fontSize: 14, fontWeight: FontWeight.w500, color: c.text)),
         subtitle: Text(
             snapshot == null
-                ? 'No confirmed update on this phone yet'
+                ? 'No location sent from this phone yet'
                 : 'Last sent ${TimeAgoFormatter.format(snapshot['sent_at'] as String?)}',
             style: GoogleFonts.getFont('Geist', fontSize: 12, color: c.text2)),
         trailing: Icon(
@@ -490,6 +490,9 @@ class _LinkedAgentsScreenState extends State<LinkedAgentsScreen> {
         }),
       ),
       if (expanded) ...[
+        Text('Sent updates are encrypted. This does not confirm the agent read them.',
+            style: GoogleFonts.getFont('Geist', fontSize: 12, color: c.text2)),
+        const SizedBox(height: 10),
         GridMono('LAST 24 HOURS · UP TO 100 UPDATES', color: c.text3, size: 10),
         const SizedBox(height: 10),
         if (history.isEmpty)

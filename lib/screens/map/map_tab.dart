@@ -1235,6 +1235,7 @@ class _MapTabState extends State<MapTab>
         snapSizes: const [0.32, 0.5, 0.95],
         builder: (_, scrollController) {
           return ContactProfileModal(
+            key: ValueKey(contact.userId),
             contact: contact,
             roomService: roomService,
             sharingPreferencesRepo: sharingRepo,

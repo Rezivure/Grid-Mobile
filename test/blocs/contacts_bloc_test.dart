@@ -327,6 +327,25 @@ void main() {
       });
     });
 
+    test('profile lookup still finds a direct friend hidden by search', () async {
+      when(() => mockUserRepository.getDirectContacts()).thenAnswer((_) async => [
+        GridUser(userId: '@friend:test', displayName: 'Friend', lastSeen: ''),
+      ]);
+      when(() => mockUserRepository.getDirectRoomForContact(any()))
+          .thenAnswer((_) async => '!direct:test');
+      when(() => mockRoomService.getUserRoomMembership(any(), any()))
+          .thenAnswer((_) async => 'join');
+      final loaded = bloc.stream.firstWhere((state) => state is ContactsLoaded);
+      bloc.add(LoadContacts());
+      await loaded;
+      final filtered = bloc.stream.firstWhere((state) =>
+          state is ContactsLoaded && state.contacts.isEmpty);
+      bloc.add(SearchContacts('someone else'));
+      await filtered;
+      expect(bloc.directContactFor('@friend:test')?.membershipStatus, 'join');
+      expect(bloc.directContactFor('@group-only:test'), isNull);
+    });
+
     group('DeleteContact', () {
       blocTest<ContactsBloc, ContactsState>(
         'removes contact from list and leaves room',
