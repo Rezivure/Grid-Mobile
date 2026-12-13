@@ -33,6 +33,7 @@ import 'package:grid_frontend/services/sync_manager.dart';
 import 'package:grid_frontend/providers/auth_provider.dart';
 import 'package:grid_frontend/services/location_manager.dart';
 import 'package:grid_frontend/services/linked_agent_service.dart';
+import 'package:grid_frontend/services/matrix_http_client.dart';
 import 'package:grid_frontend/providers/user_location_provider.dart';
 import 'package:grid_frontend/providers/selected_user_provider.dart';
 import 'package:grid_frontend/providers/selected_subscreen_provider.dart';
@@ -169,6 +170,7 @@ Future<void> _boot() async {
   final client = Client(
     'Grid App',
     database: database,
+    httpClient: MatrixHttpClient(),
     importantStateEvents: {agentRoomEvent},
     nativeImplementations: NativeImplementationsIsolate(
       compute,
