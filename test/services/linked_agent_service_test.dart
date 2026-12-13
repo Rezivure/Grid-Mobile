@@ -8,7 +8,9 @@ import 'package:http/testing.dart';
 import 'package:matrix/matrix.dart';
 import 'package:matrix/src/utils/cached_stream_controller.dart';
 import 'package:matrix/encryption/encryption.dart';
+import 'package:matrix/encryption/key_manager.dart';
 import 'package:matrix/encryption/olm_manager.dart';
+import 'package:matrix/encryption/utils/olm_session.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:grid_frontend/services/linked_agent_service.dart';
@@ -30,11 +32,17 @@ class MockUsers extends Mock implements UserService {}
 
 class MockOlmManager extends Mock implements OlmManager {}
 
+class MockKeyManager extends Mock implements KeyManager {}
+
+// Native session creation and protocol compatibility are tested in test-infra/crypto.
+class MockOlmSession extends Mock implements OlmSession {}
+
 class MockEncryption extends Mock implements Encryption {
   MockEncryption() {
     final olm = MockOlmManager();
     when(() => olmManager).thenReturn(olm);
-    when(() => olm.getOlmSessions(any())).thenAnswer((_) async => []);
+    when(() => olm.getOlmSessions(any()))
+        .thenAnswer((_) async => [MockOlmSession()]);
   }
 }
 
@@ -500,12 +508,35 @@ void main() {
     final olm = encryption.olmManager;
     when(() => olm.getOlmSessions(any())).thenAnswer((_) async {
       await service.setSharing(LinkedAgent.fromJson(row), false);
-      return [];
+      return [MockOlmSession()];
     });
     expect(
         await sendLocationWithPolicy(
             room, users, service, {'msgtype': 'm.location'}),
         isNull);
+    verifyNever(() => encryption.encryptGroupMessagePayload(any(), any(),
+        type: any(named: 'type')));
+    verifyNever(() => client.sendMessage(any(), any(), any(), any()));
+  });
+
+  test('an empty one-time key claim prevents location encryption and delivery',
+      () async {
+    final encryption = MockEncryption();
+    final olm = encryption.olmManager;
+    final keys = MockKeyManager();
+    when(() => client.encryption).thenReturn(encryption);
+    when(() => client.encryptionEnabled).thenReturn(true);
+    when(() => encryption.keyManager).thenReturn(keys);
+    when(() => keys.loadOutboundGroupSession(roomId)).thenAnswer((_) async {});
+    when(() => keys.clearOrUseOutboundGroupSession(roomId, wipe: true))
+        .thenAnswer((_) async => true);
+    when(() => olm.getOlmSessions(any()))
+        .thenAnswer((_) async => []);
+    when(() => olm.startOutgoingOlmSessions(any()))
+        .thenAnswer((_) async {});
+    await expectLater(
+        sendLocationWithPolicy(room, users, service, {'msgtype': 'm.location'}),
+        throwsStateError);
     verifyNever(() => encryption.encryptGroupMessagePayload(any(), any(),
         type: any(named: 'type')));
     verifyNever(() => client.sendMessage(any(), any(), any(), any()));

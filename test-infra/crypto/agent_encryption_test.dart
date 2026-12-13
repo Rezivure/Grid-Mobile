@@ -125,8 +125,32 @@ void main() {
     expect(sessions.first.session!.sessionConfig.version(), 1);
   });
 
-  test('new pairings and valid v1 channels need no repair', () async {
+  test('a fresh pairing establishes a channel and replaces a cached room key', () async {
     await repairAgentOlmSessions(encryption, room, [device]);
+    expect(calls, ['load', 'rotate', 'replace']);
+    final message = sessions.single.session!.encrypt('fresh pairing key');
+    expect(receiver.createInboundSession(
+      theirIdentityKey: sender.curve25519Key,
+      preKeyMessageBase64: message.ciphertext,
+    ).plaintext, 'fresh pairing key');
+  });
+
+  test('an empty initial key claim fails closed and retries without relinking', () async {
+    when(() => olm.startOutgoingOlmSessions(any())).thenAnswer((_) async {});
+    await expectLater(
+        repairAgentOlmSessions(encryption, room, [device]), throwsStateError);
+    expect(sessions, isEmpty);
+    expect(calls, ['load', 'rotate']);
+    calls.clear();
+    when(() => olm.startOutgoingOlmSessions(any())).thenAnswer((_) async {
+      sessions = [session()];
+    });
+    await repairAgentOlmSessions(encryption, room, [device]);
+    expect(calls, ['load', 'rotate']);
+    expect(sessions.single.session!.sessionConfig.version(), 1);
+  });
+
+  test('valid v1 channels do not rotate on each location', () async {
     sessions = [session()];
     await repairAgentOlmSessions(encryption, room, [device]);
     expect(calls, isEmpty);
