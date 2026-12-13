@@ -177,11 +177,12 @@ class LibreLocationService implements LocationService {
       print("Manually requesting current position...");
       final position = await libre.LibreLocation.getCurrentPosition(
         accuracy: libre.Accuracy.high,
-        samples: 3,
+        // iOS requestLocation can return just one fix while stationary.
+        samples: 1,
         timeout: 30,
         maximumAge: 0,
         persist: false,
-      );
+      ).timeout(const Duration(seconds: 35));
       
       final locationUpdate = _mapPositionToLocationUpdate(position);
       print("Manual location ping completed: ${locationUpdate.latitude}, ${locationUpdate.longitude}");

@@ -42,6 +42,7 @@ class _LinkedAgentsScreenState extends State<LinkedAgentsScreen> {
   final Map<String, Timer> _retryDelays = {};
   final Map<String, int> _attempts = {};
   bool _sending = false;
+  bool _gettingLocation = false;
   Timer? _timer;
   bool _busy = false, _loading = true, _refreshing = false;
   String? _error;
@@ -131,11 +132,15 @@ class _LinkedAgentsScreenState extends State<LinkedAgentsScreen> {
     if (_sending || !mounted || context.read<SharingStateNotifier>().isPaused) {
       return;
     }
-    setState(() => _sending = true);
+    setState(() {
+      _sending = true;
+      _gettingLocation = true;
+    });
     try {
       final location =
           await context.read<LocationManager>().grabLocationAndPing();
       if (!mounted) return;
+      setState(() => _gettingLocation = false);
       var sent = location != null;
       for (final agent in agents) {
         if (location == null || agent.roomId == null) continue;
@@ -151,7 +156,12 @@ class _LinkedAgentsScreenState extends State<LinkedAgentsScreen> {
     } catch (_) {
       if (manual) _error = 'Could not send a location yet. Please retry.';
     } finally {
-      if (mounted) setState(() => _sending = false);
+      if (mounted) {
+        setState(() {
+          _sending = false;
+          _gettingLocation = false;
+        });
+      }
     }
   }
 
@@ -419,7 +429,11 @@ class _LinkedAgentsScreenState extends State<LinkedAgentsScreen> {
                 : (value) => _action(() => _service.setSharing(agent, value))),
         if (agent.state == 'active') ...[
           GridButton(
-              label: _sending ? 'Sending location…' : 'Send location now',
+              label: _gettingLocation
+                  ? 'Getting location…'
+                  : _sending
+                      ? 'Sending location…'
+                      : 'Send location now',
               icon: Icons.my_location_rounded,
               style: GridButtonStyle.secondary,
               onPressed: _busy || _sending || !canSend
@@ -428,6 +442,12 @@ class _LinkedAgentsScreenState extends State<LinkedAgentsScreen> {
                       setState(() => _error = null);
                       await _sendLocations([agent], manual: true);
                     }),
+          if (_gettingLocation)
+            Padding(
+                padding: const EdgeInsets.only(top: 8),
+                child: Text('GPS may take up to 30 seconds.',
+                    style: GoogleFonts.getFont('Geist',
+                        fontSize: 12, color: c.text2))),
           const SizedBox(height: 8),
         ],
         if (agent.state == 'approved' || agent.state == 'provisioning') ...[
