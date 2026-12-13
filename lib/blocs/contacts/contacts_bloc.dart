@@ -151,6 +151,16 @@ class ContactsBloc extends Bloc<ContactsEvent, ContactsState> {
       String? membershipStatus;
       
       if (directRoomId != null) {
+        if (currentUserId != null) {
+          final ownMembership = await roomService.getUserRoomMembership(
+            directRoomId, currentUserId,
+          );
+          if (ownMembership == 'leave' || ownMembership == 'ban') {
+            // Remove only this obsolete direct link; shared groups stay intact.
+            await userRepository.removeUserRelationship(contact.userId, directRoomId);
+            continue;
+          }
+        }
         // Synced Matrix state can be newer than the saved outgoing invite.
         membershipStatus = await roomService.getUserRoomMembership(
           directRoomId, contact.userId,
