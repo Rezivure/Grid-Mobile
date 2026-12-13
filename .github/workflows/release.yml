@@ -159,6 +159,7 @@ jobs:
       - name: Create GitHub Release
         if: ${{ inputs.skip_github_release != true }}
         run: |
+          export PATH="/opt/homebrew/bin:$PATH"
           VERSION="${{ steps.version.outputs.version }}"
           STORE_NOTES=$(bash scripts/build-release-notes.sh)
 
