@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:matrix/matrix.dart';
@@ -27,6 +28,8 @@ class MockUser extends Mock implements User {}
 class MockUsers extends Mock implements UserService {}
 
 class MockEncryption extends Mock implements Encryption {}
+
+class MockDeviceKeys extends Mock implements DeviceKeys {}
 
 class MockIcons extends Mock implements MapIconRepository {}
 
@@ -58,6 +61,7 @@ void main() {
   }
 
   setUp(() {
+    FlutterSecureStorage.setMockInitialValues({});
     SharedPreferences.setMockInitialValues({'loginToken': 'owner-test-token'});
     client = MockMatrixClient();
     room = MockRoom();
@@ -66,6 +70,16 @@ void main() {
     when(() => client.accessToken).thenReturn('owner-test-token');
     when(() => client.homeserver)
         .thenReturn(Uri.parse('https://matrix.example.test'));
+    final device = MockDeviceKeys();
+    when(() => device.isValid).thenReturn(true);
+    when(() => device.encryptToDevice).thenReturn(true);
+    final deviceList = DeviceKeysList(bot, client)
+      ..outdated = false
+      ..deviceKeys = {'agent-device': device};
+    when(() => client.userDeviceKeys).thenReturn({bot: deviceList});
+    when(() => client.updateUserDeviceKeys(
+            additionalUsers: any(named: 'additionalUsers')))
+        .thenAnswer((_) async {});
     when(() => room.postLoad()).thenAnswer((_) async {});
     when(() => room.client).thenReturn(client);
     when(() => room.id).thenReturn(roomId);
@@ -357,6 +371,49 @@ void main() {
     expect(requests, isEmpty);
   });
 
+  test(
+      'recent sends retain the last 24 hours, migrate the last receipt and deduplicate',
+      () async {
+    final now = DateTime.now().toUtc();
+    final recent = {
+      'event_id': 'recent',
+      'geo_uri': 'geo:40,-73',
+      'sent_at': now.subtract(const Duration(hours: 1)).toIso8601String()
+    };
+    final old = {
+      'event_id': 'old',
+      'geo_uri': 'geo:41,-74',
+      'sent_at': now.subtract(const Duration(hours: 25)).toIso8601String()
+    };
+    FlutterSecureStorage.setMockInitialValues({
+      'linked_agents:last:$id:$owner': jsonEncode(recent),
+      'linked_agents:history:$id:$owner': jsonEncode([old, recent]),
+    });
+    expect((await service.sentHistory(id)).map((entry) => entry['event_id']),
+        ['recent']);
+    await service.recordSent(
+        id, {'geo_uri': 'geo:42,-75', 'accuracy': 5, 'battery': 99}, 'new');
+    final history = await service.sentHistory(id);
+    expect(history.map((entry) => entry['event_id']), ['new', 'recent']);
+    expect(history.first.containsKey('battery'), isFalse);
+    expect((await service.lastSent(id))?['event_id'], 'new');
+    await service.remove(id);
+    expect(await service.sentHistory(id), isEmpty);
+    expect(await service.lastSent(id), isNull);
+  });
+
+  test('concurrent confirmed sends are preserved and history is capped at 100',
+      () async {
+    await Future.wait(List.generate(
+        105,
+        (index) =>
+            service.recordSent(id, {'geo_uri': 'geo:40,-73'}, 'event-$index')));
+    final history = await service.sentHistory(id);
+    expect(history, hasLength(100));
+    expect(history.first['event_id'], 'event-104');
+    expect(history.map((entry) => entry['event_id']).toSet(), hasLength(100));
+  });
+
   test('pause during key setup cancels the send before any location leaves',
       () async {
     final encryption = MockEncryption();
@@ -380,6 +437,72 @@ void main() {
   });
 
   test(
+      'fetches a newly linked agent device before encrypting its first location',
+      () async {
+    final encryption = MockEncryption();
+    when(() => client.encryption).thenReturn(encryption);
+    when(() => client.encryptionEnabled).thenReturn(true);
+    final deviceList = client.userDeviceKeys[bot]!;
+    final published = Map<String, DeviceKeys>.from(deviceList.deviceKeys);
+    deviceList.deviceKeys.clear();
+    deviceList.outdated = true;
+    var refreshed = false;
+    when(() => client.updateUserDeviceKeys(additionalUsers: {bot}))
+        .thenAnswer((_) async {
+      deviceList.deviceKeys = published;
+      deviceList.outdated = false;
+      refreshed = true;
+    });
+    when(() => encryption.encryptGroupMessagePayload(roomId, any(),
+        type: EventTypes.Message)).thenAnswer((_) async {
+      expect(refreshed, isTrue);
+      expect(deviceList.deviceKeys, isNotEmpty);
+      return {'ciphertext': 'encrypted'};
+    });
+    when(() => client.generateUniqueTransactionId()).thenReturn('tx1');
+    when(() => client.sendMessage(roomId, EventTypes.Encrypted, 'tx1', any()))
+        .thenAnswer((_) async => 'event1');
+    expect(
+        await sendLocationWithPolicy(
+            room, users, service, {'msgtype': 'm.location'}),
+        'event1');
+  });
+
+  test('does not send an undecryptable location when agent keys are missing',
+      () async {
+    final encryption = MockEncryption();
+    when(() => client.encryption).thenReturn(encryption);
+    when(() => client.encryptionEnabled).thenReturn(true);
+    client.userDeviceKeys[bot]!.deviceKeys.clear();
+    await expectLater(
+        sendLocationWithPolicy(room, users, service, {'msgtype': 'm.location'}),
+        throwsStateError);
+    verifyNever(() => encryption.encryptGroupMessagePayload(any(), any(),
+        type: any(named: 'type')));
+    verifyNever(() => client.sendMessage(any(), any(), any(), any()));
+  });
+
+  test('pause during device discovery cancels encryption and delivery',
+      () async {
+    final encryption = MockEncryption();
+    when(() => client.encryption).thenReturn(encryption);
+    when(() => client.encryptionEnabled).thenReturn(true);
+    client.userDeviceKeys[bot]!.outdated = true;
+    when(() => client.updateUserDeviceKeys(additionalUsers: {bot}))
+        .thenAnswer((_) async {
+      client.userDeviceKeys[bot]!.outdated = false;
+      await service.setSharing(LinkedAgent.fromJson(row), false);
+    });
+    expect(
+        await sendLocationWithPolicy(
+            room, users, service, {'msgtype': 'm.location'}),
+        isNull);
+    verifyNever(() => encryption.encryptGroupMessagePayload(any(), any(),
+        type: any(named: 'type')));
+    verifyNever(() => client.sendMessage(any(), any(), any(), any()));
+  });
+
+  test(
       'agent send is encrypted, excludes unrelated fields and does not retry inside the SDK queue',
       () async {
     final encryption = MockEncryption();
@@ -400,6 +523,8 @@ void main() {
         throwsStateError);
     verify(() => client.sendMessage(roomId, EventTypes.Encrypted, 'tx1', any()))
         .called(1);
+    verifyNever(() => client.updateUserDeviceKeys(
+        additionalUsers: any(named: 'additionalUsers')));
     verifyNever(() => room.sendEvent(any()));
   });
 }

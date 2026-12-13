@@ -59,6 +59,7 @@ void main() {
     when(() => rooms.sendLocationEvent(roomId, any()))
         .thenAnswer((_) async => false);
     when(() => agents.lastSent(id)).thenAnswer((_) async => null);
+    when(() => agents.sentHistory(id)).thenAnswer((_) async => []);
     when(() => rooms.linkedAgents).thenReturn(agents);
     when(() => agents.refresh()).thenAnswer((_) async => []);
     when(() => agents.locallyBlocked()).thenAnswer((_) async => {});
@@ -235,6 +236,45 @@ void main() {
     await show(tester, pairing: false);
     verifyNever(() => rooms.sendLocationEvent(any(), any()));
     verifyNever(() => rooms.updateSingleRoom(any()));
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('recent locations expand inline and scroll in the new theme',
+      (tester) async {
+    tester.view.physicalSize = const Size(360, 780);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    final history = List.generate(
+        12,
+        (index) => <String, dynamic>{
+              'event_id': 'event-$index',
+              'msgtype': 'm.location',
+              'geo_uri': 'geo:${40 + index},-73',
+              'accuracy': 5,
+              'sent_at': DateTime.now()
+                  .subtract(Duration(minutes: index))
+                  .toIso8601String(),
+            });
+    when(() => agents.refresh()).thenAnswer((_) async => [active()]);
+    when(() => agents.lastSent(id)).thenAnswer((_) async => history.first);
+    when(() => agents.sentHistory(id)).thenAnswer((_) async => history);
+    await show(tester, pairing: false, dark: true);
+    expect(find.byTooltip('Refresh agents'), findsOneWidget);
+    expect(find.text('40.00000, -73.00000'), findsNothing);
+    await tester.tap(find.text('Recent locations'));
+    await tester.pumpAndSettle();
+    expect(find.text('LAST 24 HOURS · UP TO 100 UPDATES'), findsOneWidget);
+    expect(find.text('40.00000, -73.00000'), findsOneWidget);
+    final list = find.byKey(const ValueKey('agent-history-$id'));
+    await tester.drag(list, const Offset(0, -800));
+    await tester.pumpAndSettle();
+    expect(find.text('51.00000, -73.00000'), findsOneWidget);
+    expect(find.text('Linked agents'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+    await tester.tap(find.text('Recent locations'));
+    await tester.pumpAndSettle();
+    expect(list, findsNothing);
     await tester.pumpWidget(const SizedBox());
   });
 }

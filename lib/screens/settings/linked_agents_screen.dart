@@ -3,14 +3,12 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:maplibre_gl/maplibre_gl.dart' as ml;
 import 'package:provider/provider.dart';
 import 'package:qr_code_scanner_plus/qr_code_scanner_plus.dart';
 
 import '../../blocs/contacts/contacts_bloc.dart';
 import '../../blocs/contacts/contacts_event.dart';
 import '../../services/linked_agent_service.dart';
-import '../../services/local_geocoder.dart';
 import '../../services/location_manager.dart';
 import '../../services/room_service.dart';
 import '../../services/sharing_state_notifier.dart';
@@ -22,7 +20,6 @@ import '../../widgets/grid/grid_button.dart';
 import '../../widgets/grid/grid_mono.dart';
 import '../../widgets/grid/grid_sheet.dart';
 import '../../widgets/grid/grid_status_pill.dart';
-import '../map/grid_map_style.dart';
 
 class LinkedAgentsScreen extends StatefulWidget {
   const LinkedAgentsScreen({super.key, this.pairingId});
@@ -38,7 +35,9 @@ class _LinkedAgentsScreenState extends State<LinkedAgentsScreen> {
   List<LinkedAgent> _agents = [];
   Set<String> _blocked = {}, _removing = {};
   final Map<String, Map<String, dynamic>?> _lastSent = {};
-  final Map<String, String?> _places = {};
+  final Map<String, List<Map<String, dynamic>>> _history = {};
+  final Set<String> _expandedHistory = {};
+  final Map<String, ScrollController> _historyControllers = {};
   final Map<String, Timer> _retryDelays = {};
   final Map<String, int> _attempts = {};
   bool _sending = false;
@@ -67,12 +66,15 @@ class _LinkedAgentsScreenState extends State<LinkedAgentsScreen> {
     for (final timer in _retryDelays.values) {
       timer.cancel();
     }
+    for (final controller in _historyControllers.values) {
+      controller.dispose();
+    }
     super.dispose();
   }
 
   Future<void> _load() async {
     if (_refreshing) return;
-    _refreshing = true;
+    setState(() => _refreshing = true);
     try {
       try {
         _agents = await _service.refresh();
@@ -86,16 +88,10 @@ class _LinkedAgentsScreenState extends State<LinkedAgentsScreen> {
       for (final agent in _agents) {
         try {
           _lastSent[agent.id] = await _service.lastSent(agent.id);
-          final snapshot = _lastSent[agent.id];
-          final point = snapshot == null
-              ? null
-              : MessageParser().parseLocationMessage({'content': snapshot});
-          _places[agent.id] = point == null
-              ? null
-              : await LocalGeocoder.instance
-                  .lookup(point.latitude, point.longitude);
+          _history[agent.id] = await _service.sentHistory(agent.id);
         } catch (_) {
           _lastSent[agent.id] = null;
+          _history[agent.id] = [];
         }
       }
       if (mounted &&
@@ -148,6 +144,7 @@ class _LinkedAgentsScreenState extends State<LinkedAgentsScreen> {
             await _rooms.sendLocationEvent(agent.roomId!, location);
         sent = sent && confirmed;
         _lastSent[agent.id] = await _service.lastSent(agent.id);
+        _history[agent.id] = await _service.sentHistory(agent.id);
       }
       if (manual && !sent) {
         _error =
@@ -293,12 +290,24 @@ class _LinkedAgentsScreenState extends State<LinkedAgentsScreen> {
     final c = context.gridColors;
     return Scaffold(
       backgroundColor: c.bg,
-      appBar: _agentAppBar(context, 'Linked agents'),
+      appBar: _agentAppBar(context, 'Linked agents', actions: [
+        Padding(
+          padding: const EdgeInsets.only(right: 18),
+          child: Tooltip(
+            message: 'Refresh agents',
+            child: GridNavIconButton(
+              icon: Icons.refresh_rounded,
+              onPressed: _busy || _refreshing ? null : _load,
+            ),
+          ),
+        ),
+      ]),
       body: SafeArea(
           top: false,
-          child: RefreshIndicator(
+          child: RefreshIndicator.adaptive(
             onRefresh: _load,
             color: c.mint,
+            backgroundColor: c.surface,
             child: ListView(
               physics: const AlwaysScrollableScrollPhysics(),
               padding: const EdgeInsets.fromLTRB(18, 8, 18, 32),
@@ -310,13 +319,18 @@ class _LinkedAgentsScreenState extends State<LinkedAgentsScreen> {
                 const SizedBox(height: 18),
                 GridButton(
                     label: 'Connect an agent',
-                    icon: Icons.qr_code_scanner,
+                    icon: Icons.qr_code_scanner_rounded,
                     onPressed: _busy || _sending ? null : _scan),
                 if (_busy || _loading || _sending)
                   Padding(
                       padding: const EdgeInsets.symmetric(vertical: 16),
-                      child: LinearProgressIndicator(
-                          color: c.mint, backgroundColor: c.surface2)),
+                      child: Center(
+                          child: SizedBox.square(
+                              dimension: 20,
+                              child: CircularProgressIndicator.adaptive(
+                                  strokeWidth: 2,
+                                  valueColor:
+                                      AlwaysStoppedAnimation(c.mint))))),
                 if (_error != null)
                   Padding(
                       padding: const EdgeInsets.symmetric(vertical: 16),
@@ -395,31 +409,13 @@ class _LinkedAgentsScreenState extends State<LinkedAgentsScreen> {
             size: 11),
         const SizedBox(height: 14),
         Divider(height: 1, color: c.hairline),
-        ListTile(
-          contentPadding: EdgeInsets.zero,
-          title: Text('Last location sent',
-              style: GoogleFonts.getFont('Geist',
-                  fontSize: 14, fontWeight: FontWeight.w500, color: c.text)),
-          subtitle: Text(
-              snapshot == null
-                  ? 'No confirmed update on this phone yet'
-                  : '${_places[agent.id] ?? 'View location'} · ${TimeAgoFormatter.format(snapshot['sent_at'] as String?)}',
-              style:
-                  GoogleFonts.getFont('Geist', fontSize: 12, color: c.text2)),
-          trailing: snapshot == null
-              ? null
-              : Icon(Icons.chevron_right, color: c.text3),
-          onTap: snapshot == null
-              ? null
-              : () => Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                      builder: (_) => AgentLocationPreview(
-                          name: agent.name, snapshot: snapshot))),
-        ),
+        _sentHistory(agent, snapshot),
         SwitchListTile(
             contentPadding: EdgeInsets.zero,
-            activeThumbColor: c.mint,
+            thumbColor: WidgetStateProperty.all(Colors.white),
+            trackColor: WidgetStateProperty.resolveWith((states) =>
+                states.contains(WidgetState.selected) ? c.mint : c.surface3),
+            trackOutlineColor: WidgetStateProperty.all(Colors.transparent),
             title: Text('Share location',
                 style:
                     GoogleFonts.getFont('Geist', fontSize: 14, color: c.text)),
@@ -463,6 +459,106 @@ class _LinkedAgentsScreenState extends State<LinkedAgentsScreen> {
             onPressed: _busy ? null : () => _remove(agent)),
       ]),
     );
+  }
+
+  Widget _sentHistory(LinkedAgent agent, Map<String, dynamic>? snapshot) {
+    final c = context.gridColors;
+    final expanded = _expandedHistory.contains(agent.id);
+    final history = _history[agent.id] ?? [];
+    final controller =
+        _historyControllers.putIfAbsent(agent.id, ScrollController.new);
+    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      ListTile(
+        contentPadding: EdgeInsets.zero,
+        title: Text('Recent locations',
+            style: GoogleFonts.getFont('Geist',
+                fontSize: 14, fontWeight: FontWeight.w500, color: c.text)),
+        subtitle: Text(
+            snapshot == null
+                ? 'No confirmed update on this phone yet'
+                : 'Last sent ${TimeAgoFormatter.format(snapshot['sent_at'] as String?)}',
+            style: GoogleFonts.getFont('Geist', fontSize: 12, color: c.text2)),
+        trailing: Icon(
+            expanded ? Icons.expand_less_rounded : Icons.expand_more_rounded,
+            color: c.text3),
+        onTap: () => setState(() {
+          if (expanded) {
+            _expandedHistory.remove(agent.id);
+          } else {
+            _expandedHistory.add(agent.id);
+          }
+        }),
+      ),
+      if (expanded) ...[
+        GridMono('LAST 24 HOURS · UP TO 100 UPDATES', color: c.text3, size: 10),
+        const SizedBox(height: 10),
+        if (history.isEmpty)
+          Padding(
+              padding: const EdgeInsets.symmetric(vertical: 14),
+              child: Text('No locations sent in the last 24 hours.',
+                  style: GoogleFonts.getFont('Geist',
+                      fontSize: 13, color: c.text2)))
+        else
+          Container(
+            constraints: const BoxConstraints(maxHeight: 240),
+            decoration: BoxDecoration(
+                color: c.surface2,
+                borderRadius: BorderRadius.circular(GridTokens.rMd)),
+            clipBehavior: Clip.antiAlias,
+            child: Scrollbar(
+              controller: controller,
+              thumbVisibility: history.length > 3,
+              child: ListView.separated(
+                key: ValueKey('agent-history-${agent.id}'),
+                controller: controller,
+                primary: false,
+                shrinkWrap: true,
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+                itemCount: history.length,
+                separatorBuilder: (_, __) =>
+                    Divider(height: 1, color: c.hairline),
+                itemBuilder: (context, index) {
+                  final entry = history[index];
+                  final point =
+                      MessageParser().parseLocationMessage({'content': entry});
+                  final sent =
+                      DateTime.parse(entry['sent_at'] as String).toLocal();
+                  final time = MaterialLocalizations.of(context)
+                      .formatTimeOfDay(TimeOfDay.fromDateTime(sent),
+                          alwaysUse24HourFormat:
+                              MediaQuery.alwaysUse24HourFormatOf(context));
+                  return Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 12),
+                    child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                              point == null
+                                  ? 'Location sent'
+                                  : '${point.latitude.toStringAsFixed(5)}, ${point.longitude.toStringAsFixed(5)}',
+                              style: GoogleFonts.getFont('Geist Mono',
+                                  fontSize: 12, color: c.text)),
+                          const SizedBox(height: 4),
+                          Text(
+                              'Sent $time · ${TimeAgoFormatter.format(entry['sent_at'] as String?)}'
+                              '${entry['accuracy'] is num ? ' · ±${(entry['accuracy'] as num).round()} m' : ''}',
+                              style: GoogleFonts.getFont('Geist',
+                                  fontSize: 11, color: c.text2)),
+                        ]),
+                  );
+                },
+              ),
+            ),
+          ),
+        Padding(
+            padding: const EdgeInsets.only(top: 10, bottom: 14),
+            child: Text(
+                'Sent from this phone. Delivery does not confirm the agent read it.',
+                style: GoogleFonts.getFont('Geist',
+                    fontSize: 11, height: 1.4, color: c.text3))),
+      ],
+    ]);
   }
 }
 
@@ -523,66 +619,10 @@ class _AgentPairingScannerState extends State<AgentPairingScanner> {
       );
 }
 
-class AgentLocationPreview extends StatelessWidget {
-  const AgentLocationPreview(
-      {super.key, required this.name, required this.snapshot});
-  final String name;
-  final Map<String, dynamic> snapshot;
-
-  @override
-  Widget build(BuildContext context) {
-    final position =
-        MessageParser().parseLocationMessage({'content': snapshot});
-    return Scaffold(
-        backgroundColor: context.gridColors.bg,
-        appBar: _agentAppBar(context, 'Last sent to $name'),
-        body: SafeArea(
-            top: false,
-            child: Column(children: [
-              if (position != null)
-                Expanded(
-                    child: Stack(alignment: Alignment.center, children: [
-                  ml.MapLibreMap(
-                    styleString: buildGridMapStyle(
-                        dark: Theme.of(context).brightness == Brightness.dark),
-                    initialCameraPosition: ml.CameraPosition(
-                        target:
-                            ml.LatLng(position.latitude, position.longitude),
-                        zoom: 14),
-                    scrollGesturesEnabled: false,
-                    zoomGesturesEnabled: false,
-                    rotateGesturesEnabled: false,
-                    tiltGesturesEnabled: false,
-                    myLocationEnabled: false,
-                  ),
-                  Icon(Icons.location_pin,
-                      size: 40, color: context.gridColors.mint),
-                ])),
-              Padding(
-                  padding: const EdgeInsets.all(20),
-                  child: DefaultTextStyle(
-                      style: GoogleFonts.getFont('Geist',
-                          fontSize: 13,
-                          height: 1.5,
-                          color: context.gridColors.text2),
-                      child: Column(children: [
-                        if (position != null)
-                          Text(
-                              '${position.latitude.toStringAsFixed(5)}, ${position.longitude.toStringAsFixed(5)}'),
-                        Text(
-                            'Captured: ${snapshot['captured_at'] ?? 'Unknown'}'),
-                        Text('Sent: ${snapshot['sent_at'] ?? 'Unknown'}'),
-                        if (position?.accuracy != null)
-                          Text('Accuracy: ±${position!.accuracy!.round()} m'),
-                        const SizedBox(height: 8),
-                        const Text(
-                            'This confirms the update was sent. It does not confirm the agent read it.'),
-                      ]))),
-            ])));
-  }
-}
-
-AppBar _agentAppBar(BuildContext context, String title) => AppBar(
+AppBar _agentAppBar(BuildContext context, String title,
+        {List<Widget>? actions}) =>
+    AppBar(
+      actions: actions,
       backgroundColor: context.gridColors.bg,
       elevation: 0,
       scrolledUnderElevation: 0,

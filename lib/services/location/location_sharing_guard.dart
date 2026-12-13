@@ -52,6 +52,25 @@ Future<String?> sendLocationWithPolicy(Room room, UserService users,
   if (!isAgentRoom(room)) return room.sendEvent(content);
   final encryption = room.client.encryption;
   if (!room.client.encryptionEnabled || encryption == null) return null;
+  final agentUserId =
+      room.getState(agentRoomEvent)!.content['agent_user_id'] as String;
+  // A newly linked agent may not be in the SDK's cached device list yet.
+  var devices = room.client.userDeviceKeys[agentUserId];
+  if (devices == null || devices.outdated || devices.deviceKeys.isEmpty) {
+    await room.client.updateUserDeviceKeys(additionalUsers: {agentUserId});
+    devices = room.client.userDeviceKeys[agentUserId];
+  }
+  if (devices == null ||
+      devices.outdated ||
+      !devices.deviceKeys.values
+          .any((key) => key.isValid && key.encryptToDevice)) {
+    throw StateError(
+        'Agent encryption keys are not ready. Keep its receiver running and try again.');
+  }
+  if (!await canSendLocationToRoom(room, users, agents,
+      paused: isPaused?.call() ?? false)) {
+    return null;
+  }
   final encrypted = await encryption.encryptGroupMessagePayload(
       room.id, agentLocationPayload(content),
       type: EventTypes.Message);
