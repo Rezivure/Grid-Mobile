@@ -206,6 +206,8 @@ class RoomService {
     for (final room in client.rooms) {
       if (room.membership != Membership.join) continue;
       if (!room.name.startsWith('Grid:')) continue;
+      // Agent keys are prepared by the consent-checked location send path.
+      if (isAgentRoom(room)) continue;
       final isMember = room
           .getParticipants()
           .any((m) => m.id == userId && m.membership == Membership.join);
