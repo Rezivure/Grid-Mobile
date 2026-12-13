@@ -8,6 +8,7 @@ import 'package:http/testing.dart';
 import 'package:matrix/matrix.dart';
 import 'package:matrix/src/utils/cached_stream_controller.dart';
 import 'package:matrix/encryption/encryption.dart';
+import 'package:matrix/encryption/olm_manager.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:grid_frontend/services/linked_agent_service.dart';
@@ -27,7 +28,15 @@ class MockUser extends Mock implements User {}
 
 class MockUsers extends Mock implements UserService {}
 
-class MockEncryption extends Mock implements Encryption {}
+class MockOlmManager extends Mock implements OlmManager {}
+
+class MockEncryption extends Mock implements Encryption {
+  MockEncryption() {
+    final olm = MockOlmManager();
+    when(() => olmManager).thenReturn(olm);
+    when(() => olm.getOlmSessions(any())).thenAnswer((_) async => []);
+  }
+}
 
 class MockDeviceKeys extends Mock implements DeviceKeys {}
 
@@ -73,6 +82,7 @@ void main() {
     final device = MockDeviceKeys();
     when(() => device.isValid).thenReturn(true);
     when(() => device.encryptToDevice).thenReturn(true);
+    when(() => device.curve25519Key).thenReturn('test-identity-key');
     final deviceList = DeviceKeysList(bot, client)
       ..outdated = false
       ..deviceKeys = {'agent-device': device};
@@ -477,6 +487,25 @@ void main() {
     await expectLater(
         sendLocationWithPolicy(room, users, service, {'msgtype': 'm.location'}),
         throwsStateError);
+    verifyNever(() => encryption.encryptGroupMessagePayload(any(), any(),
+        type: any(named: 'type')));
+    verifyNever(() => client.sendMessage(any(), any(), any(), any()));
+  });
+
+  test('pause during channel recovery cancels encryption and delivery',
+      () async {
+    final encryption = MockEncryption();
+    when(() => client.encryption).thenReturn(encryption);
+    when(() => client.encryptionEnabled).thenReturn(true);
+    final olm = encryption.olmManager;
+    when(() => olm.getOlmSessions(any())).thenAnswer((_) async {
+      await service.setSharing(LinkedAgent.fromJson(row), false);
+      return [];
+    });
+    expect(
+        await sendLocationWithPolicy(
+            room, users, service, {'msgtype': 'm.location'}),
+        isNull);
     verifyNever(() => encryption.encryptGroupMessagePayload(any(), any(),
         type: any(named: 'type')));
     verifyNever(() => client.sendMessage(any(), any(), any(), any()));
