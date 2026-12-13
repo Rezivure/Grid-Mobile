@@ -3,6 +3,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../linked_agent_service.dart';
 import '../user_service.dart';
+import 'agent_encryption.dart';
 
 /// Final check shared by foreground, headless, requested and queued sends.
 Future<bool> canSendLocationToRoom(
@@ -67,6 +68,7 @@ Future<String?> sendLocationWithPolicy(Room room, UserService users,
     throw StateError(
         'Agent encryption keys are not ready. Keep its receiver running and try again.');
   }
+  await repairAgentOlmSessions(encryption, room.id, devices.deviceKeys.values);
   if (!await canSendLocationToRoom(room, users, agents,
       paused: isPaused?.call() ?? false)) {
     return null;
