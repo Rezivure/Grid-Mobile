@@ -226,7 +226,7 @@ void main() {
     expect(await service.canShare(room), isFalse);
   });
 
-  test('loads persisted agent metadata and membership before the send guard',
+  test('recovers an older agent marker after it becomes a preloaded state type',
       () async {
     final database = MockDatabase();
     final changes =
@@ -234,8 +234,8 @@ void main() {
     addTearDown(changes.close);
     when(() => client.onRoomState).thenReturn(changes);
     when(() => client.database).thenReturn(database);
-    when(() => client.importantStateEvents)
-        .thenReturn({EventTypes.RoomName, EventTypes.Encryption});
+    when(() => client.importantStateEvents).thenReturn(
+        {EventTypes.RoomName, EventTypes.Encryption, agentRoomEvent});
     final restored = Room(
         id: roomId,
         client: client,
@@ -260,7 +260,12 @@ void main() {
         .map((id) => state(EventTypes.RoomMember, {'membership': 'join'}, id))
         .toList();
     when(() => database.getUnimportantRoomEventStatesForRoom(any(), restored))
-        .thenAnswer((_) async => [marker]);
+        .thenAnswer((call) async {
+      // Matrix leaves existing rows in the non-preloaded box after an upgrade,
+      // but postLoad excludes types newly added to importantStateEvents.
+      final excluded = call.positionalArguments.first as List<String>;
+      return excluded.contains(agentRoomEvent) ? [] : [marker];
+    });
     when(() => database.getUsers(restored))
         .thenAnswer((_) async => members.map((e) => e.asUser).toList());
 

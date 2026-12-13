@@ -221,6 +221,19 @@ class LinkedAgentService {
   Future<bool> canShare(Room room) async {
     try {
       await room.postLoad();
+      if (room.getState(agentRoomEvent) == null) {
+        // Upgrades do not move older markers into Matrix's preload cache.
+        final legacyStates = await client.database
+            .getUnimportantRoomEventStatesForRoom(
+                client.importantStateEvents
+                    .where((type) => type != agentRoomEvent)
+                    .toList(),
+                room);
+        for (final state
+            in legacyStates.where((s) => s.type == agentRoomEvent)) {
+          room.setState(state);
+        }
+      }
       final metadata = room.getState(agentRoomEvent)?.content;
       final id = metadata?['id'];
       if (id is! String || metadata?['owner'] != client.userID) return false;

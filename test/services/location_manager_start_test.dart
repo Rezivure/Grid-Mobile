@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:grid_frontend/services/location_manager.dart';
@@ -84,5 +86,39 @@ void main() {
 
     expect(calls.where((call) => call.method == 'startTracking'), isEmpty);
     expect(manager.isTracking, isFalse);
+  });
+
+  testWidgets('a stalled manual GPS request times out and ignores its late fix',
+      (tester) async {
+    final nativeFix = Completer<Map<String, dynamic>>();
+    Map? options;
+    messenger.setMockMethodCallHandler(channel, (call) async {
+      if (call.method != 'getCurrentPosition') return null;
+      options = call.arguments as Map;
+      return nativeFix.future;
+    });
+    var updates = 0;
+    final subscription = manager.locationStream.listen((_) => updates++);
+    var finished = false;
+    final request = manager.grabLocationAndPing().then((fix) {
+      finished = true;
+      return fix;
+    });
+    await tester.pump();
+    expect(finished, isFalse);
+    expect(options?['samples'], 1);
+    expect(options?['maximumAge'], 0);
+    await tester.pump(const Duration(seconds: 35));
+    expect(await request, isNull);
+    expect(finished, isTrue);
+    nativeFix.complete({
+      'latitude': 40.0,
+      'longitude': -73.0,
+      'accuracy': 5.0,
+      'timestamp': DateTime.now().millisecondsSinceEpoch,
+    });
+    await tester.pump();
+    expect(updates, 0);
+    await tester.runAsync(subscription.cancel);
   });
 }

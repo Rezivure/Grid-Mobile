@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
@@ -154,6 +156,28 @@ void main() {
     expect(find.text('SHARING'), findsOneWidget);
     await tester.pump(const Duration(seconds: 35));
     verifyNever(() => locations.grabLocationAndPing());
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('shows GPS acquisition separately from the encrypted send',
+      (tester) async {
+    final gps = Completer<LocationUpdate?>();
+    final delivery = Completer<bool>();
+    when(() => agents.refresh()).thenAnswer((_) async => [active()]);
+    when(() => locations.grabLocationAndPing()).thenAnswer((_) => gps.future);
+    when(() => rooms.sendLocationEvent(roomId, fix))
+        .thenAnswer((_) => delivery.future);
+    await show(tester, pairing: false);
+    expect(find.text('Getting location…'), findsOneWidget);
+    expect(find.text('GPS may take up to 30 seconds.'), findsOneWidget);
+    verifyNever(() => rooms.sendLocationEvent(any(), any()));
+    gps.complete(fix);
+    await tester.pump();
+    expect(find.text('Sending location…'), findsOneWidget);
+    expect(find.text('Getting location…'), findsNothing);
+    delivery.complete(false);
+    await tester.pump();
+    expect(find.text('Send location now'), findsOneWidget);
     await tester.pumpWidget(const SizedBox());
   });
 
