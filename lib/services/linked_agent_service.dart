@@ -69,6 +69,7 @@ class LinkedAgentService {
   List<LinkedAgent>? _cached;
   DateTime? _fetchedAt;
   String? _checkedServer;
+  Future<void> _sentWrites = Future.value();
 
   String _key(String kind) => 'linked_agents:$kind:${client.userID}';
   Set<String> _pending(SharedPreferences prefs, String kind) {
@@ -147,6 +148,7 @@ class LinkedAgentService {
         await _request('DELETE', '/agents/$id');
         _fetchedAt = null;
         await prefs.remove('${_key('removals')}:$id');
+        await _clearSent(id);
       } catch (_) {
         // Keep the local denial and retry when the server is reachable.
       }
@@ -216,6 +218,7 @@ class LinkedAgentService {
     _fetchedAt = null;
     await _request('DELETE', '/agents/$id');
     await prefs.remove('${_key('removals')}:$id');
+    await _clearSent(id);
   }
 
   Future<bool> canShare(Room room) async {
@@ -264,14 +267,70 @@ class LinkedAgentService {
   }
 
   Future<void> recordSent(
-      String id, Map<String, dynamic> content, String eventId) async {
-    await SecureStorageProvider.instance().write(
-        key: _key('last:$id'),
-        value: jsonEncode({
-          ...content,
-          'event_id': eventId,
-          'sent_at': DateTime.now().toUtc().toIso8601String(),
-        }));
+      String id, Map<String, dynamic> content, String eventId) {
+    final writing = _sentWrites.then((_) async {
+      final history = await _readSentHistory(id);
+      final snapshot = {
+        ...agentLocationPayload(content),
+        'event_id': eventId,
+        'sent_at': DateTime.now().toUtc().toIso8601String(),
+      };
+      final storage = SecureStorageProvider.instance();
+      await storage.write(key: _key('last:$id'), value: jsonEncode(snapshot));
+      await storage.write(
+          key: _key('history:$id'),
+          value: jsonEncode([
+            snapshot,
+            ...history.where((entry) => entry['event_id'] != eventId),
+          ].take(100).toList()));
+    });
+    _sentWrites = writing.catchError((_) {});
+    return writing;
+  }
+
+  Future<List<Map<String, dynamic>>> sentHistory(String id) {
+    final reading = _sentWrites.then((_) => _readSentHistory(id));
+    _sentWrites =
+        reading.then<void>((_) {}, onError: (Object _, StackTrace __) {});
+    return reading;
+  }
+
+  Future<List<Map<String, dynamic>>> _readSentHistory(String id) async {
+    final storage = SecureStorageProvider.instance();
+    final raw = await storage.read(key: _key('history:$id'));
+    final last = await lastSent(id);
+    final cutoff = DateTime.now().subtract(const Duration(hours: 24));
+    final seen = <String>{};
+    final history = [
+      if (last != null) last,
+      if (raw != null)
+        ...(jsonDecode(raw) as List)
+            .map((entry) => Map<String, dynamic>.from(entry)),
+    ].where((entry) {
+      final sent = DateTime.tryParse(entry['sent_at'] as String? ?? '');
+      final eventId = entry['event_id'];
+      return sent != null &&
+          !sent.isBefore(cutoff) &&
+          eventId is String &&
+          seen.add(eventId);
+    }).toList()
+      ..sort((a, b) => DateTime.parse(b['sent_at'] as String)
+          .compareTo(DateTime.parse(a['sent_at'] as String)));
+    final recent = history.take(100).toList();
+    if (raw != null && raw != jsonEncode(recent)) {
+      await storage.write(key: _key('history:$id'), value: jsonEncode(recent));
+    }
+    return recent;
+  }
+
+  Future<void> _clearSent(String id) {
+    final clearing = _sentWrites.then((_) async {
+      final storage = SecureStorageProvider.instance();
+      await storage.delete(key: _key('last:$id'));
+      await storage.delete(key: _key('history:$id'));
+    });
+    _sentWrites = clearing.catchError((_) {});
+    return clearing;
   }
 
   Future<Map<String, dynamic>?> lastSent(String id) async {
