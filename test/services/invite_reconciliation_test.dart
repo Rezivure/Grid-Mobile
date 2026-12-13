@@ -247,6 +247,37 @@ void main() {
     verifyNever(() => room.leave());
   });
 
+  test('own joined membership does not depend on lazy member state', () async {
+    when(() => room.membership).thenReturn(Membership.join);
+    expect(await service.getUserRoomMembership(roomId, me), 'join');
+    verifyNever(() => client.getRoomStateWithKey(any(), any(), any()));
+  });
+
+  test('a missing direct room can confirm the owner already left', () async {
+    when(() => client.getRoomById(roomId)).thenReturn(null);
+    when(() => client.getRoomStateWithKey(roomId, EventTypes.RoomMember, me))
+        .thenAnswer((_) async => {'membership': 'leave'});
+    expect(await service.getUserRoomMembership(roomId, me), 'leave');
+  });
+
+  test('unavailable room membership stays unknown, never a fabricated leave', () async {
+    when(() => client.getRoomById(roomId)).thenReturn(null);
+    when(() => client.getRoomStateWithKey(roomId, EventTypes.RoomMember, me))
+        .thenThrow(Exception('Offline'));
+    expect(await service.getUserRoomMembership(roomId, me), isNull);
+  });
+
+  test('a newly synced join wins over an older membership response', () async {
+    when(() => client.getRoomById(roomId)).thenReturn(null);
+    when(() => room.membership).thenReturn(Membership.join);
+    when(() => client.getRoomStateWithKey(roomId, EventTypes.RoomMember, me))
+        .thenAnswer((_) async {
+      when(() => client.getRoomById(roomId)).thenReturn(room);
+      return {'membership': 'leave'};
+    });
+    expect(await service.getUserRoomMembership(roomId, me), 'join');
+  });
+
   test('missing member state remains unknown rather than a fabricated invite',
       () async {
     expect(await service.getUserRoomMembership(roomId, peer), isNull);

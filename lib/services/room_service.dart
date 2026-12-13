@@ -321,6 +321,20 @@ class RoomService {
   // In RoomService
   Future<String?> getUserRoomMembership(String roomId, String userId) async {
     Room? room = client.getRoomById(roomId);
+    if (userId == client.userID) {
+      if (room != null) return room.membership.name;
+      // A departed room is absent from sync, but its saved contact may remain.
+      // Only an explicit server membership can distinguish this from slow sync.
+      try {
+        final state = await client
+            .getRoomStateWithKey(roomId, EventTypes.RoomMember, userId)
+            .timeout(const Duration(seconds: 8));
+        return client.getRoomById(roomId)?.membership.name ??
+            state['membership'] as String?;
+      } catch (_) {
+        return null;
+      }
+    }
     if (room != null) {
       // Check all members, not just joined participants
       try {
