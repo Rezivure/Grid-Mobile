@@ -341,7 +341,7 @@ class _LinkedAgentsScreenState extends State<LinkedAgentsScreen> {
                 : paused
                     ? 'Paused'
                     : snapshot == null
-                        ? 'Waiting for first location'
+                        ? 'Waiting for location'
                         : 'Sharing';
     final canSend = agent.state == 'active' &&
         agent.roomId != null &&

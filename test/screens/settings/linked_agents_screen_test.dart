@@ -137,7 +137,7 @@ void main() {
     await show(tester, pairing: false);
     verify(() => locations.grabLocationAndPing()).called(1);
     verify(() => rooms.sendLocationEvent(roomId, fix)).called(1);
-    expect(find.text('WAITING FOR FIRST LOCATION'), findsOneWidget);
+    expect(find.text('WAITING FOR LOCATION'), findsOneWidget);
     await tester.pump(const Duration(seconds: 5));
     verifyNever(() => locations.grabLocationAndPing());
     var sent = false;
@@ -160,6 +160,10 @@ void main() {
   testWidgets(
       'first-fix retries are bounded and manual retry works in dark theme',
       (tester) async {
+    tester.view.physicalSize = const Size(360, 780);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
     when(() => agents.refresh()).thenAnswer((_) async => [active()]);
     await show(tester, pairing: false, dark: true);
     for (var i = 0; i < 4; i++) {
