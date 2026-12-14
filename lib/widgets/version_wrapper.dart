@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:grid_frontend/l10n/l10n.dart';
+import 'package:grid_frontend/services/locale_controller.dart';
 import 'package:matrix/matrix.dart';
 import 'package:grid_frontend/widgets/version_checker.dart';
 import 'package:package_info_plus/package_info_plus.dart';
@@ -92,6 +94,9 @@ class _VersionWrapperState extends State<VersionWrapper> {
     if (_needsCriticalUpdate) {
       return MaterialApp(
         theme: Theme.of(context),
+        locale: LocaleController.instance.selected,
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
         home: Scaffold(
           backgroundColor: Theme.of(context).colorScheme.background,
           body: SafeArea(

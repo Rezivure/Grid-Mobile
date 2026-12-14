@@ -8,6 +8,9 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+  intl: any
   cupertino_icons: ^1.0.6
   flutter_map: ^7.0.2
   maplibre_gl: ^0.26.0
@@ -120,6 +123,7 @@ dependency_overrides:
 
 flutter:
   uses-material-design: true
+  generate: true
   assets:
     - assets/brand/01-logos/grid-symbol-color-1024.png
     - assets/brand/01-logos/grid-symbol-color-dark-1024.png

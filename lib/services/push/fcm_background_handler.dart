@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:matrix/matrix.dart' as matrix;
+import 'package:grid_frontend/services/locale_controller.dart';
 import 'notification_channels.dart';
 import 'notification_display.dart';
 
@@ -11,6 +12,11 @@ import 'notification_display.dart';
 Future<void> firebaseMessagingBackgroundHandler(RemoteMessage message) async {
   // Initialize Firebase (required in background isolate)
   await Firebase.initializeApp();
+
+  // Notification text follows the app language chosen in Settings.
+  try {
+    await LocaleController.instance.loadSaved();
+  } catch (_) {}
 
   // Initialize notification channels
   await NotificationChannels.createAll();

@@ -88,3 +88,6 @@ maestro-core-debug-*/
 # Local-only design/scratch files (never commit)
 .scratch/
 .claude/
+
+# Generated localizations (rebuilt by flutter pub get)
+lib/l10n/generated/
