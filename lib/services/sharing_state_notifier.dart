@@ -5,8 +5,8 @@
 // Two independent inputs combine into the effective paused state:
 //   * `userIncognito` — the deliberate user toggle from settings.
 //     Persisted under the legacy `incognito_mode` pref key.
-//   * `pausedAtHome` — transient, set by HomeGeofenceService on
-//     ENTER/EXIT. Persisted so headless sends respect the same pause.
+//   * `pausedAtHome` — set by the shared location send guard. It starts
+//     paused when enabled and resumes only after confirmed departure.
 //
 // `isPaused = userIncognito || pausedAtHome` — what LocationDispatch
 // and the map pill consume. Settings UI should render `userIncognito`
@@ -33,7 +33,8 @@ class SharingStateNotifier extends ChangeNotifier {
   Future<void> _load() async {
     final prefs = await SharedPreferences.getInstance();
     final value = prefs.getBool(_userIncognitoKey) ?? false;
-    if (!_receivedGeofence) _pausedAtHome = prefs.getBool('paused_at_home') ?? false;
+    if (!_receivedGeofence)
+      _pausedAtHome = prefs.getBool('paused_at_home') ?? false;
     _userIncognito = value;
     notifyListeners();
   }
@@ -47,7 +48,7 @@ class SharingStateNotifier extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Persist the geofence state for the background isolate too.
+  /// Persist the home guard state for the UI and older send callers.
   Future<void> setPausedAtHome(bool value) async {
     _receivedGeofence = true;
     final changed = _pausedAtHome != value;

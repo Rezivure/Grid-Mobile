@@ -15,6 +15,7 @@ import 'package:mocktail/mocktail.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:grid_frontend/services/linked_agent_service.dart';
 import 'package:grid_frontend/services/location/location_sharing_guard.dart';
+import 'package:grid_frontend/services/location/location_update.dart';
 import 'package:grid_frontend/services/user_service.dart';
 import 'package:grid_frontend/services/avatar_announcement_service.dart';
 import 'package:grid_frontend/services/map_icon_sync_service.dart';
@@ -454,6 +455,74 @@ void main() {
     verifyNever(() => room.sendEvent(any()));
   });
 
+  test('home entry during agent encryption blocks the final send', () async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool('auto_pause_at_home_enabled', true);
+    await prefs.setString('home_location', '0,0');
+    var now = DateTime.now();
+    final guard = LocationSharingGuard(now: () => now);
+    LocationUpdate outside() => LocationUpdate(
+        latitude: .01,
+        longitude: 0,
+        accuracy: 10,
+        timestamp: now,
+        altitude: 0,
+        speed: 0,
+        heading: 0,
+        isMoving: true);
+    expect(await guard.allows(outside()), isFalse);
+    now = now.add(const Duration(seconds: 30));
+    expect(await guard.allows(outside()), isTrue);
+    final location = outside();
+    final encryption = MockEncryption();
+    when(() => client.encryption).thenReturn(encryption);
+    when(() => client.encryptionEnabled).thenReturn(true);
+    when(() => encryption.encryptGroupMessagePayload(roomId, any(),
+        type: EventTypes.Message)).thenAnswer((_) async {
+      await guard.onHomeEntry();
+      return {'ciphertext': 'encrypted'};
+    });
+    expect(
+        await sendLocationWithPolicy(
+            room, users, service, {'msgtype': 'm.location'},
+            canShareLocation: () => guard.allows(location)),
+        isNull);
+    verifyNever(() => client.sendMessage(any(), any(), any(), any()));
+  });
+
+  test('headless departure uses fresh evidence despite a stale UI pause',
+      () async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool('auto_pause_at_home_enabled', true);
+    await prefs.setString('home_location', '0,0');
+    await prefs.setBool('paused_at_home', true);
+    var now = DateTime.now();
+    final guard = LocationSharingGuard(now: () => now);
+    LocationUpdate outside() => LocationUpdate(
+        latitude: .01,
+        longitude: 0,
+        accuracy: 10,
+        timestamp: now,
+        altitude: 0,
+        speed: 0,
+        heading: 0,
+        isMoving: true);
+    expect(
+        await canSendLocationToRoom(room, users, service,
+            canShareLocation: () => guard.allows(outside())),
+        isFalse);
+    now = now.add(const Duration(seconds: 30));
+    expect(
+        await canSendLocationToRoom(room, users, service,
+            canShareLocation: () => guard.allows(outside())),
+        isTrue);
+    await prefs.setBool('incognito_mode', true);
+    expect(
+        await canSendLocationToRoom(room, users, service,
+            canShareLocation: () => guard.allows(outside())),
+        isFalse);
+  });
+
   test(
       'fetches a newly linked agent device before encrypting its first location',
       () async {
@@ -530,10 +599,8 @@ void main() {
     when(() => keys.loadOutboundGroupSession(roomId)).thenAnswer((_) async {});
     when(() => keys.clearOrUseOutboundGroupSession(roomId, wipe: true))
         .thenAnswer((_) async => true);
-    when(() => olm.getOlmSessions(any()))
-        .thenAnswer((_) async => []);
-    when(() => olm.startOutgoingOlmSessions(any()))
-        .thenAnswer((_) async {});
+    when(() => olm.getOlmSessions(any())).thenAnswer((_) async => []);
+    when(() => olm.startOutgoingOlmSessions(any())).thenAnswer((_) async {});
     await expectLater(
         sendLocationWithPolicy(room, users, service, {'msgtype': 'm.location'}),
         throwsStateError);

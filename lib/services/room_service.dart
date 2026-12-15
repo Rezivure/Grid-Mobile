@@ -24,6 +24,7 @@ import 'location/location_sharing_guard.dart';
 import 'package:grid_frontend/models/room.dart' as GridRoom;
 
 class RoomService {
+  final LocationSharingGuard sharingGuard;
   late final LinkedAgentService linkedAgents = LinkedAgentService(client);
   final UserService userService;
   final Client client;
@@ -74,18 +75,20 @@ class RoomService {
       this.locationHistoryRepository,
       this.sharingPreferencesRepository,
       LocationManager locationManager, // Inject LocationManager
-      {this.roomLocationHistoryRepository}
-      ) {
+      {this.roomLocationHistoryRepository, LocationSharingGuard? sharingGuard}
+      ) : sharingGuard = sharingGuard ?? LocationSharingGuard.instance {
     unawaited(linkedAgents.retryPendingChanges());
     _agentRetryTimer = Timer.periodic(const Duration(seconds: 60), (_) {
       unawaited(linkedAgents.retryPendingChanges());
     });
     // Subscribe to location updates
-    _locationStreamSub = locationManager.locationStream.listen((location) {
+    _locationStreamSub = locationManager.locationStream.listen((location) async {
       if (_disposed) return;
       // Always keep `_currentLocation` warm — it's read by callers like
       // `pingNow()` regardless of whether we choose to post this fix.
       _currentLocation = location;
+      // Observe fixes even while paused so departure can be confirmed.
+      if (!await this.sharingGuard.allows(location) || _disposed) return;
       // Defer to the dispatcher's activity-aware throttle. When unset
       // (very brief window during boot before `main.dart` wires it),
       // fall through to the old "post every fix" behavior so we don't
@@ -819,6 +822,7 @@ class RoomService {
   }
 
   Future<bool> sendLocationEvent(String roomId, LocationUpdate location) async {
+    if (!await sharingGuard.allows(location) || _disposed) return false;
     final room = client.getRoomById(roomId);
     if (room == null || room.membership != Membership.join) {
       print("Skipping location update for room $roomId - no longer a member");
@@ -889,9 +893,11 @@ class RoomService {
         }
 
         try {
+          if (!await sharingGuard.allows(location) || _disposed) return false;
           final content = isAgentRoom(room) ? agentLocationPayload(eventContent) : eventContent;
           final eventId = await sendLocationWithPolicy(room, userService, linkedAgents, content,
-              isPaused: () => locationDispatch?.isPaused ?? false);
+              isPaused: () => _disposed || (locationDispatch?.isPaused ?? false),
+              canShareLocation: () => sharingGuard.allows(location));
           if (eventId == null) return false;
           await _recordAgentSend(room, content, eventId);
           print("✓ Location event sent to room $roomId: ${room.name}  $latitude, $longitude");
@@ -1339,12 +1345,19 @@ class RoomService {
     for (final item in itemsToRetry) {
       try {
         final room = client.getRoomById(item['roomId']);
-        if (room != null) {
+        if (room != null && room.membership == Membership.join) {
+          final location = item['location'];
+          if (location is! LocationUpdate || _disposed ||
+              !await sharingGuard.allows(location, observe: false)) {
+            continue;
+          }
           final queued = Map<String, dynamic>.from(item['eventContent']);
           final content = isAgentRoom(room) ? agentLocationPayload(queued) : queued;
           final eventId = await sendLocationWithPolicy(room, userService, linkedAgents, content,
-              isPaused: () => locationDispatch?.isPaused ?? false);
-          if (eventId != null) await _recordAgentSend(room, content, eventId);
+              isPaused: () => _disposed || (locationDispatch?.isPaused ?? false),
+              canShareLocation: () => sharingGuard.allows(location, observe: false));
+          if (eventId == null) continue;
+          await _recordAgentSend(room, content, eventId);
           successCount++;
         }
       } catch (e) {

@@ -1,4 +1,5 @@
 import 'dart:ui' show DartPluginRegistrant;
+import 'location/location_update.dart';
 import 'linked_agent_service.dart';
 import 'matrix_http_client.dart';
 import 'location/location_sharing_guard.dart';
@@ -191,8 +192,23 @@ Future<void> _processBackgroundLocationBody(
   double? batteryLevel,
   bool? isCharging,
 }) async {
+  final location = LocationUpdate(
+    latitude: latitude,
+    longitude: longitude,
+    accuracy: accuracy,
+    timestamp: timestamp,
+    isMoving: isMoving,
+    speed: speed ?? 0,
+    heading: heading ?? 0,
+    altitude: 0,
+    batteryLevel: batteryLevel,
+    isCharging: isCharging,
+  );
   var initFailed = false;
   try {
+    // Check before opening Matrix or its database. This also protects a
+    // headless cold start at home when no platform geofence event fires.
+    if (!await LocationSharingGuard.instance.allows(location)) return;
     // Reuse cached instances if available
     if (_cachedClient == null) {
       print('[HeadlessTask] 🔄 Initializing Matrix client (first run)');
@@ -277,6 +293,7 @@ Future<void> _processBackgroundLocationBody(
             latitude,
             longitude,
             accuracy,
+            location: location,
             agents: agents,
             users: userService,
             capturedAt: timestamp,
@@ -375,6 +392,7 @@ Future<bool> _sendLocationUpdate(
   double latitude,
   double longitude,
   double accuracy, {
+  required LocationUpdate location,
   required LinkedAgentService agents,
   required UserService users,
   required DateTime capturedAt,
@@ -416,10 +434,13 @@ Future<bool> _sendLocationUpdate(
     return false;
   }
 
+  if (!await LocationSharingGuard.instance.allows(location)) return false;
   final content = isAgentRoom(room) ? agentLocationPayload(eventContent) : eventContent;
-  final eventId = await sendLocationWithPolicy(room, users, agents, content);
+  final eventId = await sendLocationWithPolicy(room, users, agents, content,
+      canShareLocation: () => LocationSharingGuard.instance.allows(location));
+  if (eventId == null) return false;
   final agentId = room.getState(agentRoomEvent)?.content['id'];
-  if (eventId != null && agentId is String) {
+  if (agentId is String) {
     try {
       await agents.recordSent(agentId, content, eventId);
     } catch (_) {
