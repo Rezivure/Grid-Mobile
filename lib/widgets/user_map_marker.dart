@@ -98,17 +98,11 @@ class _UserMapMarkerInnerState extends State<_UserMapMarkerInner> {
   Color _statusColor(BuildContext context) {
     final ts = widget.timestamp;
     if (ts == null) return context.gridColors.text3;
-    final ago = TimeAgoFormatter.format(ts);
-    if (ago == 'Just now' || ago.contains('s ago')) {
-      return context.gridColors.mint;
-    }
-    if (ago.contains('m ago') && !ago.contains('h')) {
-      final m = RegExp(r'(\d+)m ago').firstMatch(ago);
-      if (m != null) {
-        final minutes = int.tryParse(m.group(1)!) ?? 0;
-        if (minutes <= 10) return context.gridColors.mint;
-      }
-    }
+    if (TimeAgoFormatter.isOffline(ts)) return context.gridColors.text3;
+    final lastSeen = DateTime.tryParse(ts)?.toLocal();
+    if (lastSeen == null) return context.gridColors.text3;
+    final age = DateTime.now().difference(lastSeen);
+    if (age.inMinutes <= 10) return context.gridColors.mint;
     return context.gridColors.text3;
   }
 

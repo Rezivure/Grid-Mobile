@@ -1,3 +1,4 @@
+import 'package:grid_frontend/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -34,7 +35,7 @@ class EncryptionKeysScreen extends StatelessWidget {
         scrolledUnderElevation: 0,
         centerTitle: true,
         title: Text(
-          'Encryption keys',
+          context.l10n.accountEncryptionKeysTitle,
           style: GoogleFonts.getFont(
             'Geist',
             fontSize: 17,
@@ -54,7 +55,7 @@ class EncryptionKeysScreen extends StatelessWidget {
           padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
           children: [
             _buildInfoCard(context),
-            const GridSectionHeader(text: 'YOUR DEVICE'),
+            GridSectionHeader(text: context.l10n.accountEncryptionYourDevice),
             Container(
               decoration: BoxDecoration(
                 color: context.gridColors.surface,
@@ -66,7 +67,8 @@ class EncryptionKeysScreen extends StatelessWidget {
                 children: [
                   _KeyRow(
                     icon: Icons.fingerprint_rounded,
-                    label: 'Device ID',
+                    label: context.l10n.accountEncryptionDeviceId,
+                    copiedTitle: context.l10n.accountEncryptionDeviceIdCopied,
                     value: deviceId,
                   ),
                   Divider(
@@ -77,7 +79,8 @@ class EncryptionKeysScreen extends StatelessWidget {
                   ),
                   _KeyRow(
                     icon: Icons.key_rounded,
-                    label: 'Identity Key',
+                    label: context.l10n.accountEncryptionIdentityKey,
+                    copiedTitle: context.l10n.accountEncryptionIdentityKeyCopied,
                     value: identityKey,
                   ),
                 ],
@@ -109,8 +112,7 @@ class EncryptionKeysScreen extends StatelessWidget {
           const SizedBox(width: 12),
           Expanded(
             child: Text(
-              "Your device's keys identify it to the network. "
-              'Treat these like passwords — never share them.',
+              context.l10n.accountEncryptionKeysInfo,
               style: GoogleFonts.getFont(
                 'Geist',
                 fontSize: 13,
@@ -129,11 +131,13 @@ class _KeyRow extends StatelessWidget {
   const _KeyRow({
     required this.icon,
     required this.label,
+    required this.copiedTitle,
     required this.value,
   });
 
   final IconData icon;
   final String label;
+  final String copiedTitle;
   final String? value;
 
   bool get _isLoading => value == null || value!.isEmpty;
@@ -143,8 +147,8 @@ class _KeyRow extends StatelessWidget {
     await Clipboard.setData(ClipboardData(text: value!));
     if (!context.mounted) return;
     InAppNotifier.instance.show(
-      title: '$label copied',
-      message: 'Paste it somewhere safe.',
+      title: copiedTitle,
+      message: context.l10n.accountEncryptionPasteSafe,
       variant: InAppNotificationVariant.success,
     );
   }
@@ -189,7 +193,7 @@ class _KeyRow extends StatelessWidget {
                     const SizedBox(height: 6),
                     if (_isLoading)
                       GridMono(
-                        'LOADING…',
+                        context.l10n.accountEncryptionLoading,
                         size: 11,
                         color: context.gridColors.text3,
                         letterSpacing: 0.1,

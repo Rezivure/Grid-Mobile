@@ -1,15 +1,22 @@
 import 'package:flutter/foundation.dart';
+import 'package:intl/intl.dart' show NumberFormat;
 import 'package:shared_preferences/shared_preferences.dart';
+
+import 'package:grid_frontend/l10n/l10n.dart';
 
 /// Unit used to show contacts' speed. Speeds are always sent and stored in
 /// meters per second; this only changes how they're displayed.
 enum SpeedUnit {
-  mph('mph'),
-  kmh('km/h'),
-  mps('m/s');
+  mph,
+  kmh,
+  mps;
 
-  const SpeedUnit(this.label);
-  final String label;
+  /// Short symbol in the app language, e.g. "km/h" or "км/ч".
+  String get label => switch (this) {
+        SpeedUnit.mph => L10n.current.unitsMph,
+        SpeedUnit.kmh => L10n.current.unitsKmh,
+        SpeedUnit.mps => L10n.current.unitsMps,
+      };
 
   static SpeedUnit fromPrefValue(String? raw) => SpeedUnit.values.firstWhere(
         (u) => u.name == raw,
@@ -24,12 +31,13 @@ const double minDisplaySpeedMps = 1.4;
 /// speed isn't known.
 String? formatSpeed(double? speedMps, SpeedUnit unit) {
   if (speedMps == null || speedMps < minDisplaySpeedMps) return null;
-  return switch (unit) {
-    SpeedUnit.mph => '${(speedMps * 2.236936).round()} mph',
-    SpeedUnit.kmh => '${(speedMps * 3.6).round()} km/h',
+  final value = switch (unit) {
+    SpeedUnit.mph => NumberFormat('0').format(speedMps * 2.236936),
+    SpeedUnit.kmh => NumberFormat('0').format(speedMps * 3.6),
     // Walking speeds are only a few m/s, so keep one decimal.
-    SpeedUnit.mps => '${speedMps.toStringAsFixed(1)} m/s',
+    SpeedUnit.mps => NumberFormat('0.0').format(speedMps),
   };
+  return L10n.current.unitsSpeedValue(value, unit.label);
 }
 
 /// User-selectable speed unit. Defaults to mph, which is what Grid showed

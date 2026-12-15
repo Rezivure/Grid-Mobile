@@ -1,0 +1,3703 @@
+{
+  "@@locale": "en",
+  "commonCancel": "Cancel",
+  "commonSave": "Save",
+  "commonDelete": "Delete",
+  "commonRemove": "Remove",
+  "commonClose": "Close",
+  "commonDone": "Done",
+  "commonContinue": "Continue",
+  "commonBack": "Back",
+  "commonNext": "Next",
+  "commonRetry": "Retry",
+  "commonTryAgain": "Try again",
+  "commonEdit": "Edit",
+  "commonShare": "Share",
+  "commonCopy": "Copy",
+  "commonAccept": "Accept",
+  "commonDecline": "Decline",
+  "commonLeave": "Leave",
+  "commonLoading": "Loading…",
+  "commonError": "Error",
+  "commonSomethingWentWrong": "Something went wrong",
+  "commonUnknown": "Unknown",
+  "commonOffline": "Offline",
+  "commonJustNow": "Just now",
+  "commonToday": "Today",
+  "commonYesterday": "Yesterday",
+  "timeAgoSeconds": "{count}s ago",
+  "@timeAgoSeconds": {
+    "description": "Compact relative time, e.g. 45s ago",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "timeAgoMinutes": "{count}m ago",
+  "@timeAgoMinutes": {
+    "description": "Compact relative time, e.g. 5m ago",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "timeAgoHours": "{count}h ago",
+  "@timeAgoHours": {
+    "description": "Compact relative time, e.g. 3h ago",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "timeAgoDays": "{count}d ago",
+  "@timeAgoDays": {
+    "description": "Compact relative time, e.g. 2d ago",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "settingsLanguage": "Language",
+  "settingsLanguageSystem": "System default",
+  "settingsLanguageSystemSubtitle": "Follow your device language",
+  "settingsAppearance": "Appearance",
+  "@settingsAppearance": {
+    "description": "Settings section header, row title and screen title for light/dark theme choice"
+  },
+  "settingsThemeSystem": "System",
+  "@settingsThemeSystem": {
+    "description": "Theme option: follow the device's light/dark setting"
+  },
+  "settingsThemeLight": "Light",
+  "@settingsThemeLight": {
+    "description": "Theme option: light colour scheme"
+  },
+  "settingsThemeDark": "Dark",
+  "@settingsThemeDark": {
+    "description": "Theme option: dark colour scheme"
+  },
+  "settingsSpeedUnits": "Speed units",
+  "@settingsSpeedUnits": {
+    "description": "Settings row and screen title for choosing the speed unit"
+  },
+  "settingsSpeedUnitMph": "Miles per hour (mph)",
+  "settingsSpeedUnitKmh": "Kilometers per hour (km/h)",
+  "settingsSpeedUnitMps": "Meters per second (m/s)",
+  "unitsMph": "mph",
+  "unitsKmh": "km/h",
+  "unitsMps": "m/s",
+  "unitsSpeedValue": "{value} {unit}",
+  "unitsMeters": "{value} m",
+  "unitsKilometers": "{value} km",
+  "@unitsMph": {
+    "description": "Short symbol for miles per hour"
+  },
+  "@unitsKmh": {
+    "description": "Short symbol for kilometers per hour"
+  },
+  "@unitsMps": {
+    "description": "Short symbol for meters per second"
+  },
+  "@unitsSpeedValue": {
+    "description": "A speed, e.g. 31 mph. {value} is already formatted for the locale.",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      },
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "@unitsMeters": {
+    "description": "A distance in meters, e.g. 120 m",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "@unitsKilometers": {
+    "description": "A distance in kilometers, e.g. 2.4 km",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "accountDeletionSupportTitle": "We'll delete it for you",
+  "@accountDeletionSupportTitle": {
+    "description": "Title of the dialog shown when a passkey account asks to be deleted; the Grid team deletes it manually on request"
+  },
+  "accountDeletionSupportBody": "Passkey accounts can't be deleted in the app yet. Copy the details below and send them to us on Discord — we'll remove your account and confirm when it's done.",
+  "@accountDeletionSupportBody": {
+    "description": "Body of the account deletion support dialog. 'Discord' is a brand name."
+  },
+  "passkeyWarningTitle": "Add a Passkey",
+  "@passkeyWarningTitle": {
+    "description": "Title of the warning dialog asking the user to add a passkey (a passwordless sign-in credential)"
+  },
+  "passkeyWarningSubtitle": "Action required to keep access",
+  "@passkeyWarningSubtitle": {
+    "description": "Subtitle of the passkey warning dialog: the user must act to keep access to their account"
+  },
+  "passkeyWarningBody": "SMS login has been removed. Your account has no passkey yet, so add one now — otherwise you won't be able to sign in again on a new device.",
+  "@passkeyWarningBody": {
+    "description": "Explanation in the passkey warning dialog"
+  },
+  "passkeyAddNowButton": "Add Passkey Now",
+  "@passkeyAddNowButton": {
+    "description": "Button that starts adding a passkey right away"
+  },
+  "groupsLeaveGroup": "Leave group",
+  "@groupsLeaveGroup": {
+    "description": "Button/menu item and dialog title to leave a group"
+  },
+  "groupsLeaveCannotUndo": "This action cannot be undone.",
+  "groupsLeaveConfirm": "Are you sure you want to leave this group?",
+  "groupsLeftToastTitle": "You have left the group",
+  "groupsLeftToastMessage": "You will no longer share or see members.",
+  "groupsLeaveError": "Error leaving group: {error}",
+  "@groupsLeaveError": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "groupsMemberCount": "{count, plural, =1{{count} member} other{{count} members}}",
+  "@groupsMemberCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "groupsAddMember": "Add member",
+  "@groupsAddMember": {
+    "description": "Menu item / title to invite a new member to a group"
+  },
+  "groupsViewHistory": "View history",
+  "@groupsViewHistory": {
+    "description": "Menu item: view the group's location history"
+  },
+  "groupsViewMarkers": "View markers",
+  "@groupsViewMarkers": {
+    "description": "Menu item: view map markers shared in the group"
+  },
+  "groupsSharingWindowsMenu": "Sharing windows",
+  "@groupsSharingWindowsMenu": {
+    "description": "Menu item / sheet title: schedules during which location is shared with the group"
+  },
+  "groupsManageMembers": "Manage members",
+  "groupsEndsExpired": "expired",
+  "@groupsEndsExpired": {
+    "description": "Lowercase status in the group summary line when a temporary group has expired"
+  },
+  "groupsEndsInHoursMinutes": "ends in {hours}h {minutes}m",
+  "@groupsEndsInHoursMinutes": {
+    "description": "Lowercase time remaining before a temporary group ends; h = hours, m = minutes",
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      },
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "groupsEndsInHours": "ends in {hours}h",
+  "@groupsEndsInHours": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
+  "groupsEndsInMinutes": "ends in {minutes}m",
+  "@groupsEndsInMinutes": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "groupsAutoStopTomorrow": "tomorrow, {time}",
+  "@groupsAutoStopTomorrow": {
+    "description": "Used inside 'Auto-stops at ...' when the group ends tomorrow",
+    "placeholders": {
+      "time": {
+        "type": "String",
+        "example": "8:58 PM"
+      }
+    }
+  },
+  "groupsAutoStopDayTime": "{day}, {time}",
+  "@groupsAutoStopDayTime": {
+    "description": "Used inside 'Auto-stops at ...': a weekday name or short date, then a clock time",
+    "placeholders": {
+      "day": {
+        "type": "String",
+        "example": "Monday"
+      },
+      "time": {
+        "type": "String",
+        "example": "8:58 PM"
+      }
+    }
+  },
+  "groupsAutoStopsAt": "Auto-stops at {time}",
+  "@groupsAutoStopsAt": {
+    "description": "When a temporary group stops sharing",
+    "placeholders": {
+      "time": {
+        "type": "String",
+        "example": "tomorrow, 8:58 PM"
+      }
+    }
+  },
+  "groupsAutoStopSubtitle": "Sharing pauses automatically",
+  "groupsInvitedPill": "INVITED",
+  "@groupsInvitedPill": {
+    "description": "Status pill on a member who has been invited but not joined"
+  },
+  "groupsInvitePending": "Invite pending",
+  "groupsNotSharedYet": "Hasn't shared yet",
+  "groupsSharingLocation": "Sharing location",
+  "@groupsSharingLocation": {
+    "description": "Member row subtitle when a member is sharing but no place name is known"
+  },
+  "groupsEmptyTitle": "Just you in here",
+  "@groupsEmptyTitle": {
+    "description": "Empty state when the group has no other members"
+  },
+  "groupsEmptyBody": "Add people so you can see each other on the map.",
+  "groupsAddAMember": "Add a member",
+  "groupsLeaving": "Leaving…",
+  "groupsSearchMembersTitleCase": "Search Members",
+  "@groupsSearchMembersTitleCase": {
+    "description": "Search field hint (title case variant)"
+  },
+  "groupsSearchMembers": "Search members",
+  "@groupsSearchMembers": {
+    "description": "Search field hint"
+  },
+  "groupsMembersSection": "MEMBERS",
+  "@groupsMembersSection": {
+    "description": "Section header above the group's member list"
+  },
+  "groupsSummaryMembers": "{count, plural, other{{count} MEMBERS}}",
+  "@groupsSummaryMembers": {
+    "description": "Uppercase monospace summary under the group title",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "groupsSummaryLive": "{count, plural, other{{count} LIVE}}",
+  "@groupsSummaryLive": {
+    "description": "Uppercase monospace summary: number of members currently sharing live",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "settingsDevSettingsTitle": "Developer Settings",
+  "settingsDevEnableDebugLogging": "Enable Debug Logging",
+  "settingsDevLogsBeingSent": "Logs are being sent",
+  "settingsDevLoggingDisabled": "Logging disabled",
+  "settingsDevLogEndpointUrl": "Log Endpoint URL",
+  "settingsDevTestConnection": "Test Connection",
+  "settingsDevViewDashboard": "View Dashboard",
+  "settingsDevConnectedSuccessfully": "✓ Connected successfully",
+  "settingsDevConnectionFailed": "✗ Connection failed",
+  "settingsDevStatus": "Status",
+  "@settingsDevStatus": {
+    "description": "Heading of the debug logging status box"
+  },
+  "settingsDevEnabledYes": "Enabled: Yes",
+  "settingsDevEnabledNo": "Enabled: No",
+  "settingsDevEndpoint": "Endpoint: {url}",
+  "@settingsDevEndpoint": {
+    "placeholders": {
+      "url": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsDevToolsTitle": "Developer tools",
+  "settingsDevDiagnostics": "Diagnostics",
+  "@settingsDevDiagnostics": {
+    "description": "Section header in developer tools"
+  },
+  "settingsDevLocationDebugging": "Location Debugging",
+  "settingsDevSynapseLogs": "Synapse Logs",
+  "settingsLogsCopiedLines": "{count, plural, =1{Copied {count} line} other{Copied {count} lines}}",
+  "@settingsLogsCopiedLines": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "settingsLogsOnClipboard": "Logs are on your clipboard.",
+  "settingsLogsShareSubject": "Grid logs",
+  "@settingsLogsShareSubject": {
+    "description": "Subject line when sharing exported logs"
+  },
+  "settingsLogsResume": "Resume",
+  "@settingsLogsResume": {
+    "description": "Tooltip: resume capturing logs"
+  },
+  "settingsLogsPause": "Pause",
+  "@settingsLogsPause": {
+    "description": "Tooltip: pause capturing logs"
+  },
+  "settingsLogsCopyAll": "Copy all",
+  "settingsLogsClear": "Clear",
+  "@settingsLogsClear": {
+    "description": "Menu item: clear the log list"
+  },
+  "settingsLogsJumpToLatest": "Jump to latest",
+  "settingsLogsCapturePaused": "Capture paused",
+  "settingsLogsWaiting": "Waiting for logs…",
+  "settingsLogsTapPlayToResume": "Tap the play button to resume.",
+  "settingsLogsTriggerActivity": "Trigger sync / decryption activity to see lines stream in.",
+  "settingsSharingMode": "Sharing mode",
+  "@settingsSharingMode": {
+    "description": "Settings row and screen title for location update frequency"
+  },
+  "settingsSharingModeLight": "Light",
+  "@settingsSharingModeLight": {
+    "description": "Sharing mode name: infrequent, battery-saving location updates"
+  },
+  "settingsSharingModeBalanced": "Balanced",
+  "@settingsSharingModeBalanced": {
+    "description": "Sharing mode name: medium-frequency location updates"
+  },
+  "settingsSharingModeLive": "Live",
+  "@settingsSharingModeLive": {
+    "description": "Sharing mode name: frequent, real-time location updates"
+  },
+  "settingsSharingModeLightTagline": "Updates only when you change places.",
+  "settingsSharingModeLightFriendsSee": "Friends see when you arrive somewhere new.",
+  "settingsSharingModeLightBattery": "~1% per day",
+  "@settingsSharingModeLightBattery": {
+    "description": "Approximate battery use"
+  },
+  "settingsSharingModeBalancedTagline": "Updates every ~60s while moving.",
+  "settingsSharingModeBalancedFriendsSee": "Your dot lags real life by 1–2 minutes.",
+  "settingsSharingModeBalancedBattery": "~2–4% per day",
+  "@settingsSharingModeBalancedBattery": {
+    "description": "Approximate battery use"
+  },
+  "settingsSharingModeLiveTagline": "Updates every ~30s while driving.",
+  "settingsSharingModeLiveFriendsSee": "Navigation-grade. For trips.",
+  "settingsSharingModeLiveBattery": "~5–8% per day",
+  "@settingsSharingModeLiveBattery": {
+    "description": "Approximate battery use"
+  },
+  "onboardingUsernameAvailable": "Username is available",
+  "onboardingUsernameNotAvailable": "Username is not available",
+  "onboardingSignIn": "Sign In",
+  "@onboardingSignIn": {
+    "description": "Screen title and button to sign in to an existing account"
+  },
+  "onboardingGetStarted": "Get Started",
+  "@onboardingGetStarted": {
+    "description": "Screen title of the signup flow"
+  },
+  "onboardingWelcomeBack": "Welcome Back!",
+  "onboardingSignInWithYourPasskey": "Sign in with your passkey",
+  "onboardingSignInWithPasskey": "Sign in with Passkey",
+  "@onboardingSignInWithPasskey": {
+    "description": "Button label"
+  },
+  "onboardingUseUsernameAndPasswordInstead": "Use username and password instead",
+  "onboardingChooseHandleTitle": "Choose Your Handle",
+  "@onboardingChooseHandleTitle": {
+    "description": "Title of the signup step. A handle is the user's public username"
+  },
+  "onboardingChooseHandleSubtitle": "This is how others can find and add you on Grid",
+  "onboardingHandleLabel": "Handle",
+  "@onboardingHandleLabel": {
+    "description": "Text field label for the user's public username"
+  },
+  "onboardingHandleHintUnique": "Enter your unique handle",
+  "onboardingSignUpWithPasskey": "Sign up with Passkey",
+  "@onboardingSignUpWithPasskey": {
+    "description": "Button label"
+  },
+  "onboardingUsePasswordInstead": "Use a password instead",
+  "onboardingVerificationFailedTitle": "Verification failed",
+  "@onboardingVerificationFailedTitle": {
+    "description": "Shown when the anti-bot (Cloudflare Turnstile) check fails"
+  },
+  "onboardingVerificationFailedMessage": "Please try again.",
+  "onboardingNoPasswordResetTitle": "There is no password reset.",
+  "onboardingNoPasswordResetBody": "Grid never collects your email or phone number, so we have no way to verify it's you — and no way to reset this password. If you forget it and you don't have a passkey, your account and everything in it is gone for good.",
+  "onboardingNoPasswordResetSaveIt": "Save it in your password manager before you continue.",
+  "onboardingCantSignInHelp": "Can't sign in? {cantReset} — but if something else is wrong, {askDiscord}.",
+  "@onboardingCantSignInHelp": {
+    "description": "Help line under the login form. {cantReset} is onboardingCantResetPassword (bold) and {askDiscord} is onboardingAskUsOnDiscord (a tappable link)",
+    "placeholders": {
+      "cantReset": {
+        "type": "String"
+      },
+      "askDiscord": {
+        "type": "String"
+      }
+    }
+  },
+  "onboardingCantResetPassword": "We can't reset your password",
+  "@onboardingCantResetPassword": {
+    "description": "Bold part inside onboardingCantSignInHelp"
+  },
+  "onboardingAskUsOnDiscord": "ask us on Discord",
+  "@onboardingAskUsOnDiscord": {
+    "description": "Link part inside onboardingCantSignInHelp; lowercase because it continues the sentence"
+  },
+  "onboardingCreatePasswordTitle": "Create a Password",
+  "onboardingSigningUpAs": "Signing up as @{username}",
+  "@onboardingSigningUpAs": {
+    "placeholders": {
+      "username": {
+        "type": "String"
+      }
+    }
+  },
+  "onboardingPasswordLabel": "Password",
+  "onboardingPasswordMinHint": "{count, plural, =1{At least {count} character} other{At least {count} characters}}",
+  "@onboardingPasswordMinHint": {
+    "description": "Hint in the new password field",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "onboardingConfirmPasswordLabel": "Confirm password",
+  "onboardingConfirmPasswordHint": "Re-enter your password",
+  "onboardingAcknowledgeNoRecovery": "I understand my password can't be recovered",
+  "@onboardingAcknowledgeNoRecovery": {
+    "description": "Checkbox label the user must tick before creating a password account"
+  },
+  "onboardingCreateAccount": "Create Account",
+  "onboardingUsePasskeyInstead": "Use a passkey instead",
+  "onboardingSignInWithHandleAndPassword": "Sign in with your handle and password",
+  "onboardingHandleHintYourUnique": "Your unique handle",
+  "onboardingPasswordHint": "Enter your password",
+  "onboardingCouldNotOpenDiscord": "Could not open Discord",
+  "onboardingUsernameTooShort": "Username must be at least 5 characters and no special characters or spaces.",
+  "onboardingUsernameTooLong": "Username must be 50 characters or fewer.",
+  "onboardingUsernameInvalidChars": "Username can only contain letters and numbers (no special characters or spaces).",
+  "onboardingPasswordTooShort": "{count, plural, =1{Password must be at least {count} character.} other{Password must be at least {count} characters.}}",
+  "@onboardingPasswordTooShort": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "onboardingPasswordTooLong": "{count, plural, =1{Password must be {count} character or fewer.} other{Password must be {count} characters or fewer.}}",
+  "@onboardingPasswordTooLong": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "onboardingPasswordOnlySpaces": "Password cannot be only spaces.",
+  "onboardingPasswordSameAsUsername": "Password cannot be the same as your username.",
+  "onboardingPasswordConfirmEmpty": "Please re-enter your password.",
+  "onboardingPasswordMismatch": "Passwords do not match.",
+  "appErrorReportGuidance": "Something went wrong. Copy the details below and post them in our Discord and we'll help you get set up.",
+  "appErrorReportCopy": "Copy error details",
+  "@appErrorReportCopy": {
+    "description": "Button that copies a technical error report to the clipboard"
+  },
+  "appErrorReportCopied": "Copied",
+  "@appErrorReportCopied": {
+    "description": "Button label after the error report was copied"
+  },
+  "contactsInvitePending": "Invite pending",
+  "@contactsInvitePending": {
+    "description": "Status line under a contact who hasn't accepted the invite yet"
+  },
+  "contactsSharingLocation": "Sharing location",
+  "@contactsSharingLocation": {
+    "description": "Status line under a contact currently sharing, when no place name is known"
+  },
+  "contactsHasntSharedYet": "Hasn't shared yet",
+  "@contactsHasntSharedYet": {
+    "description": "Status line under a contact who has never shared a location"
+  },
+  "contactsLocationUnavailable": "Location unavailable",
+  "contactsTimeNow": "now",
+  "@contactsTimeNow": {
+    "description": "Very short relative time in a contact row, meaning 'just now'"
+  },
+  "contactsTimeSecondsShort": "{count}s",
+  "@contactsTimeSecondsShort": {
+    "description": "Very short relative time in a contact row, e.g. 45s (seconds ago)",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "contactsTimeMinutesShort": "{count}m",
+  "@contactsTimeMinutesShort": {
+    "description": "Very short relative time in a contact row, e.g. 5m (minutes ago)",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "contactsTimeHoursShort": "{count}h",
+  "@contactsTimeHoursShort": {
+    "description": "Very short relative time in a contact row, e.g. 2h (hours ago)",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "contactsTimeDaysShort": "{count}d",
+  "@contactsTimeDaysShort": {
+    "description": "Very short relative time in a contact row, e.g. 3d (days ago)",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "contactsEmpty": "No contacts",
+  "contactsSectionSharingNow": "SHARING NOW",
+  "@contactsSectionSharingNow": {
+    "description": "Section header (all caps) for contacts currently sharing location"
+  },
+  "contactsSectionInvited": "INVITED",
+  "@contactsSectionInvited": {
+    "description": "Section header (all caps) for contacts with a pending invite"
+  },
+  "contactsSectionOffline": "OFFLINE",
+  "@contactsSectionOffline": {
+    "description": "Section header (all caps) for contacts not sharing recently"
+  },
+  "contactsManageLocationAccess": "Manage location access",
+  "@contactsManageLocationAccess": {
+    "description": "Status line under an agent (bot) contact"
+  },
+  "contactsShareInviteLink": "Share invite link",
+  "contactsScanCode": "Scan code",
+  "@contactsScanCode": {
+    "description": "Button: scan a friend's QR code"
+  },
+  "contactsTypeHandle": "Type handle",
+  "@contactsTypeHandle": {
+    "description": "Button: type a friend's username/handle"
+  },
+  "contactsNothingSharedUntilConfirm": "Nothing is shared until both of you confirm.",
+  "contactsCopiedHandle": "Copied {handle}",
+  "@contactsCopiedHandle": {
+    "placeholders": {
+      "handle": {
+        "type": "String",
+        "example": "@alice"
+      }
+    }
+  },
+  "contactsShareHandleHint": "Share it so friends can add you.",
+  "@contactsShareHandleHint": {
+    "description": "Shown after the user's own username was copied"
+  },
+  "invitesShareMessage": "Join me on Grid! Download it at https://mygrid.app and send {handle} a friend request!",
+  "@invitesShareMessage": {
+    "description": "Text shared via the system share sheet to invite a friend",
+    "placeholders": {
+      "handle": {
+        "type": "String",
+        "example": "@alice"
+      }
+    }
+  },
+  "invitesShareSubject": "Join me on Grid: Private Location Sharing!",
+  "@invitesShareSubject": {
+    "description": "Subject line for the shared invite (e.g. email subject)"
+  },
+  "invitesShareFailed": "Unable to share invite",
+  "contactsPleaseTryAgain": "Please try again.",
+  "contactsRemoveTitle": "Remove contact",
+  "contactsRemoveSubtitle": "You can always add them back later.",
+  "contactsRemoveConfirm": "Remove \"{name}\" from your contacts?",
+  "@contactsRemoveConfirm": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "contactsRemovingTitle": "Removing {name}",
+  "@contactsRemovingTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "contactsRemovingMessage": "Removing from contacts…",
+  "contactsYourHandle": "YOUR HANDLE",
+  "@contactsYourHandle": {
+    "description": "Label (all caps) above the user's own username"
+  },
+  "contactsYourHandleHint": "Send this to a friend so they can find you.",
+  "contactsCopyHandle": "Copy {handle}",
+  "@contactsCopyHandle": {
+    "description": "Button that copies the user's username",
+    "placeholders": {
+      "handle": {
+        "type": "String",
+        "example": "@alice"
+      }
+    }
+  },
+  "invitesInvitationSent": "Invitation Sent",
+  "contactsActiveNow": "Active now",
+  "@contactsActiveNow": {
+    "description": "Status pill for a contact seen in the last minute"
+  },
+  "contactsDeletedUser": "Deleted User",
+  "@contactsDeletedUser": {
+    "description": "Display name for a contact whose account no longer exists"
+  },
+  "accountDeletionTitle": "Delete account",
+  "@accountDeletionTitle": {
+    "description": "Title of the account deletion screen and its main destructive button"
+  },
+  "accountDeletionDeletedTitle": "Account deleted",
+  "@accountDeletionDeletedTitle": {
+    "description": "Title of the account deletion screen once the server confirmed the account is deleted"
+  },
+  "accountDeletionDifferentServer": "This account uses a different server. Sign out before resuming the saved deletion.",
+  "@accountDeletionDifferentServer": {
+    "description": "Error: the signed-in account is on another Matrix server than the one with a saved (unfinished) deletion request"
+  },
+  "accountDeletionSavedRequestMismatch": "A saved deletion request belongs to another account or server. Please contact Grid support.",
+  "@accountDeletionSavedRequestMismatch": {
+    "description": "Error shown when an unfinished deletion request stored on the device is for a different account"
+  },
+  "accountDeletionExpiredSignInAgain": "Verification expired before deletion started. Sign in again to continue.",
+  "@accountDeletionExpiredSignInAgain": {
+    "description": "Error: identity verification expired before the account deletion began; nothing was deleted"
+  },
+  "accountDeletionStepFailed": "Could not finish this step. Please try again.",
+  "@accountDeletionStepFailed": {
+    "description": "Generic error during account deletion"
+  },
+  "accountDeletionDeletedFinishClearing": "Your account is deleted. Finish clearing its data from this device.",
+  "@accountDeletionDeletedFinishClearing": {
+    "description": "Shown when the account is already deleted on the server but local data on this device still needs clearing"
+  },
+  "accountDeletionRequestSaved": "Your deletion request is saved. Continue to finish it and clear this device.",
+  "@accountDeletionRequestSaved": {
+    "description": "Shown when an authorized deletion request is saved but not yet completed"
+  },
+  "accountDeletionWarning": "This removes account access and signs out your devices. You cannot undo it.",
+  "@accountDeletionWarning": {
+    "description": "Main warning on the account deletion screen. Must clearly state the action is permanent."
+  },
+  "accountDeletionRetentionNotice": "Old messages and shared media may remain. App Store and Google Play subscriptions must be canceled separately.",
+  "@accountDeletionRetentionNotice": {
+    "description": "Notice on the account deletion screen. 'App Store' and 'Google Play' are store brand names; keep them as the stores are named in the target language."
+  },
+  "accountDeletionNoMethods": "Add a passkey or password in Settings, then return here to delete your account.",
+  "@accountDeletionNoMethods": {
+    "description": "Shown when the account has no passkey or password to verify the deletion with"
+  },
+  "accountDeletionVerifyWith": "Verify with",
+  "@accountDeletionVerifyWith": {
+    "description": "Label above a dropdown choosing how to verify identity (Passkey or Password) before deleting the account"
+  },
+  "accountDeletionMethodPasskey": "Passkey",
+  "@accountDeletionMethodPasskey": {
+    "description": "Dropdown option: verify account deletion with a passkey"
+  },
+  "accountDeletionMethodPassword": "Password",
+  "@accountDeletionMethodPassword": {
+    "description": "Dropdown option: verify account deletion with the account password"
+  },
+  "accountDeletionCurrentPassword": "Current password",
+  "@accountDeletionCurrentPassword": {
+    "description": "Label of the password field used to confirm account deletion"
+  },
+  "accountDeletionPasskeyPrompt": "Your device will ask you to verify your passkey.",
+  "@accountDeletionPasskeyPrompt": {
+    "description": "Hint that the operating system will show a passkey verification prompt"
+  },
+  "accountDeletionConfirmCheckbox": "I want to delete this account.",
+  "@accountDeletionConfirmCheckbox": {
+    "description": "Checkbox the user must tick to confirm permanent account deletion. First person, from the user's point of view."
+  },
+  "accountDeletionFinishButton": "Finish deletion",
+  "@accountDeletionFinishButton": {
+    "description": "Button that completes a previously started account deletion"
+  },
+  "accountDeletionSignInAgain": "Sign in again",
+  "@accountDeletionSignInAgain": {
+    "description": "Button that returns to the sign-in screen"
+  },
+  "accountDeletionOtherAccountSignedIn": "Another account is signed in. Its data was not changed.",
+  "@accountDeletionOtherAccountSignedIn": {
+    "description": "Error: a different account became active during deletion cleanup, so its data was left untouched"
+  },
+  "accountDeletionCleanupFailed": "Your account is deleted. Please retry to finish clearing this device.",
+  "@accountDeletionCleanupFailed": {
+    "description": "Error: account was deleted on the server but clearing local data on the device failed"
+  },
+  "accountDeletionAuthorizationExpired": "Verification expired before deletion started. Your account has not been deleted. Please verify again.",
+  "@accountDeletionAuthorizationExpired": {
+    "description": "Error: the deletion authorization expired before deletion began; the account still exists"
+  },
+  "accountDeletionSavedRequestUnreadable": "Could not read your saved deletion request. Please contact Grid support.",
+  "@accountDeletionSavedRequestUnreadable": {
+    "description": "Error: the unfinished deletion request stored on the device is corrupted"
+  },
+  "accountDeletionPendingExists": "A saved deletion request must finish before you start another.",
+  "@accountDeletionPendingExists": {
+    "description": "Error during account deletion"
+  },
+  "accountDeletionVerifyAgain": "Please verify your account again.",
+  "@accountDeletionVerifyAgain": {
+    "description": "Error during account deletion: the verification challenge is no longer valid"
+  },
+  "accountDeletionEnterPassword": "Enter your password.",
+  "@accountDeletionEnterPassword": {
+    "description": "Validation error: password field is empty when confirming account deletion"
+  },
+  "accountDeletionPasskeyStartFailed": "Could not start passkey verification. Try again.",
+  "@accountDeletionPasskeyStartFailed": {
+    "description": "Error during account deletion"
+  },
+  "accountDeletionPasskeyNotFinished": "Passkey verification did not finish. Try again.",
+  "@accountDeletionPasskeyNotFinished": {
+    "description": "Error: the passkey prompt was cancelled or failed during account deletion"
+  },
+  "accountDeletionRequestMismatch": "This deletion request belongs to a different account or server.",
+  "@accountDeletionRequestMismatch": {
+    "description": "Error during account deletion"
+  },
+  "accountDeletionConfirmFailed": "Could not confirm deletion. Please try again.",
+  "@accountDeletionConfirmFailed": {
+    "description": "Error: the server did not confirm the account was deleted"
+  },
+  "accountDeletionAccountChanged": "The signed-in account changed. No other account will be deleted.",
+  "@accountDeletionAccountChanged": {
+    "description": "Error: the active account changed mid-deletion; deletion stops to protect the other account"
+  },
+  "accountDeletionVerificationMismatch": "Account verification did not match. Please sign in again.",
+  "@accountDeletionVerificationMismatch": {
+    "description": "Error during account deletion"
+  },
+  "accountDeletionSignInToDelete": "Please sign in again to delete your account.",
+  "@accountDeletionSignInToDelete": {
+    "description": "Error: the session is missing; the user must sign in again"
+  },
+  "accountDeletionServerUnreachable": "Could not reach the server. Check your connection and try again.",
+  "@accountDeletionServerUnreachable": {
+    "description": "Network error during account deletion"
+  },
+  "accountDeletionUnavailable": "Account deletion is not available on this server yet. Please try again later.",
+  "@accountDeletionUnavailable": {
+    "description": "Error: the server does not support account deletion yet"
+  },
+  "accountDeletionTooManyAttempts": "Too many attempts. Please wait and try again.",
+  "@accountDeletionTooManyAttempts": {
+    "description": "Rate-limit error during account deletion"
+  },
+  "accountDeletionServerError": "The server could not finish this request. Please try again.",
+  "@accountDeletionServerError": {
+    "description": "Server error during account deletion"
+  },
+  "accountDeletionBadResponse": "Could not confirm the server response. Please try again.",
+  "@accountDeletionBadResponse": {
+    "description": "Error: the server reply could not be read during account deletion"
+  },
+  "accountDeletionIncompleteResponse": "The server response was incomplete. Please try again.",
+  "@accountDeletionIncompleteResponse": {
+    "description": "Error: the server reply was missing fields during account deletion"
+  },
+  "accountDeletionResumeFailed": "Could not resume deletion. Please contact Grid support.",
+  "@accountDeletionResumeFailed": {
+    "description": "Error: a saved deletion could not be completed (authorization rejected)"
+  },
+  "accountDeletionVerificationFailed": "Verification failed. Please try again or sign in again.",
+  "@accountDeletionVerificationFailed": {
+    "description": "Error: identity verification for account deletion was rejected"
+  },
+  "groupsWindowsLoadError": "Could not load sharing windows",
+  "groupsSharingResumed": "Sharing resumed for group",
+  "groupsSharingPaused": "Sharing paused for group",
+  "groupsSharingResumedMessage": "Members will see your location based on your windows.",
+  "groupsSharingPausedMessage": "Resume any time from this menu.",
+  "groupsSharingUpdateError": "Could not update sharing",
+  "groupsWindowUpdateError": "Could not update window",
+  "groupsWindowRemoved": "Sharing window removed",
+  "groupsWindowRemovedMessage": "You can add a new window any time.",
+  "groupsWindowDeleteError": "Could not delete window",
+  "groupsWindowUpdated": "Sharing window updated",
+  "groupsWindowAdded": "Sharing window added",
+  "groupsWindowUpdatedMessage": "Your changes are saved.",
+  "groupsWindowAddedMessage": "Friends in this group will see your location during this window.",
+  "groupsWindowSaveError": "Could not save window",
+  "groupsWindowsLoadingFor": "Loading windows for {groupName}",
+  "@groupsWindowsLoadingFor": {
+    "placeholders": {
+      "groupName": {
+        "type": "String"
+      }
+    }
+  },
+  "groupsWindowsSubtitle": "{count, plural, =1{{count} window · {groupName}} other{{count} windows · {groupName}}}",
+  "@groupsWindowsSubtitle": {
+    "description": "Sheet subtitle: number of sharing windows and the group name",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "groupName": {
+        "type": "String"
+      }
+    }
+  },
+  "groupsLoadingMono": "LOADING",
+  "@groupsLoadingMono": {
+    "description": "Uppercase monospace loading label"
+  },
+  "groupsWindowsSection": "WINDOWS",
+  "@groupsWindowsSection": {
+    "description": "Section header above the list of sharing windows"
+  },
+  "groupsSharingActive": "Sharing active",
+  "@groupsSharingActive": {
+    "description": "Label of the switch that turns location sharing with the group on/off"
+  },
+  "groupsSharingActiveOn": "Location flows to this group during your windows.",
+  "groupsSharingActiveOff": "Sharing is paused for this group.",
+  "groupsWindowsEmptyTitle": "No sharing windows yet",
+  "groupsWindowsEmptyBody": "Add a window to share your location with this group on a schedule.",
+  "groupsAddWindow": "Add window",
+  "@groupsAddWindow": {
+    "description": "Button: add a sharing window (schedule)"
+  },
+  "groupsDeleteWindow": "Delete window",
+  "@groupsDeleteWindow": {
+    "description": "Tooltip on the delete button of a sharing window"
+  },
+  "groupsWindowNoDays": "No days",
+  "groupsWindowEveryDay": "Every day",
+  "groupsWindowWorkdays": "Workdays",
+  "groupsWindowWeekends": "Weekends",
+  "groupsWindowAllDay": "All day",
+  "groupsWindowTimeRange": "{start} – {end}",
+  "@groupsWindowTimeRange": {
+    "placeholders": {
+      "start": {
+        "type": "String",
+        "example": "9:00 AM"
+      },
+      "end": {
+        "type": "String",
+        "example": "5:00 PM"
+      }
+    }
+  },
+  "groupsWindowSummary": "{days}  ·  {time}",
+  "@groupsWindowSummary": {
+    "description": "Sharing window summary: which days, then the time range or 'All day'",
+    "placeholders": {
+      "days": {
+        "type": "String",
+        "example": "Mon, Wed"
+      },
+      "time": {
+        "type": "String",
+        "example": "9:00 AM – 5:00 PM"
+      }
+    }
+  },
+  "accountEncryptionKeysTitle": "Encryption keys",
+  "@accountEncryptionKeysTitle": {
+    "description": "Title of the screen showing this device's end-to-end encryption identifiers"
+  },
+  "accountEncryptionYourDevice": "YOUR DEVICE",
+  "@accountEncryptionYourDevice": {
+    "description": "Section header (all caps) above the device's encryption identifiers"
+  },
+  "accountEncryptionDeviceId": "Device ID",
+  "@accountEncryptionDeviceId": {
+    "description": "Label for the Matrix device identifier"
+  },
+  "accountEncryptionIdentityKey": "Identity Key",
+  "@accountEncryptionIdentityKey": {
+    "description": "Label for the device's public encryption identity key (Curve25519)"
+  },
+  "accountEncryptionDeviceIdCopied": "Device ID copied",
+  "@accountEncryptionDeviceIdCopied": {
+    "description": "Notification title after copying the device ID to the clipboard"
+  },
+  "accountEncryptionIdentityKeyCopied": "Identity Key copied",
+  "@accountEncryptionIdentityKeyCopied": {
+    "description": "Notification title after copying the identity key to the clipboard"
+  },
+  "accountEncryptionPasteSafe": "Paste it somewhere safe.",
+  "@accountEncryptionPasteSafe": {
+    "description": "Notification body after copying an encryption identifier"
+  },
+  "accountEncryptionKeysInfo": "Your device's keys identify it to the network. Treat these like passwords — never share them.",
+  "@accountEncryptionKeysInfo": {
+    "description": "Info card on the encryption keys screen"
+  },
+  "accountEncryptionLoading": "LOADING…",
+  "@accountEncryptionLoading": {
+    "description": "Placeholder (all caps, monospace) while a key value is loading"
+  },
+  "settingsNotifications": "Notifications",
+  "@settingsNotifications": {
+    "description": "Settings row and screen title"
+  },
+  "settingsNotifInfo": "Notifications go through your server first — push tokens never reach Apple unencrypted.",
+  "settingsNotifPeople": "People",
+  "@settingsNotifPeople": {
+    "description": "Section header for notifications about other people"
+  },
+  "settingsNotifSomeoneShares": "When someone shares with me",
+  "settingsNotifFriendArrives": "When a friend arrives at a place",
+  "settingsNotifSomeoneStops": "When someone stops sharing",
+  "settingsNotifQuietHours": "Quiet hours",
+  "@settingsNotifQuietHours": {
+    "description": "Period when notifications are silenced"
+  },
+  "settingsNotifQuietStartShort": "9p",
+  "@settingsNotifQuietStartShort": {
+    "description": "Very short label for 9 PM shown next to the quiet hours start row (max ~4 chars)"
+  },
+  "settingsNotifQuietEndShort": "7a",
+  "@settingsNotifQuietEndShort": {
+    "description": "Very short label for 7 AM shown next to the quiet hours end row (max ~4 chars)"
+  },
+  "settingsNotifStart": "Start",
+  "@settingsNotifStart": {
+    "description": "Start time of quiet hours"
+  },
+  "settingsNotifEnd": "End",
+  "@settingsNotifEnd": {
+    "description": "End time of quiet hours"
+  },
+  "settingsNotifSoundVibration": "Sound & vibration",
+  "settingsNotifSound": "Sound",
+  "settingsNotifVibrate": "Vibrate",
+  "settingsNotifSoftChime": "Soft chime",
+  "@settingsNotifSoftChime": {
+    "description": "Name of the notification sound"
+  },
+  "settingsPhotoRemoveTitle": "Remove photo",
+  "@settingsPhotoRemoveTitle": {
+    "description": "Remove the profile photo (title and action row)"
+  },
+  "settingsPhotoRemoveBody": "Your contacts will see your initial instead.",
+  "settingsPhotoTitle": "Profile photo",
+  "settingsPhotoSectionHeader": "PROFILE PHOTO",
+  "@settingsPhotoSectionHeader": {
+    "description": "Section header, shown in capitals"
+  },
+  "settingsPhotoTake": "Take a photo",
+  "settingsPhotoTakeSubtitle": "Use your camera",
+  "settingsPhotoChoose": "Choose from gallery",
+  "settingsPhotoChooseSubtitle": "Select an existing photo",
+  "settingsPhotoRemoveSubtitle": "Revert to your initial",
+  "settingsPhotoEncrypted": "Your photo is end-to-end encrypted before it leaves the device.",
+  "onboardingLoginFailed": "Login failed: {error}",
+  "@onboardingLoginFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "onboardingImportantNotice": "Important Notice",
+  "onboardingCustomServerWarning": "If you use a homeserver that is also connected to other apps (like chat clients), your chat history could be wiped. Grid works best with a dedicated homeserver—don't mix and match.",
+  "onboardingIUnderstandContinue": "I Understand, Continue",
+  "onboardingCustomMapSource": "Custom map source",
+  "onboardingCustomMapSourceQuestion": "Custom map source?",
+  "@onboardingCustomMapSourceQuestion": {
+    "description": "Small toggle button that reveals the custom map tiles field"
+  },
+  "onboardingMapsConfiguration": "Maps Configuration",
+  "onboardingGridMaps": "Grid Maps",
+  "onboardingGridMapsDescription": "Use official Grid hosted map tiles",
+  "onboardingCustomMaps": "Custom Maps",
+  "onboardingCustomMapsDescription": "Use your own .pmtiles map source",
+  "onboardingCustomServer": "Custom Server",
+  "onboardingAdvancedLogin": "ADVANCED LOGIN",
+  "@onboardingAdvancedLogin": {
+    "description": "Small all-caps badge above the custom server login form"
+  },
+  "onboardingConnectToCustomServer": "Connect to Custom Server",
+  "onboardingConnectToCustomServerSubtitle": "Sign in to your own Matrix homeserver with custom configuration",
+  "onboardingHomeserverUrl": "Homeserver URL",
+  "onboardingCustomMapsUrl": "Custom Maps URL",
+  "onboardingHandleHint": "Enter your handle",
+  "onboardingNoAccountSignUp": "Don't have an account? Sign Up",
+  "settingsHomeTitle": "Set home location",
+  "settingsHomePanHint": "Pan the map until the pin sits over your home.",
+  "settingsHomeMyLocation": "My location",
+  "@settingsHomeMyLocation": {
+    "description": "Tooltip for button that centres the map on the user's current position"
+  },
+  "settingsHomeGeofenceRadius": "Geofence radius",
+  "settingsHomeRadiusMeters": "{meters} M",
+  "@settingsHomeRadiusMeters": {
+    "description": "Radius in metres, shown in capitals with a short unit",
+    "placeholders": {
+      "meters": {
+        "type": "int"
+      }
+    }
+  },
+  "settingsHomeSaving": "Saving…",
+  "settingsHomeConfirm": "Confirm home location",
+  "mapActionCannotUndo": "This action cannot be undone.",
+  "@mapActionCannotUndo": {
+    "description": "Subtitle in destructive confirmation dialogs"
+  },
+  "mapConnectionErrorTitle": "Connection Error",
+  "mapConnectionErrorMessage": "Failed to connect and load Grid. Please check your internet connection.",
+  "mapIconPlaced": "{type, select, pin{Pin icon placed} warning{Warning icon placed} food{Food icon placed} car{Car icon placed} home{Home icon placed} star{Star icon placed} heart{Heart icon placed} flag{Flag icon placed} other{Icon placed}}",
+  "@mapIconPlaced": {
+    "description": "Notification title after placing a map icon. type is the icon kind.",
+    "placeholders": {
+      "type": {
+        "type": "String"
+      }
+    }
+  },
+  "mapIconPlacedMessage": "Group members will see it on the map.",
+  "mapIconSaveFailedTitle": "Failed to save icon",
+  "mapIconSaveFailedMessage": "Check your connection and try again.",
+  "mapPingSentTitle": "Ping sent",
+  "mapPingSentMessage": "Location pinged to all active contacts and groups.",
+  "mapIconMoveNotOwnerTitle": "You can only move icons you created",
+  "mapIconMoveNotOwnerMessage": "Ask the creator to move it instead.",
+  "mapIconMovedTitle": "Icon moved",
+  "mapIconMovedMessage": "Group members will see the new location.",
+  "mapIconDeleteNotOwnerTitle": "You can only delete icons you created",
+  "mapIconDeleteNotOwnerMessage": "Ask the creator to remove it instead.",
+  "mapIconDeletedTitle": "Icon deleted",
+  "mapIconDeletedMessage": "It is no longer visible to the group.",
+  "mapTapToMoveIcon": "Tap anywhere to move the icon",
+  "mapResetViewTooltip": "Reset view",
+  "mapCenterOnMeTooltip": "Center on me",
+  "mapLoading": "Loading...",
+  "@mapLoading": {
+    "description": "Shown while the map loads"
+  },
+  "mapHomeLabel": "HOME",
+  "@mapHomeLabel": {
+    "description": "Small caps label under the home marker on the map"
+  },
+  "mapAtHomeLabel": "AT HOME",
+  "@mapAtHomeLabel": {
+    "description": "Small caps label under the home marker when the user is inside their home area"
+  },
+  "mapLocationNotificationTitle": "Location Sharing",
+  "@mapLocationNotificationTitle": {
+    "description": "Title of the persistent Android notification while location sharing runs"
+  },
+  "mapLocationNotificationText": "Active",
+  "@mapLocationNotificationText": {
+    "description": "Body of the persistent Android location-sharing notification"
+  },
+  "mapBackgroundRationaleTitle": "Allow background location?",
+  "mapBackgroundRationaleMessage": "This app utilizes location data which is end-to-end encrypted and only shared with your chosen contacts.",
+  "mapBackgroundRationaleAllow": "Allow",
+  "@mapBackgroundRationaleAllow": {
+    "description": "Button granting background location permission"
+  },
+  "mapAgentBadge": "Agent",
+  "@mapAgentBadge": {
+    "description": "Badge next to a contact that is a linked automated agent (shown uppercase)"
+  },
+  "mapLiveBadge": "LIVE",
+  "@mapLiveBadge": {
+    "description": "Badge shown next to a contact whose location is live"
+  },
+  "mapTabPeople": "People",
+  "mapTabGroups": "Groups",
+  "mapTabInvites": "Invites",
+  "mapGroupSettingsTooltip": "Group Settings",
+  "mapAddContactTooltip": "Add Contact",
+  "mapMyQrCodeTooltip": "My QR Code",
+  "mapMyContacts": "My Contacts",
+  "mapContacts": "Contacts",
+  "mapNoGroupSelected": "No group selected",
+  "mapGroupMemberCount": "{count, plural, =1{{count} member} other{{count} members}}",
+  "@mapGroupMemberCount": {
+    "description": "Member count under a group name",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "mapAddMember": "Add Member",
+  "mapViewHistory": "View History",
+  "mapViewMarkers": "View Markers",
+  "mapLeaveGroupMenu": "Leave Group",
+  "mapLeaveGroupTitle": "Leave group",
+  "mapLeaveGroupConfirm": "Are you sure you want to leave \"{groupName}\"?",
+  "@mapLeaveGroupConfirm": {
+    "placeholders": {
+      "groupName": {
+        "type": "String"
+      }
+    }
+  },
+  "mapLeftGroupTitle": "Left group",
+  "mapLeftGroupMessage": "You will no longer share or see members.",
+  "mapLeaveGroupErrorTitle": "Error leaving group",
+  "mapDurationDays": "{count}d",
+  "@mapDurationDays": {
+    "description": "Compact duration in days, e.g. 3d",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "mapDurationHours": "{count}h",
+  "@mapDurationHours": {
+    "description": "Compact duration in hours, e.g. 5h",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "mapDurationMinutes": "{count}m",
+  "@mapDurationMinutes": {
+    "description": "Compact duration in minutes, e.g. 12m",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "mapDurationSeconds": "{count}s",
+  "@mapDurationSeconds": {
+    "description": "Compact duration in seconds, e.g. 30s",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "mapDurationHoursMinutes": "{hours}h {minutes}m",
+  "@mapDurationHoursMinutes": {
+    "description": "Compact duration, e.g. 2h 14m",
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      },
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "iconsDeleteTitle": "Delete icon",
+  "iconsCannotBeUndone": "This can't be undone.",
+  "iconsDeleteBody": "This icon will be permanently removed from the map.",
+  "iconsTypeName": "{type, select, pin{Pin} warning{Warning} food{Food} car{Car} home{Home} star{Star} heart{Heart} flag{Flag} other{Icon}}",
+  "@iconsTypeName": {
+    "description": "Name of a map icon kind, used as default icon name",
+    "placeholders": {
+      "type": {
+        "type": "String"
+      }
+    }
+  },
+  "iconsDropPinHere": "DROP A PIN HERE",
+  "iconsDetails": "Details",
+  "@iconsDetails": {
+    "description": "Menu item to show details for a map icon"
+  },
+  "iconsZoomTo": "Zoom to icon",
+  "iconsMove": "Move",
+  "@iconsMove": {
+    "description": "Menu item to move a map icon"
+  },
+  "iconsCreatorYou": "You",
+  "@iconsCreatorYou": {
+    "description": "Creator name shown when the current user created the icon (shown as BY YOU)"
+  },
+  "iconsCreatedBy": "BY {name}",
+  "@iconsCreatedBy": {
+    "description": "Who created the map icon; name is already uppercase",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "iconsCoordinatesCopiedTitle": "Coordinates copied",
+  "iconsCoordinatesCopiedMessage": "Paste them into your maps app to navigate.",
+  "iconsLatitudeNorth": "{value}° N",
+  "@iconsLatitudeNorth": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "iconsLatitudeSouth": "{value}° S",
+  "@iconsLatitudeSouth": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "iconsLongitudeEast": "{value}° E",
+  "@iconsLongitudeEast": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "iconsLongitudeWest": "{value}° W",
+  "@iconsLongitudeWest": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "iconsOpenIn": "Open in",
+  "@iconsOpenIn": {
+    "description": "Title of a chooser: open the location in Apple Maps or Google Maps"
+  },
+  "iconsOpenMapsFailedTitle": "Could not open maps application",
+  "iconsOpenMapsFailedMessage": "Install a maps app, or copy coordinates instead.",
+  "iconsDescriptionHeader": "DESCRIPTION",
+  "iconsDescriptionHint": "Add a description…",
+  "iconsDescriptionTapToAdd": "Tap to add a description…",
+  "iconsNoDescription": "No description",
+  "iconsRoute": "Route",
+  "@iconsRoute": {
+    "description": "Button: get directions to the icon in a maps app"
+  },
+  "historyClearTitle": "Clear location history",
+  "historyClearConfirm": "Are you sure you want to clear all location history for this group?",
+  "historyClearButton": "Clear",
+  "@historyClearButton": {
+    "description": "Confirm button to clear location history"
+  },
+  "historyClearedTitle": "Location history cleared",
+  "historyClearedMessage": "Past locations are no longer stored on this device.",
+  "historyClearFailedTitle": "Failed to clear history",
+  "historyClearTooltip": "Clear history",
+  "historyTitleUser": "{name}’s history",
+  "@historyTitleUser": {
+    "description": "Location history sheet title for a person",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "historySubtitleLoading": "Loading",
+  "historyHeaderSubtitle": "{day}  ·  {duration}",
+  "@historyHeaderSubtitle": {
+    "description": "Subtitle: day label and length of the history, e.g. Today · 2h 14m",
+    "placeholders": {
+      "day": {
+        "type": "String"
+      },
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "historyAllMembers": "All",
+  "@historyAllMembers": {
+    "description": "Label under the tile that shows all group members"
+  },
+  "historyAllTile": "ALL",
+  "@historyAllTile": {
+    "description": "Text inside the round tile that shows all group members"
+  },
+  "historyLoading": "Loading history",
+  "historyEmpty": "No location history available",
+  "historyTodayAt": "Today {time}",
+  "@historyTodayAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "historyYesterdayAt": "Yesterday {time}",
+  "@historyYesterdayAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "historyDayAt": "{day} {time}",
+  "@historyDayAt": {
+    "description": "Short weekday or date followed by a time, e.g. Mon 3:40 PM",
+    "placeholders": {
+      "day": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "historySpeed": "{speed}x",
+  "@historySpeed": {
+    "description": "Playback speed multiplier",
+    "placeholders": {
+      "speed": {
+        "type": "int"
+      }
+    }
+  },
+  "contactsCopied": "Copied",
+  "@contactsCopied": {
+    "description": "Button label after account details were copied"
+  },
+  "contactsCopyAccountDetails": "Copy account details",
+  "contactsSearchHint": "Search",
+  "@contactsSearchHint": {
+    "description": "Default placeholder in a search field"
+  },
+  "contactsMyProfile": "My Profile",
+  "contactsProfileQrSubtitle": "Share this QR code with friends to connect",
+  "contactsUsername": "Username",
+  "@contactsUsername": {
+    "description": "Label above the user's username"
+  },
+  "contactsUsernameCopied": "Username copied",
+  "contactsProfileQrHint": "Friends can scan this code to add you instantly",
+  "contactsSharingPaused": "SHARING PAUSED",
+  "@contactsSharingPaused": {
+    "description": "Pill label (all caps) when location sharing is paused"
+  },
+  "contactsSharingWithCount": "SHARING WITH {count}",
+  "@contactsSharingWithCount": {
+    "description": "Pill label (all caps): number of people/groups the user shares location with",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "contactsKeysVerifiedTitle": "User keys verified",
+  "contactsKeysVerifiedMessage": "This contact is who they claim to be.",
+  "contactsKeysVerifyFailed": "Failed to verify user keys",
+  "contactsSafetyNumber": "Safety Number",
+  "@contactsSafetyNumber": {
+    "description": "Dialog title; encryption key fingerprint for a contact"
+  },
+  "contactsKeysVerified": "Keys Verified",
+  "contactsSafetyNumberChanged": "Safety Number has Changed",
+  "contactsKeysVerifiedBody": "This contact's keys are verified and trusted for secure communication.",
+  "contactsKeysChangedBody": "This user’s keys have changed. Please verify their device IDs below.",
+  "contactsDeviceKeysLoadError": "Error loading device keys",
+  "contactsNoDeviceKeys": "No device keys found for this user.",
+  "contactsDeviceId": "Device ID: {deviceId}",
+  "@contactsDeviceId": {
+    "placeholders": {
+      "deviceId": {
+        "type": "String"
+      }
+    }
+  },
+  "contactsVerifyKeys": "Verify Keys",
+  "groupsShareInviteMessage": "Join me on Grid! Download it at https://mygrid.app and share your username to get invited to the {groupName} group!",
+  "@groupsShareInviteMessage": {
+    "placeholders": {
+      "groupName": {
+        "type": "String"
+      }
+    }
+  },
+  "groupsShareInviteMessageNoName": "Join me on Grid! Download it at https://mygrid.app and share your username to get invited to our group!",
+  "groupsShareInviteSubject": "Grid Group Invite",
+  "@groupsShareInviteSubject": {
+    "description": "Subject line when sharing a group invite (e.g. email)"
+  },
+  "groupsShareInviteError": "Unable to share invite",
+  "groupsErrorEnterUsername": "Please enter a valid username",
+  "groupsErrorEnterMatrixId": "Please enter full Matrix ID (e.g., user:domain.com)",
+  "groupsErrorInviteSelf": "You cannot invite yourself to the group.",
+  "groupsErrorNoInvitePermission": "You do not have permission to invite members to this group.",
+  "groupsErrorUserNotFound": "The user {userId} does not exist.",
+  "@groupsErrorUserNotFound": {
+    "placeholders": {
+      "userId": {
+        "type": "String",
+        "example": "@alice:mygrid.app"
+      }
+    }
+  },
+  "groupsErrorUserAlreadyInGroup": "The user {userId} is already in the group.",
+  "@groupsErrorUserAlreadyInGroup": {
+    "placeholders": {
+      "userId": {
+        "type": "String",
+        "example": "@alice:mygrid.app"
+      }
+    }
+  },
+  "groupsInviteSent": "Invite sent",
+  "groupsInviteSentTo": "Sent to @{username}",
+  "@groupsInviteSentTo": {
+    "placeholders": {
+      "username": {
+        "type": "String",
+        "example": "alice"
+      }
+    }
+  },
+  "groupsErrorInviteFailed": "Failed to send invite. Do you have permissions?",
+  "groupsUsernameLabel": "Username",
+  "@groupsUsernameLabel": {
+    "description": "Label above the username input (shown uppercase)"
+  },
+  "groupsInviteToGroup": "Invite to group.",
+  "groupsInviteToNamedGroup": "Invite to {groupName}.",
+  "@groupsInviteToNamedGroup": {
+    "placeholders": {
+      "groupName": {
+        "type": "String"
+      }
+    }
+  },
+  "groupsInviteSharingNote": "Location sharing begins once they accept.",
+  "groupsNewMember": "New member",
+  "@groupsNewMember": {
+    "description": "Placeholder name in the invite preview before a username is typed"
+  },
+  "groupsPendingInvite": "Pending invite",
+  "groupsUsernameHint": "username",
+  "@groupsUsernameHint": {
+    "description": "Lowercase placeholder in the username field"
+  },
+  "groupsHelperMatrixId": "Enter the full Matrix ID (user:domain).",
+  "groupsHelperHandle": "Enter your friend's handle.",
+  "groupsScanQr": "Scan QR",
+  "@groupsScanQr": {
+    "description": "Button: scan a QR code to fill in a user"
+  },
+  "groupsScanQrTitle": "Scan QR code",
+  "groupsScanQrHint": "Point your camera at a user's QR code to add them instantly.",
+  "groupsAddToGroup": "Add to group",
+  "@groupsAddToGroup": {
+    "description": "Button: send the group invite"
+  },
+  "onboardingPickAHandle": "Pick a handle.",
+  "onboardingPickAHandleSubtitle": "This is how friends find you. It's the only thing about you the server sees.",
+  "onboardingHandleAvailableBadge": "available",
+  "@onboardingHandleAvailableBadge": {
+    "description": "Small lowercase badge next to the handle field when the handle is free"
+  },
+  "onboardingHandleTakenBadge": "taken",
+  "@onboardingHandleTakenBadge": {
+    "description": "Small lowercase badge next to the handle field when the handle is already used"
+  },
+  "onboardingHandleRules": "Lowercase only  ·  3–24 chars  ·  letters, numbers, {symbols}",
+  "@onboardingHandleRules": {
+    "description": "Helper line under the handle field. {symbols} is the literal characters '. _ -' shown in monospace",
+    "placeholders": {
+      "symbols": {
+        "type": "String"
+      }
+    }
+  },
+  "onboardingOrTryOneOfThese": "Or try one of these",
+  "onboardingRememberPassword": "Make sure to remember your password. It can't be recovered.",
+  "onboardingSignUp": "Sign up",
+  "onboardingSignUpAs": "Sign up as @{handle}",
+  "@onboardingSignUpAs": {
+    "placeholders": {
+      "handle": {
+        "type": "String"
+      }
+    }
+  },
+  "onboardingAlreadyHaveAccount": "Already have an account? {signIn}",
+  "@onboardingAlreadyHaveAccount": {
+    "description": "{signIn} is onboardingSignInLink, styled as a link",
+    "placeholders": {
+      "signIn": {
+        "type": "String"
+      }
+    }
+  },
+  "onboardingSignInLink": "Sign in",
+  "onboardingUsernamePasswordEmpty": "Username and password cannot be empty",
+  "onboardingFailedToSignUp": "Failed to sign up: {error}",
+  "@onboardingFailedToSignUp": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "agentsTitle": "Linked agents",
+  "@agentsTitle": {
+    "description": "Title of the screen listing AI agents (e.g. an AI assistant) the user has linked to read their location"
+  },
+  "agentsRefreshTooltip": "Refresh agents",
+  "@agentsRefreshTooltip": {
+    "description": "Tooltip of the refresh button on the linked agents screen"
+  },
+  "agentsRefreshFailed": "Could not refresh agents. Showing saved connections.",
+  "@agentsRefreshFailed": {
+    "description": "Error: the agent list could not be loaded from the server, so a cached list is shown"
+  },
+  "agentsNoUpdateSent": "No update sent yet. Check location permission and sharing, then retry.",
+  "@agentsNoUpdateSent": {
+    "description": "Error after the user tapped 'Send location now' but no location was sent"
+  },
+  "agentsSendFailed": "Could not send a location yet. Please retry.",
+  "@agentsSendFailed": {
+    "description": "Error when sending a location to an agent failed"
+  },
+  "agentsConnectTitle": "Connect {name}?",
+  "@agentsConnectTitle": {
+    "description": "Title of the confirmation sheet when pairing a new AI agent",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "My assistant"
+      }
+    }
+  },
+  "agentsAllowLocationAccess": "Allow location access",
+  "@agentsAllowLocationAccess": {
+    "description": "Button granting a linked AI agent access to the user's location"
+  },
+  "agentsCheckCode": "Check that this code matches the one displayed by your agent.",
+  "@agentsCheckCode": {
+    "description": "Instruction above a numeric confirmation code shown when pairing an agent"
+  },
+  "agentsConsent": "Allow this agent to read your precise location, accuracy, and timestamps while sharing is enabled, including in the background when your phone permits it. This lets the agent provide location-aware assistance. Your AI provider may receive and retain locations when the agent uses them. Any agent allowed to use this Grid connection can access your shared locations. You can pause or remove access here. Locations already received cannot be recalled.",
+  "@agentsConsent": {
+    "description": "Consent text before linking an AI agent to the user's location. Privacy disclosure: translate every clause faithfully, do not shorten."
+  },
+  "agentsRemoveTitle": "Remove {name}?",
+  "@agentsRemoveTitle": {
+    "description": "Title of the confirmation sheet when removing a linked agent",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "My assistant"
+      }
+    }
+  },
+  "agentsRemoveAgent": "Remove agent",
+  "@agentsRemoveAgent": {
+    "description": "Button that removes (unlinks) an AI agent"
+  },
+  "agentsRemoveBody": "This stops future location access. Locations the agent already received cannot be recalled.",
+  "@agentsRemoveBody": {
+    "description": "Body of the remove-agent confirmation"
+  },
+  "agentsIntro": "Give your personal agent access to your location. You approve each connection here.",
+  "@agentsIntro": {
+    "description": "Intro text on the linked agents screen"
+  },
+  "agentsConnectButton": "Connect an agent",
+  "@agentsConnectButton": {
+    "description": "Button that opens the QR scanner to pair a new agent"
+  },
+  "agentsEmpty": "No linked agents yet. Set up the Grid MCP connector or OpenClaw plugin, then scan its pairing code.",
+  "@agentsEmpty": {
+    "description": "Empty state. 'Grid MCP connector' and 'OpenClaw' are product names; keep them as is."
+  },
+  "agentsStatusRemovalPending": "Removal pending",
+  "@agentsStatusRemovalPending": {
+    "description": "Status pill of an agent being removed (displayed uppercased)"
+  },
+  "agentsStatusWaitingForAgent": "Waiting for agent",
+  "@agentsStatusWaitingForAgent": {
+    "description": "Status pill: the agent has not finished connecting (displayed uppercased)"
+  },
+  "agentsStatusGridPaused": "Grid sharing paused",
+  "@agentsStatusGridPaused": {
+    "description": "Status pill: all location sharing in Grid is paused (displayed uppercased)"
+  },
+  "agentsStatusPaused": "Paused",
+  "@agentsStatusPaused": {
+    "description": "Status pill: location sharing with this agent is paused (displayed uppercased)"
+  },
+  "agentsStatusWaitingForLocation": "Waiting for location",
+  "@agentsStatusWaitingForLocation": {
+    "description": "Status pill: no location has been sent to this agent yet (displayed uppercased)"
+  },
+  "agentsStatusSharing": "Sharing",
+  "@agentsStatusSharing": {
+    "description": "Status pill: location is being shared with this agent (displayed uppercased)"
+  },
+  "agentsBadge": "AGENT",
+  "@agentsBadge": {
+    "description": "Small all-caps badge on an agent card"
+  },
+  "agentsLinkedOn": "Linked {date}",
+  "@agentsLinkedOn": {
+    "description": "When the agent was linked",
+    "placeholders": {
+      "date": {
+        "type": "String",
+        "example": "Dec 14, 2026"
+      }
+    }
+  },
+  "agentsShareLocation": "Share location",
+  "@agentsShareLocation": {
+    "description": "Switch label: share location with this agent"
+  },
+  "agentsGettingLocation": "Getting location…",
+  "@agentsGettingLocation": {
+    "description": "Button label while the GPS position is being acquired"
+  },
+  "agentsSendingLocation": "Sending location…",
+  "@agentsSendingLocation": {
+    "description": "Button label while the location is being sent to the agent"
+  },
+  "agentsSendLocationNow": "Send location now",
+  "@agentsSendLocationNow": {
+    "description": "Button that sends the current location to the agent right away"
+  },
+  "agentsGpsWait": "GPS may take up to 30 seconds.",
+  "@agentsGpsWait": {
+    "description": "Hint shown while acquiring GPS position"
+  },
+  "agentsRetrySetup": "Retry setup",
+  "@agentsRetrySetup": {
+    "description": "Button to retry an unfinished agent setup"
+  },
+  "agentsRetryRemoval": "Retry removal",
+  "@agentsRetryRemoval": {
+    "description": "Button to retry removing an agent"
+  },
+  "agentsRecentLocations": "Recent locations",
+  "@agentsRecentLocations": {
+    "description": "Expandable section listing locations recently sent to the agent"
+  },
+  "agentsNoLocationSentYet": "No location sent from this phone yet",
+  "@agentsNoLocationSentYet": {
+    "description": "Subtitle when no location has been sent to this agent"
+  },
+  "agentsLastSent": "Last sent {timeAgo}",
+  "@agentsLastSent": {
+    "description": "When the last location was sent; timeAgo is a relative time like '5m ago' or 'Just now'",
+    "placeholders": {
+      "timeAgo": {
+        "type": "String",
+        "example": "5m ago"
+      }
+    }
+  },
+  "agentsHistoryEncrypted": "Sent updates are encrypted. This does not confirm the agent read them.",
+  "@agentsHistoryEncrypted": {
+    "description": "Note above the list of sent locations"
+  },
+  "agentsHistoryWindow": "LAST 24 HOURS · UP TO 100 UPDATES",
+  "@agentsHistoryWindow": {
+    "description": "All-caps caption describing the time window and limit of the history list"
+  },
+  "agentsHistoryEmpty": "No locations sent in the last 24 hours.",
+  "@agentsHistoryEmpty": {
+    "description": "Empty state of the sent-location history"
+  },
+  "agentsHistoryLocationSent": "Location sent",
+  "@agentsHistoryLocationSent": {
+    "description": "History entry when the coordinates cannot be displayed"
+  },
+  "agentsHistorySent": "Sent {time} · {timeAgo}",
+  "@agentsHistorySent": {
+    "description": "History entry detail: clock time and relative time",
+    "placeholders": {
+      "time": {
+        "type": "String",
+        "example": "3:04 PM"
+      },
+      "timeAgo": {
+        "type": "String",
+        "example": "5m ago"
+      }
+    }
+  },
+  "agentsHistorySentWithAccuracy": "Sent {time} · {timeAgo} · ±{meters} m",
+  "@agentsHistorySentWithAccuracy": {
+    "description": "History entry detail with GPS accuracy in meters",
+    "placeholders": {
+      "time": {
+        "type": "String",
+        "example": "3:04 PM"
+      },
+      "timeAgo": {
+        "type": "String",
+        "example": "5m ago"
+      },
+      "meters": {
+        "type": "int",
+        "example": "12"
+      }
+    }
+  },
+  "agentsHistoryFooter": "Sent from this phone. Delivery does not confirm the agent read it.",
+  "@agentsHistoryFooter": {
+    "description": "Footer note below the sent-location history"
+  },
+  "agentsScanTitle": "Scan agent code",
+  "@agentsScanTitle": {
+    "description": "Title of the QR scanner screen for pairing an agent"
+  },
+  "agentsScanInvalidCode": "Scan the pairing code displayed by your Grid agent connector.",
+  "@agentsScanInvalidCode": {
+    "description": "Error when the scanned QR code is not an agent pairing code"
+  },
+  "agentsScanHint": "Scan the QR code in your agent’s terminal or on your computer.",
+  "@agentsScanHint": {
+    "description": "Instruction on the agent QR scanner screen"
+  },
+  "agentsHttpsRequired": "Agent linking requires an HTTPS homeserver.",
+  "@agentsHttpsRequired": {
+    "description": "Error: the Matrix homeserver must use HTTPS for agent linking"
+  },
+  "agentsSignInRequired": "Sign in to your Matrix account to manage agents.",
+  "@agentsSignInRequired": {
+    "description": "Error: the user is not signed in"
+  },
+  "agentsServerUnsupported": "This homeserver does not support Grid agent linking. Ask its operator to install Grid Backend.",
+  "@agentsServerUnsupported": {
+    "description": "Error: the homeserver lacks the Grid Backend module. 'Grid Backend' is a product name."
+  },
+  "agentsUpdateFailed": "Could not update linked agents. Please retry.",
+  "@agentsUpdateFailed": {
+    "description": "Generic server error on the linked agents screen"
+  },
+  "onboardingE2eBadge": "E2E ENCRYPTED · OPEN SOURCE",
+  "@onboardingE2eBadge": {
+    "description": "All-caps badge on the welcome screen. E2E = end-to-end"
+  },
+  "onboardingWelcomeHeadline": "Be hard to track.",
+  "@onboardingWelcomeHeadline": {
+    "description": "Welcome screen slogan: the app makes you hard for third parties to track"
+  },
+  "onboardingWelcomeSubtitle": "Share your location only with the people you choose. End-to-end encrypted by default.",
+  "onboardingAgreeToTerms": "By continuing you agree to our {terms}.",
+  "@onboardingAgreeToTerms": {
+    "description": "{terms} is onboardingTermsAndPrivacy, shown as a link",
+    "placeholders": {
+      "terms": {
+        "type": "String"
+      }
+    }
+  },
+  "onboardingTermsAndPrivacy": "Terms & Privacy",
+  "@onboardingTermsAndPrivacy": {
+    "description": "Link to the terms of service and privacy policy"
+  },
+  "onboardingIHaveAnAccount": "I already have an account",
+  "onboardingGetStartedButton": "Get started",
+  "onboardingUseCustomServer": "Use a custom server",
+  "appOpenDiscord": "Open Discord",
+  "appRemindMeLater": "Remind Me Later",
+  "appCompassNorth": "N",
+  "@appCompassNorth": {
+    "description": "Single-letter abbreviation for North on the map compass button"
+  },
+  "onboardingBackgroundLocationTitle": "Allow background location?",
+  "onboardingBackgroundLocationMessage": "This app collects location data to enable real-time location sharing with your chosen contacts, even when not open.",
+  "onboardingAllow": "Allow",
+  "@onboardingAllow": {
+    "description": "Button to grant a permission"
+  },
+  "onboardingNotNow": "Not now",
+  "onboardingWelcomeToGrid": "Welcome to grid.",
+  "@onboardingWelcomeToGrid": {
+    "description": "Title of the first onboarding page. 'grid' is the app name, deliberately lowercase"
+  },
+  "onboardingValueProp": "Location sharing without compromise — encrypted, private, fully yours.",
+  "onboardingAllowLocation": "Allow location",
+  "onboardingAllowLocationSubtitle": "End-to-end encrypted. Only visible to people you add.",
+  "onboardingPermissionLocation": "Location",
+  "@onboardingPermissionLocation": {
+    "description": "Name of the location permission"
+  },
+  "onboardingPermissionAlways": "Always",
+  "@onboardingPermissionAlways": {
+    "description": "Required level of the location permission ('Always allow')"
+  },
+  "onboardingPermissionMotionFitness": "Motion & Fitness",
+  "@onboardingPermissionMotionFitness": {
+    "description": "Name of the iOS Motion & Fitness permission; match the iOS system wording"
+  },
+  "onboardingPermissionMotion": "Motion",
+  "@onboardingPermissionMotion": {
+    "description": "Name of the Android physical activity permission"
+  },
+  "onboardingPermissionSavesBattery": "Saves battery",
+  "onboardingPermissionOpenSettings": "Settings",
+  "@onboardingPermissionOpenSettings": {
+    "description": "Button that opens system settings because the permission was permanently denied"
+  },
+  "onboardingChipEncrypted": "End-to-end encrypted",
+  "onboardingChipOnlyPeopleYouChoose": "Only people you choose",
+  "onboardingChipOpenSource": "Open source",
+  "onboardingSkepticalPrivacy": "Skeptical? Read our {privacyPolicy}.",
+  "@onboardingSkepticalPrivacy": {
+    "description": "{privacyPolicy} is onboardingPrivacyPolicy, shown as a link",
+    "placeholders": {
+      "privacyPolicy": {
+        "type": "String"
+      }
+    }
+  },
+  "onboardingPrivacyPolicy": "Privacy Policy",
+  "onboardingStepCounter": "ONBOARDING · {step} OF {total}",
+  "@onboardingStepCounter": {
+    "description": "All-caps step indicator, e.g. ONBOARDING · 1 OF 2",
+    "placeholders": {
+      "step": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "appInitializing": "Initializing...",
+  "appPoweredByMatrix": "Powered by Matrix Protocol",
+  "groupsExpiryPermanent": "Permanent",
+  "@groupsExpiryPermanent": {
+    "description": "Group has no expiry"
+  },
+  "groupsExpiryDays": "{count, plural, =1{{count} day} other{{count} days}}",
+  "@groupsExpiryDays": {
+    "description": "Time until a temporary group expires",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "groupsExpiryHours": "{count, plural, =1{{count} hour} other{{count} hours}}",
+  "@groupsExpiryHours": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "groupsExpiryMinutes": "{count, plural, =1{{count} minute} other{{count} minutes}}",
+  "@groupsExpiryMinutes": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "groupsExpiryFewSeconds": "a few seconds",
+  "@groupsExpiryFewSeconds": {
+    "description": "Time until a temporary group expires, when less than a minute"
+  },
+  "groupsTripPill": "TRIP · {duration}",
+  "@groupsTripPill": {
+    "description": "Status pill on a temporary (trip) group invitation; duration is the time left, e.g. '3 days'",
+    "placeholders": {
+      "duration": {
+        "type": "String",
+        "example": "3 days"
+      }
+    }
+  },
+  "groupsInviterWantsToAdd": "@{inviter} wants to add you to this group.",
+  "@groupsInviterWantsToAdd": {
+    "placeholders": {
+      "inviter": {
+        "type": "String",
+        "example": "jordan.t"
+      }
+    }
+  },
+  "groupsJoinGroup": "Join group",
+  "groupsJoiningGroup": "Joining {groupName}...",
+  "@groupsJoiningGroup": {
+    "placeholders": {
+      "groupName": {
+        "type": "String"
+      }
+    }
+  },
+  "groupsJoiningMessage": "Setting up your membership.",
+  "groupsJoinedGroup": "Joined {groupName}",
+  "@groupsJoinedGroup": {
+    "placeholders": {
+      "groupName": {
+        "type": "String"
+      }
+    }
+  },
+  "groupsJoinedMessage": "You can see members on the map now.",
+  "groupsInviteExpired": "This invitation has expired or is no longer valid.",
+  "groupsInviteRemoved": "The invite is no longer valid. It may have been removed.",
+  "groupsJoinFailed": "Couldn't join {groupName}",
+  "@groupsJoinFailed": {
+    "placeholders": {
+      "groupName": {
+        "type": "String"
+      }
+    }
+  },
+  "groupsInviteDeclined": "Group invitation declined",
+  "groupsInviteDeclinedMessage": "You will not be added to the group.",
+  "groupsInviteDeclineFailed": "Failed to decline group invitation",
+  "groupsStartSharing": "Start sharing with the group",
+  "groupsStartSharingOn": "You can adjust this anytime.",
+  "groupsStartSharingOff": "You can turn it on later in group settings.",
+  "settingsTitle": "Settings",
+  "@settingsTitle": {
+    "description": "Settings screen title"
+  },
+  "settingsUnknownUser": "Unknown User",
+  "@settingsUnknownUser": {
+    "description": "Fallback name when the signed-in user's name can't be read"
+  },
+  "settingsSharingPausedTitle": "Sharing paused",
+  "settingsSharingPausedBody": "Your location is no longer being shared.",
+  "settingsSharingResumedTitle": "Sharing resumed",
+  "settingsSharingResumedBody": "Your location is being shared with trusted contacts.",
+  "settingsHomeUpdatedTitle": "Home location updated",
+  "settingsHomeUpdatedBody": "Auto-pause will use this location.",
+  "settingsHomeClearedTitle": "Home location cleared",
+  "settingsHomeClearedBody": "Auto-pause at home has been turned off.",
+  "settingsHomeSheetTitle": "Set your home location",
+  "settingsHomeSheetBody": "Pick the spot on the map. We use it locally to pause location sharing when your phone is at home.",
+  "settingsHomePickOnMap": "Pick on map",
+  "settingsDeviceIdUnavailable": "Device ID not available",
+  "settingsIdentityKeyUnavailable": "Identity Key not available",
+  "settingsInfoTapHoldToCopy": "Tap and hold to copy",
+  "settingsInfoValue": "Value:",
+  "@settingsInfoValue": {
+    "description": "Label above a technical value (device ID or key)"
+  },
+  "settingsInfoDeviceExplainer": "This unique identifier helps verify your device for secure communication.",
+  "settingsInfoKeyExplainer": "This cryptographic key ensures end-to-end encryption for your messages.",
+  "settingsInfoCopiedTitle": "{item} copied to clipboard",
+  "@settingsInfoCopiedTitle": {
+    "placeholders": {
+      "item": {
+        "type": "String",
+        "example": "Device ID"
+      }
+    }
+  },
+  "settingsInfoCopiedBody": "Paste it wherever you need.",
+  "settingsSignOutFailed": "Failed to sign out",
+  "settingsEditNameTitle": "Edit display name",
+  "settingsEditNameSubtitle": "Choose how others see you",
+  "settingsEditNameHint": "Enter your display name",
+  "settingsEditNameCounter": "{count}/{max}",
+  "@settingsEditNameCounter": {
+    "description": "Character counter under the name field",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "settingsEditNameEmpty": "Display name cannot be empty",
+  "settingsEditNameTooShort": "Must be at least {min} characters",
+  "@settingsEditNameTooShort": {
+    "placeholders": {
+      "min": {
+        "type": "int"
+      }
+    }
+  },
+  "settingsEditNameTooLong": "Must be {max} characters or less",
+  "@settingsEditNameTooLong": {
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "settingsEditNameInvalid": "Contains invalid characters",
+  "settingsEditNameVisibility": "Display names are only visible to your contacts and group members.",
+  "settingsNameUpdatedTitle": "Display name updated",
+  "settingsNameUpdatedBody": "Friends will see your new name on next sync.",
+  "settingsNameUpdateFailed": "Failed to update display name",
+  "settingsPhotoSheetTitle": "Update Profile Photo",
+  "settingsPhotoSheetTake": "Take Photo",
+  "settingsPhotoSheetChoose": "Choose from Gallery",
+  "settingsPhotoSheetChooseSubtitle": "Select existing photo",
+  "settingsPhotoSheetEncrypted": "End-to-end encrypted",
+  "settingsCropAvatar": "Crop Avatar",
+  "@settingsCropAvatar": {
+    "description": "Title of the image cropper for the profile photo"
+  },
+  "settingsImageProcessFailed": "Failed to process image",
+  "settingsUploading": "Uploading",
+  "@settingsUploading": {
+    "description": "Shown while the profile photo uploads"
+  },
+  "settingsNoAuthToken": "No authentication token found",
+  "settingsUploadFailed": "Upload failed: {details}",
+  "@settingsUploadFailed": {
+    "placeholders": {
+      "details": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsAvatarUploadMatrixFailed": "Failed to upload avatar to Matrix",
+  "settingsAvatarUpdatedTitle": "Avatar updated",
+  "settingsAvatarUpdatedBody": "Your new photo is visible to contacts.",
+  "settingsAvatarUploadFailed": "Failed to upload avatar",
+  "settingsPhotoRemovedTitle": "Profile photo removed",
+  "settingsPhotoRemovedBody": "Contacts will see your initial shortly.",
+  "settingsAvatarRemoveFailed": "Failed to remove avatar",
+  "settingsDeleteAccountFailed": "Failed to delete account",
+  "settingsSectionSharing": "Sharing",
+  "@settingsSectionSharing": {
+    "description": "Settings section header for location sharing options"
+  },
+  "settingsSharingLocation": "Sharing location",
+  "@settingsSharingLocation": {
+    "description": "Toggle: whether your location is being shared"
+  },
+  "settingsPauseAtHome": "Pause sharing at home",
+  "settingsPauseAtHomeSubtitle": "Pauses automatically when you cross the geofence",
+  "settingsHomeLocation": "Home location",
+  "settingsChange": "Change",
+  "@settingsChange": {
+    "description": "Trailing action on a row: change this value"
+  },
+  "settingsClearHomeLocation": "Clear home location",
+  "settingsSectionPrivacy": "Privacy & security",
+  "settingsLinkedAgents": "Linked agents",
+  "settingsPasskeys": "Passkeys",
+  "settingsChangePassword": "Change password",
+  "settingsSetPassword": "Set a password",
+  "settingsDeviceId": "Device ID",
+  "settingsSectionSubscription": "Subscription",
+  "settingsManageSubscription": "Manage subscription",
+  "settingsSectionAbout": "About",
+  "settingsOpenSource": "Open source",
+  "settingsPrivacyPolicy": "Privacy policy",
+  "settingsJoinDiscord": "Join our Discord",
+  "settingsSignOut": "Sign out",
+  "settingsDeleteAccount": "Delete account",
+  "settingsFooterVersionBuild": "Grid {version} · build {build}",
+  "@settingsFooterVersionBuild": {
+    "description": "Footer with app version and build number",
+    "placeholders": {
+      "version": {
+        "type": "String",
+        "example": "v3.2"
+      },
+      "build": {
+        "type": "String",
+        "example": "612"
+      }
+    }
+  },
+  "settingsFooterBuild": "Grid · build {build}",
+  "@settingsFooterBuild": {
+    "placeholders": {
+      "build": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsDeleteBulletPermanent": "Your account will be permanently deleted",
+  "settingsDeleteBulletRemoved": "You will be removed from all groups and contacts",
+  "settingsDeleteBulletMessagesRemain": "Old messages and shared media may remain",
+  "settingsDeleteBulletSubscriptions": "Cancel store subscriptions separately",
+  "settingsDeleteCannotUndo": "This action cannot be undone.",
+  "settingsDeleteAreYouSure": "Are you sure you want to delete your account?",
+  "settingsConfirmDeletion": "Confirm deletion",
+  "settingsEnterPasswordToContinue": "Enter your password to continue",
+  "settingsDeleteCustomServerNote": "This removes account access. Old messages and shared media may remain.",
+  "settingsEnterPassword": "Enter your password",
+  "settingsSignOutBulletStopped": "Location sharing will be stopped",
+  "settingsSignOutBulletSignIn": "You'll need to sign in again to access your account",
+  "settingsSignOutSubtitle": "You can always sign back in",
+  "settingsSignOutAreYouSure": "Are you sure you want to sign out?",
+  "contactsWindowUpdated": "Sharing window updated",
+  "contactsWindowAdded": "Sharing window added",
+  "contactsChangesSaved": "Changes saved.",
+  "contactsWindowAddedMessage": "Friend will see your location during this window.",
+  "contactsWindowSaveFailed": "Could not save window",
+  "contactsWindowUpdateFailed": "Could not update window",
+  "contactsWindowRemoved": "Sharing window removed",
+  "contactsWindowRemovedMessage": "You can add a new window any time.",
+  "contactsWindowDeleteFailed": "Could not delete window",
+  "contactsSharingResumedFor": "Sharing resumed for {name}",
+  "@contactsSharingResumedFor": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "contactsSharingPausedFor": "Sharing paused for {name}",
+  "@contactsSharingPausedFor": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "contactsResumedWithWindows": "They'll see updates during your active windows.",
+  "contactsResumedContinuous": "They'll see your location continuously.",
+  "contactsResumeAnyTime": "Resume any time from this sheet.",
+  "contactsSharingUpdateFailed": "Could not update sharing",
+  "contactsSectionSharingWindows": "SHARING WINDOWS",
+  "@contactsSectionSharingWindows": {
+    "description": "Section header (all caps): scheduled time windows for location sharing"
+  },
+  "contactsSectionSecurity": "SECURITY",
+  "@contactsSectionSecurity": {
+    "description": "Section header (all caps)"
+  },
+  "contactsSectionSharedGroups": "SHARED GROUPS",
+  "@contactsSectionSharedGroups": {
+    "description": "Section header (all caps): groups both users are in"
+  },
+  "contactsFreshnessNever": "NEVER",
+  "@contactsFreshnessNever": {
+    "description": "Status pill (all caps): contact has never shared a location / last update unknown"
+  },
+  "contactsFreshnessJustNow": "JUST NOW",
+  "@contactsFreshnessJustNow": {
+    "description": "Status pill (all caps): location updated a moment ago"
+  },
+  "contactsMotionWalking": "WALKING",
+  "@contactsMotionWalking": {
+    "description": "Status pill (all caps): contact is moving at walking speed"
+  },
+  "contactsMotionDriving": "DRIVING",
+  "@contactsMotionDriving": {
+    "description": "Status pill (all caps): contact is moving at driving speed"
+  },
+  "contactsMotionStill": "STILL",
+  "@contactsMotionStill": {
+    "description": "Status pill (all caps): contact is not moving"
+  },
+  "contactsSharingWithName": "Sharing with {name}",
+  "@contactsSharingWithName": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "contactsSharingOnSubtitle": "End-to-end encrypted. Toggle off any time.",
+  "contactsScheduledWithName": "Scheduled with {name}",
+  "@contactsScheduledWithName": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "contactsScheduledSubtitle": "They see your location during active windows.",
+  "contactsPausedWithName": "Paused with {name}",
+  "@contactsPausedWithName": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "contactsPausedSubtitle": "{name} won't see your location until you resume.",
+  "@contactsPausedSubtitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "invitesSending": "Sending…",
+  "invitesSendFriendRequest": "Send friend request",
+  "invitesRequestSentWaiting": "Friend request sent — waiting for {name} to accept",
+  "@invitesRequestSentWaiting": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "contactsShareThroughGroup": "You share with them through {group}",
+  "@contactsShareThroughGroup": {
+    "placeholders": {
+      "group": {
+        "type": "String"
+      }
+    }
+  },
+  "contactsShareThroughGroups": "You share with them through {count} groups",
+  "@contactsShareThroughGroups": {
+    "description": "Used when count is 2 or more",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "contactsDirectOffVisibleViaGroup": "Direct sharing off — still visible via {group}",
+  "@contactsDirectOffVisibleViaGroup": {
+    "placeholders": {
+      "group": {
+        "type": "String"
+      }
+    }
+  },
+  "contactsDirectOffVisibleViaGroups": "Direct sharing off — still visible via {count} shared groups",
+  "@contactsDirectOffVisibleViaGroups": {
+    "description": "Used when count is 2 or more",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "invitesRequestSentTitle": "Friend request sent",
+  "invitesRequestSentMessage": "They will see it shortly.",
+  "invitesRequestNotSent": "Could not send request",
+  "invitesAlreadyFriendsOrPending": "Already friends or request pending with {name}.",
+  "@invitesAlreadyFriendsOrPending": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "invitesRequestFailed": "Friend request failed",
+  "contactsActionRoute": "Route",
+  "@contactsActionRoute": {
+    "description": "Action tile: open directions to the contact in a maps app"
+  },
+  "contactsActionSharing": "Sharing",
+  "@contactsActionSharing": {
+    "description": "Action tile: open location-sharing schedule settings"
+  },
+  "contactsManagedInGroups": "{count, plural, =1{Managed in group} other{Managed in groups}}",
+  "@contactsManagedInGroups": {
+    "description": "Sharing is controlled by shared group(s), not directly",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "contactsNoSharedGroups": "No shared groups yet",
+  "contactsNoWindowsActive": "No sharing windows yet. Add one to share on a schedule.",
+  "contactsNoWindowsPaused": "Sharing is paused. Add a window to share on a schedule, or turn sharing back on for continuous updates.",
+  "contactsSharing247": "Sharing 24/7 — schedule paused",
+  "contactsScheduleActive": "Schedule active — sharing during your windows",
+  "contactsAllWindowsOff": "All windows off — no scheduled sharing",
+  "contactsAddWindow": "Add window",
+  "contactsDeleteWindow": "Delete window",
+  "contactsWindowNoDays": "No days",
+  "contactsWindowEveryDay": "Every day",
+  "contactsWindowWorkdays": "Workdays",
+  "contactsWindowWeekends": "Weekends",
+  "contactsWindowAllDay": "All day",
+  "contactsTimeRange": "{start} – {end}",
+  "@contactsTimeRange": {
+    "description": "Time range, e.g. 9:00 AM – 5:00 PM",
+    "placeholders": {
+      "start": {
+        "type": "String"
+      },
+      "end": {
+        "type": "String"
+      }
+    }
+  },
+  "contactsWindowSummary": "{days}  ·  {time}",
+  "@contactsWindowSummary": {
+    "description": "Summary of a sharing window: days part and time part, e.g. 'Workdays  ·  All day'",
+    "placeholders": {
+      "days": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "contactsRemoveNameTitle": "Remove {name}?",
+  "@contactsRemoveNameTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "contactsRemoveNameBody": "{name} will be removed from your contacts. You'll stop sharing location with each other.",
+  "@contactsRemoveNameBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "contactsEncryptionKeys": "Encryption keys",
+  "contactsVerifyIdentity": "Verify your contact's identity",
+  "contactsNoSecurityKeys": "No security keys yet",
+  "contactsKeysAppearHint": "Keys appear here once the contact is verified.",
+  "contactsCompareKeysHint": "Compare these keys with the ones in your contact's settings.",
+  "contactsDevice": "Device",
+  "@contactsDevice": {
+    "description": "Label above a device ID"
+  },
+  "contactsKeyNotAvailable": "N/A",
+  "@contactsKeyNotAvailable": {
+    "description": "Shown when a key value is missing"
+  },
+  "contactsKeyCopied": "{keyType} key copied",
+  "@contactsKeyCopied": {
+    "placeholders": {
+      "keyType": {
+        "type": "String",
+        "example": "Curve25519"
+      }
+    }
+  },
+  "contactsKeyCopiedMessage": "Compare it against the contact to verify.",
+  "accountInvalidCredentials": "Incorrect username or password.",
+  "@accountInvalidCredentials": {
+    "description": "Sign-in error: wrong username or password (deliberately does not say which)"
+  },
+  "accountVerificationFailed": "Verification failed. Please try again.",
+  "@accountVerificationFailed": {
+    "description": "Error: the anti-bot verification check failed"
+  },
+  "accountPasswordNotAllowed": "That password is not allowed.",
+  "@accountPasswordNotAllowed": {
+    "description": "Error: the server's password policy rejected the chosen password"
+  },
+  "accountNotAuthenticated": "Not authenticated",
+  "@accountNotAuthenticated": {
+    "description": "Error: the user is not signed in"
+  },
+  "accountPasswordLoadFailed": "Failed to load password settings",
+  "@accountPasswordLoadFailed": {
+    "description": "Error on the password setup screen"
+  },
+  "accountPasswordNotAuthenticated": "Not authenticated. Sign out and back in, then retry.",
+  "@accountPasswordNotAuthenticated": {
+    "description": "Error when saving a password without a valid session"
+  },
+  "accountPasswordChanged": "Password changed",
+  "@accountPasswordChanged": {
+    "description": "Success notification title after changing the password"
+  },
+  "accountPasswordSet": "Password set",
+  "@accountPasswordSet": {
+    "description": "Success notification title after setting a password for the first time"
+  },
+  "accountPasswordSaveInManager": "Save it in your password manager.",
+  "@accountPasswordSaveInManager": {
+    "description": "Success notification body after setting or changing the password"
+  },
+  "accountPasswordCurrentWrong": "That current password is not right.",
+  "@accountPasswordCurrentWrong": {
+    "description": "Error: the current password entered is wrong"
+  },
+  "accountPasswordSaveFailed": "Could not save your password. Please try again.",
+  "@accountPasswordSaveFailed": {
+    "description": "Generic error when saving the password"
+  },
+  "accountPasswordChangeTitle": "Change password",
+  "@accountPasswordChangeTitle": {
+    "description": "Screen title and submit button when the account already has a password"
+  },
+  "accountPasswordSetTitle": "Set a password",
+  "@accountPasswordSetTitle": {
+    "description": "Screen title when the account has no password yet"
+  },
+  "accountPasswordSetButton": "Set password",
+  "@accountPasswordSetButton": {
+    "description": "Submit button when setting a password for the first time"
+  },
+  "accountPasswordIntroChange": "Your password is a second way into your account, alongside any passkeys you have.",
+  "@accountPasswordIntroChange": {
+    "description": "Intro on the change password screen"
+  },
+  "accountPasswordIntroSet": "Add a password so you can sign in even without a passkey.",
+  "@accountPasswordIntroSet": {
+    "description": "Intro on the set password screen"
+  },
+  "accountPasswordCurrent": "Current password",
+  "@accountPasswordCurrent": {
+    "description": "Field label"
+  },
+  "accountPasswordNew": "New password",
+  "@accountPasswordNew": {
+    "description": "Field label"
+  },
+  "accountPasswordMinLengthHint": "At least {count} characters",
+  "@accountPasswordMinLengthHint": {
+    "description": "Hint in the new password field giving the minimum length",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "10"
+      }
+    }
+  },
+  "accountPasswordConfirm": "Confirm new password",
+  "@accountPasswordConfirm": {
+    "description": "Field label for repeating the new password"
+  },
+  "accountPasswordAcknowledge": "I understand my password can't be recovered",
+  "@accountPasswordAcknowledge": {
+    "description": "Checkbox the user must tick acknowledging there is no password recovery. First person, from the user's point of view."
+  },
+  "accountPasswordPasskeyTip": "Tip: add a passkey too. If you lose one, the other still gets you in.",
+  "@accountPasswordPasskeyTip": {
+    "description": "Tip suggesting the user also adds a passkey as a backup sign-in method"
+  },
+  "accountPasswordNoResetTitle": "There is no password reset.",
+  "@accountPasswordNoResetTitle": {
+    "description": "Warning heading: a forgotten password cannot be reset"
+  },
+  "accountPasswordNoResetBody": "Grid never collects your email or phone number, so we have no way to verify it's you — and no way to reset this password. If you forget it and you don't have a passkey, your account and everything in it is gone for good.",
+  "@accountPasswordNoResetBody": {
+    "description": "Warning body explaining why a forgotten password means permanent loss of the account. Keep the seriousness."
+  },
+  "accountPasswordSaveBeforeContinue": "Save it in your password manager before you continue.",
+  "@accountPasswordSaveBeforeContinue": {
+    "description": "Emphasized last line of the no-recovery warning"
+  },
+  "groupsMarkersLoadingIn": "Loading markers in {groupName}",
+  "@groupsMarkersLoadingIn": {
+    "placeholders": {
+      "groupName": {
+        "type": "String"
+      }
+    }
+  },
+  "groupsMarkersCountIn": "{count, plural, =1{{count} marker in {groupName}} other{{count} markers in {groupName}}}",
+  "@groupsMarkersCountIn": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "groupName": {
+        "type": "String"
+      }
+    }
+  },
+  "groupsMarkersTitle": "Group markers",
+  "groupsMarkersLoadingMono": "LOADING MARKERS",
+  "groupsMarkersEmptyTitle": "No markers yet",
+  "groupsMarkersEmptyBody": "Markers added to the map will appear here.",
+  "groupsMarkersSection": "MARKERS",
+  "@groupsMarkersSection": {
+    "description": "Section header above the list of map markers"
+  },
+  "groupsMarkerFallbackName": "Marker",
+  "@groupsMarkerFallbackName": {
+    "description": "Name shown for a map marker that has no name"
+  },
+  "groupsDistanceMetersAway": "{distance} m away",
+  "@groupsDistanceMetersAway": {
+    "placeholders": {
+      "distance": {
+        "type": "String",
+        "example": "350"
+      }
+    }
+  },
+  "groupsDistanceKmAway": "{distance} km away",
+  "@groupsDistanceKmAway": {
+    "placeholders": {
+      "distance": {
+        "type": "String",
+        "example": "2.4"
+      }
+    }
+  },
+  "historyGroupTitle": "{name} · history",
+  "@historyGroupTitle": {
+    "description": "Location history sheet title for a group (thin spaces around the dot)",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "appReviewEnjoyingGrid": "Enjoying Grid?",
+  "appReviewFeedbackHelps": "Your feedback helps us make Grid better for everyone",
+  "appReviewMaybeLater": "Maybe Later",
+  "appReviewSubmit": "Submit",
+  "appReviewRating1": "We'll do better 😔",
+  "@appReviewRating1": {
+    "description": "Reaction shown after the user picks 1 star of 5"
+  },
+  "appReviewRating2": "Thanks for the feedback 🙏",
+  "@appReviewRating2": {
+    "description": "Reaction shown after the user picks 2 stars of 5"
+  },
+  "appReviewRating3": "We appreciate your honesty 👍",
+  "@appReviewRating3": {
+    "description": "Reaction shown after the user picks 3 stars of 5"
+  },
+  "appReviewRating4": "Glad you like it! 😊",
+  "@appReviewRating4": {
+    "description": "Reaction shown after the user picks 4 stars of 5"
+  },
+  "appReviewRating5": "You're amazing! 🎉",
+  "@appReviewRating5": {
+    "description": "Reaction shown after the user picks 5 stars of 5"
+  },
+  "appReviewHelpUsImprove": "Help Us Improve",
+  "appReviewShareWhatWeCouldDoBetter": "We appreciate your honesty! Would you like to share what we could do better?",
+  "appReviewNoThanks": "No Thanks",
+  "appReviewSendFeedback": "Send Feedback",
+  "appReviewThankYou": "Thank you!",
+  "appReviewSimulatorNotice": "App Store review will open on a real device.",
+  "appUpdateRequired": "Update Required",
+  "appUpdateRequiredMessage": "A new version of Grid is required to continue using the app. Please update from the app store.",
+  "appUpdateSecurityNote": "This update includes important security and stability improvements.",
+  "appUpdateNow": "Update Now",
+  "appUpdateAvailable": "Update Available",
+  "appUpdateAvailableMessage": "A new version of Grid is available with exciting new features and improvements!",
+  "appUpdateWhatsNew": "What's New",
+  "appUpdatePerformanceFixes": "Performance improvements and bug fixes",
+  "appUpdateLater": "Later",
+  "appUpdate": "Update",
+  "@appUpdate": {
+    "description": "Button to update the app"
+  },
+  "appUpdatePleaseUpdate": "Please update Grid to continue",
+  "appKeyRecoveryResetFailed": "Reset failed: {error}",
+  "@appKeyRecoveryResetFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "appKeyRecoveryTitle": "Couldn't unlock your data",
+  "appKeyRecoveryBody": "The encryption key for your local data wasn't found in the keychain. This can happen after some iOS keychain changes.\n\nResetting will clear your local Grid data (cached contacts, locations) and generate a fresh key. Your account and contacts rebuild from sync after reset.",
+  "appKeyRecoveryResetting": "Resetting…",
+  "appKeyRecoveryReset": "Reset App Data",
+  "appBootErrorTitle": "Grid couldn't start",
+  "appBootErrorBody": "Something went wrong while starting up. This is usually temporary — retrying normally fixes it.",
+  "appDeletionCheckFailed": "Could not check your saved deletion request. Unlock your device and try again.",
+  "appMigrationTitle": "Security Upgrade Required",
+  "appMigrationBody": "We've upgraded our security infrastructure to support the latest Android standards.\n\nTo continue using Grid, please re-login. Your contacts and groups are safely stored on the server.",
+  "appMigrationReloginNow": "Re-login Now",
+  "groupsErrorAdminRequired": "Admin privileges are required for this action.",
+  "groupsErrorPleaseTryAgain": "Please try again.",
+  "groupsDemoteFirst": "Demote first",
+  "groupsDemoteFirstMessage": "You can't remove a fellow admin. Demote them first.",
+  "groupsRemovedFromGroup": "Removed from group",
+  "groupsRemovedFromGroupMessage": "{name} no longer has access.",
+  "@groupsRemovedFromGroupMessage": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "groupsRemoveMemberError": "Could not remove member",
+  "groupsPromotedToAdmin": "Promoted to admin",
+  "groupsDemotedToMember": "Demoted to member",
+  "groupsPromotedMessage": "{name} can now manage this group.",
+  "@groupsPromotedMessage": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "groupsDemotedMessage": "{name} can no longer manage this group.",
+  "@groupsDemotedMessage": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "groupsUpdateRoleError": "Could not update role",
+  "groupsRemoveMemberTitle": "Remove {name} from group?",
+  "@groupsRemoveMemberTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "groupsRemoveMemberBody": "They'll lose access to everyone's location in this group.",
+  "groupsNoMembersToManage": "No members to manage.",
+  "groupsYouSuffix": "(You)",
+  "@groupsYouSuffix": {
+    "description": "Shown after your own name in the member list"
+  },
+  "groupsRoleAdmin": "Admin",
+  "@groupsRoleAdmin": {
+    "description": "Group role label"
+  },
+  "groupsRoleModerator": "Moderator",
+  "@groupsRoleModerator": {
+    "description": "Group role label"
+  },
+  "groupsRoleMember": "Member",
+  "@groupsRoleMember": {
+    "description": "Group role label"
+  },
+  "groupsMemberActions": "Member actions",
+  "@groupsMemberActions": {
+    "description": "Tooltip on the member actions menu button"
+  },
+  "groupsDemoteToMember": "Demote to member",
+  "groupsPromoteToAdmin": "Promote to admin",
+  "groupsRemoveFromGroup": "Remove from group",
+  "groupsEndsInDaysHours": "ends in {days}d {hours}h",
+  "@groupsEndsInDaysHours": {
+    "description": "Lowercase time remaining before a temporary group ends; d = days, h = hours",
+    "placeholders": {
+      "days": {
+        "type": "int"
+      },
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
+  "groupsMyGroupsSection": "MY GROUPS",
+  "@groupsMyGroupsSection": {
+    "description": "Section header above the list of groups"
+  },
+  "groupsTripTag": "TRIP",
+  "@groupsTripTag": {
+    "description": "Status pill on a group that looks like a trip"
+  },
+  "groupsCardSubtitle": "{count, plural, =1{{count} member  ·  {place}} other{{count} members  ·  {place}}}",
+  "@groupsCardSubtitle": {
+    "description": "Group card subtitle: member count, then a secondary detail",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "place": {
+        "type": "String"
+      }
+    }
+  },
+  "groupsEmptyListTitle": "No groups yet.",
+  "groupsEmptyListBody": "Create a group to share location with several people at once — perfect for trips, families, or close friends.",
+  "groupsLoadError": "Couldn't load groups.",
+  "passkeyTitle": "Passkeys",
+  "@passkeyTitle": {
+    "description": "Title of the passkey management screen. A passkey is a passwordless sign-in credential (Face ID, Touch ID, device PIN or security key)."
+  },
+  "passkeyAddTooltip": "Add passkey",
+  "@passkeyAddTooltip": {
+    "description": "Tooltip / accessibility label of the + button that adds a passkey"
+  },
+  "passkeyLoadFailed": "Failed to load passkeys",
+  "@passkeyLoadFailed": {
+    "description": "Error on the passkey management screen"
+  },
+  "passkeyAdded": "Passkey added successfully",
+  "@passkeyAdded": {
+    "description": "Success notification title"
+  },
+  "passkeyAddedSubtext": "You can use it to sign in next time.",
+  "@passkeyAddedSubtext": {
+    "description": "Success notification body after adding a passkey"
+  },
+  "passkeyAlreadyRegistered": "A passkey from this device is already registered",
+  "@passkeyAlreadyRegistered": {
+    "description": "Notification when the device already has a passkey for this account"
+  },
+  "passkeyAlreadyRegisteredSubtext": "No need to add it again.",
+  "@passkeyAlreadyRegisteredSubtext": {
+    "description": "Notification body"
+  },
+  "passkeyProviderUnsupported": "This passkey provider is not supported. Please use iCloud Keychain.",
+  "@passkeyProviderUnsupported": {
+    "description": "Error: the password manager holding the passkey is not supported. 'iCloud Keychain' is Apple's product name; use Apple's localized name if there is one."
+  },
+  "passkeyAddFailed": "Failed to add passkey",
+  "@passkeyAddFailed": {
+    "description": "Error notification title"
+  },
+  "passkeyPleaseTryAgain": "Please try again.",
+  "@passkeyPleaseTryAgain": {
+    "description": "Error notification body under a passkey error"
+  },
+  "passkeyDeleteTitle": "Delete passkey",
+  "@passkeyDeleteTitle": {
+    "description": "Title of the delete passkey confirmation dialog"
+  },
+  "passkeyDeleteSubtitle": "This can't be undone.",
+  "@passkeyDeleteSubtitle": {
+    "description": "Subtitle of the delete passkey dialog"
+  },
+  "passkeyDeleteWarning": "You won't be able to use this passkey to sign in anymore.",
+  "@passkeyDeleteWarning": {
+    "description": "Warning in the delete passkey dialog"
+  },
+  "passkeyDeleted": "Passkey deleted",
+  "@passkeyDeleted": {
+    "description": "Success notification title"
+  },
+  "passkeyDeletedSubtext": "It can no longer be used to sign in.",
+  "@passkeyDeletedSubtext": {
+    "description": "Success notification body after deleting a passkey"
+  },
+  "passkeyCannotDeleteOnly": "Cannot delete your only passkey",
+  "@passkeyCannotDeleteOnly": {
+    "description": "Error: the last remaining passkey cannot be deleted"
+  },
+  "passkeyCannotDeleteOnlySubtext": "Add another passkey first, then remove this one.",
+  "@passkeyCannotDeleteOnlySubtext": {
+    "description": "Error body explaining how to replace the last passkey"
+  },
+  "passkeyDeleteFailed": "Failed to delete passkey",
+  "@passkeyDeleteFailed": {
+    "description": "Error notification title"
+  },
+  "passkeyRenameTitle": "Rename passkey",
+  "@passkeyRenameTitle": {
+    "description": "Title of the rename passkey dialog"
+  },
+  "passkeyRenameSubtitle": "Give this passkey a recognizable name",
+  "@passkeyRenameSubtitle": {
+    "description": "Subtitle of the rename passkey dialog"
+  },
+  "passkeyRenameHint": "e.g. YubiKey, iPhone, Work laptop",
+  "@passkeyRenameHint": {
+    "description": "Example names in the rename field. YubiKey and iPhone are product names; 'Work laptop' should be translated."
+  },
+  "passkeyRenameFailed": "Failed to rename passkey",
+  "@passkeyRenameFailed": {
+    "description": "Error notification title"
+  },
+  "passkeyRename": "Rename",
+  "@passkeyRename": {
+    "description": "Menu action that renames a passkey"
+  },
+  "passkeyYourPasskeys": "YOUR PASSKEYS",
+  "@passkeyYourPasskeys": {
+    "description": "All-caps section header above the list of passkeys"
+  },
+  "passkeyActiveCount": "{count, plural, other{{count} ACTIVE}}",
+  "@passkeyActiveCount": {
+    "description": "All-caps count of registered passkeys shown next to the section header",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "passkeyInfo": "Sign in with Face ID, Touch ID, or your device PIN — phishing-proof and faster.",
+  "@passkeyInfo": {
+    "description": "Info card explaining passkeys. Face ID and Touch ID are Apple product names; use Apple's localized names."
+  },
+  "passkeyEmptyTitle": "No passkeys yet",
+  "@passkeyEmptyTitle": {
+    "description": "Empty state title"
+  },
+  "passkeyEmptyBody": "Add a passkey for faster, more secure login.",
+  "@passkeyEmptyBody": {
+    "description": "Empty state body"
+  },
+  "passkeyDefaultNameSynced": "Synced passkey",
+  "@passkeyDefaultNameSynced": {
+    "description": "Fallback name for an unnamed passkey synced through a password manager / cloud"
+  },
+  "passkeyDefaultNameSecurityKey": "Security key",
+  "@passkeyDefaultNameSecurityKey": {
+    "description": "Fallback name for an unnamed hardware security key (e.g. a USB key)"
+  },
+  "passkeyTypeSynced": "SYNCED",
+  "@passkeyTypeSynced": {
+    "description": "All-caps chip: the passkey is synced across devices"
+  },
+  "passkeyTypeHardware": "HARDWARE",
+  "@passkeyTypeHardware": {
+    "description": "All-caps chip: the passkey lives on a hardware security key"
+  },
+  "passkeyThisDevice": "THIS DEVICE",
+  "@passkeyThisDevice": {
+    "description": "All-caps chip marking the passkey belonging to the current device"
+  },
+  "passkeyAddedUnknown": "ADDED —",
+  "@passkeyAddedUnknown": {
+    "description": "All-caps label when the passkey's creation date is unknown"
+  },
+  "passkeyAddedOn": "ADDED {date}",
+  "@passkeyAddedOn": {
+    "description": "All-caps label with the date the passkey was added",
+    "placeholders": {
+      "date": {
+        "type": "String",
+        "example": "JAN 5"
+      }
+    }
+  },
+  "passkeyLastUsedJustNow": "LAST USED JUST NOW",
+  "@passkeyLastUsedJustNow": {
+    "description": "All-caps label: passkey was used less than a minute ago"
+  },
+  "passkeyLastUsedMinutes": "{count, plural, other{LAST USED {count} MIN AGO}}",
+  "@passkeyLastUsedMinutes": {
+    "description": "All-caps label: minutes since the passkey was last used (abbreviated 'min')",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "passkeyLastUsedHours": "{count, plural, other{LAST USED {count} HR AGO}}",
+  "@passkeyLastUsedHours": {
+    "description": "All-caps label: hours since the passkey was last used (abbreviated 'hr')",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "passkeyLastUsedYesterday": "LAST USED YESTERDAY",
+  "@passkeyLastUsedYesterday": {
+    "description": "All-caps label"
+  },
+  "passkeyLastUsedDays": "{count, plural, =1{LAST USED {count} DAY AGO} other{LAST USED {count} DAYS AGO}}",
+  "@passkeyLastUsedDays": {
+    "description": "All-caps label: days since the passkey was last used",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "passkeyLastUsedWeeks": "{count, plural, =1{LAST USED {count} WEEK AGO} other{LAST USED {count} WEEKS AGO}}",
+  "@passkeyLastUsedWeeks": {
+    "description": "All-caps label: weeks since the passkey was last used",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "passkeyLastUsedMonths": "{count, plural, =1{LAST USED {count} MONTH AGO} other{LAST USED {count} MONTHS AGO}}",
+  "@passkeyLastUsedMonths": {
+    "description": "All-caps label: months since the passkey was last used",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "passkeyLastUsedYears": "{count, plural, =1{LAST USED {count} YEAR AGO} other{LAST USED {count} YEARS AGO}}",
+  "@passkeyLastUsedYears": {
+    "description": "All-caps label: years since the passkey was last used",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "notificationsSomeone": "Someone",
+  "@notificationsSomeone": {
+    "description": "Fallback sender name in a push notification when the name is unknown"
+  },
+  "notificationsFallbackRoomName": "a grid",
+  "@notificationsFallbackRoomName": {
+    "description": "Fallback group name used as a notification title when the group name is unknown. 'grid' here means a group, lowercase"
+  },
+  "notificationsNewInvite": "New Invite",
+  "notificationsInvitedYouTo": "{sender} invited you to {roomName}",
+  "@notificationsInvitedYouTo": {
+    "placeholders": {
+      "sender": {
+        "type": "String"
+      },
+      "roomName": {
+        "type": "String"
+      }
+    }
+  },
+  "notificationsInvitedYou": "{sender} invited you to a grid",
+  "@notificationsInvitedYou": {
+    "description": "Invite notification when the group name is unknown",
+    "placeholders": {
+      "sender": {
+        "type": "String"
+      }
+    }
+  },
+  "notificationsMemberJoined": "{sender} joined",
+  "@notificationsMemberJoined": {
+    "placeholders": {
+      "sender": {
+        "type": "String"
+      }
+    }
+  },
+  "notificationsMemberLeft": "{sender} left",
+  "@notificationsMemberLeft": {
+    "placeholders": {
+      "sender": {
+        "type": "String"
+      }
+    }
+  },
+  "notificationsMemberUpdated": "{sender} updated membership",
+  "@notificationsMemberUpdated": {
+    "placeholders": {
+      "sender": {
+        "type": "String"
+      }
+    }
+  },
+  "notificationsSosTitle": "🆘 SOS Alert",
+  "notificationsSosBody": "{sender} triggered an SOS in {roomName}",
+  "@notificationsSosBody": {
+    "placeholders": {
+      "sender": {
+        "type": "String"
+      },
+      "roomName": {
+        "type": "String"
+      }
+    }
+  },
+  "notificationsGeofenceTitle": "📍 Geofence Alert",
+  "notificationsGeofenceBody": "{sender} triggered a geofence in {roomName}",
+  "@notificationsGeofenceBody": {
+    "placeholders": {
+      "sender": {
+        "type": "String"
+      },
+      "roomName": {
+        "type": "String"
+      }
+    }
+  },
+  "notificationsNewActivity": "New activity",
+  "notificationsNewActivityInGrid": "New activity in Grid",
+  "notificationsChannelInvites": "Invites",
+  "@notificationsChannelInvites": {
+    "description": "Android notification channel name, shown in system notification settings"
+  },
+  "notificationsChannelInvitesDescription": "Group invites and share requests",
+  "notificationsChannelMembers": "Members",
+  "@notificationsChannelMembers": {
+    "description": "Android notification channel name"
+  },
+  "notificationsChannelMembersDescription": "Member joins and leaves",
+  "notificationsChannelAlerts": "Alerts",
+  "@notificationsChannelAlerts": {
+    "description": "Android notification channel name"
+  },
+  "notificationsChannelAlertsDescription": "SOS and geofence alerts",
+  "notificationsChannelGeneral": "General",
+  "@notificationsChannelGeneral": {
+    "description": "Android notification channel name"
+  },
+  "notificationsChannelGeneralDescription": "Other notifications",
+  "groupsPermanentGroup": "Permanent Group",
+  "groupsExpired": "Expired",
+  "@groupsExpired": {
+    "description": "Badge on a temporary group whose time has run out"
+  },
+  "groupsExpiresInDaysHours": "Expires in: {days}d {hours}h",
+  "@groupsExpiresInDaysHours": {
+    "description": "d = days, h = hours",
+    "placeholders": {
+      "days": {
+        "type": "int"
+      },
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
+  "groupsExpiresInHoursMinutes": "Expires in: {hours}h {minutes}m",
+  "@groupsExpiresInHoursMinutes": {
+    "description": "h = hours, m = minutes",
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      },
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "groupsExpiresInMinutes": "Expires in: {minutes}m",
+  "@groupsExpiresInMinutes": {
+    "description": "m = minutes",
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "groupsUnnamedGroup": "Unnamed Group",
+  "groupsUploading": "Uploading",
+  "@groupsUploading": {
+    "description": "Shown while the group photo uploads"
+  },
+  "groupsCropPhotoTitle": "Crop Group Photo",
+  "groupsAvatarUploadError": "Failed to upload group avatar",
+  "groupsLocationSharingTitle": "Location Sharing",
+  "groupsAlwaysSharing": "Always sharing",
+  "groupsCustomSchedule": "Custom schedule",
+  "groupsAlwaysSharingBody": "Your location is shared with this group at all times",
+  "groupsSharingWindowsTitle": "Sharing Windows",
+  "groupsGroupMembersTitle": "Group Members",
+  "groupsAddWindowTitleCase": "Add Window",
+  "@groupsAddWindowTitleCase": {
+    "description": "Button: add a sharing window (title case variant)"
+  },
+  "groupsAddMemberTitleCase": "Add Member",
+  "@groupsAddMemberTitleCase": {
+    "description": "Button: invite a member (title case variant)"
+  },
+  "invitesEnterUsername": "Please enter a username.",
+  "invitesEnterFullMatrixId": "Please enter full Matrix ID (e.g., user:domain.com)",
+  "invitesErrorSendingRequest": "Error sending friend request",
+  "invitesInvalidUsername": "Invalid username: @{username}",
+  "@invitesInvalidUsername": {
+    "placeholders": {
+      "username": {
+        "type": "String"
+      }
+    }
+  },
+  "invitesSendingRequestTitle": "Sending friend request",
+  "invitesSendingTo": "Sending to @{handle}...",
+  "@invitesSendingTo": {
+    "placeholders": {
+      "handle": {
+        "type": "String"
+      }
+    }
+  },
+  "invitesAlreadyFriendsOrPendingHandle": "Already friends or request pending with @{handle}.",
+  "@invitesAlreadyFriendsOrPendingHandle": {
+    "placeholders": {
+      "handle": {
+        "type": "String"
+      }
+    }
+  },
+  "invitesSentTo": "Sent to @{handle}.",
+  "@invitesSentTo": {
+    "placeholders": {
+      "handle": {
+        "type": "String"
+      }
+    }
+  },
+  "invitesFailedToSendTo": "Failed to send request to @{handle}: {error}",
+  "@invitesFailedToSendTo": {
+    "placeholders": {
+      "handle": {
+        "type": "String"
+      },
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "invitesAgentsRequireGridAccount": "Linked agents currently require a Grid-hosted account.",
+  "contactsGroupMemberLimit": "Limit reached. Create group first.",
+  "contactsGroupUserAlreadyAdded": "User already added.",
+  "contactsGroupEnterName": "Please enter a group name",
+  "contactsGroupEnterNameMessage": "Give your group a name so members can recognize it.",
+  "contactsGroupCreated": "Group created",
+  "contactsGroupCreatedMessage": "Invite friends from the group settings.",
+  "contactsGroupCreateError": "Error creating group",
+  "contactsGroupUsersNotFound": "One or more users could not be found",
+  "contactsGroupPermissionDenied": "Permission denied to create group",
+  "contactsDateAtTime": "{date} at {time}",
+  "@contactsDateAtTime": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "contactsGroupEndTimeDaysHours": "{dateTime} ({days}d {hours}h)",
+  "@contactsGroupEndTimeDaysHours": {
+    "description": "Group end time with remaining time, e.g. '12/24/2026 at 18:00 (3d 4h)'",
+    "placeholders": {
+      "dateTime": {
+        "type": "String"
+      },
+      "days": {
+        "type": "int"
+      },
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
+  "contactsGroupEndTimeHoursMinutes": "{dateTime} ({hours}h {minutes}m)",
+  "@contactsGroupEndTimeHoursMinutes": {
+    "description": "Group end time with remaining time, e.g. '12/24/2026 at 18:00 (5h 30m)'",
+    "placeholders": {
+      "dateTime": {
+        "type": "String"
+      },
+      "hours": {
+        "type": "int"
+      },
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "contactsUsernameUnavailable": "Unable to get your username",
+  "contactsTrySigningOutIn": "Try signing out and back in.",
+  "invitesAddAFriend": "Add a friend",
+  "invitesScanFriendsCode": "Scan a friend's code",
+  "invitesOpenCamera": "Open camera and point",
+  "invitesTypeAHandle": "Type a handle",
+  "invitesUsernameOnThisServer": "@username on this server",
+  "@invitesUsernameOnThisServer": {
+    "description": "Hint: type the friend's @username on the user's own server"
+  },
+  "invitesOr": "OR",
+  "@invitesOr": {
+    "description": "Divider (all caps) between two ways to add a friend"
+  },
+  "invitesSafetyTip": "Nothing is shared until {emphasis} confirm.",
+  "@invitesSafetyTip": {
+    "description": "{emphasis} is replaced by the bold text of invitesSafetyTipEmphasis",
+    "placeholders": {
+      "emphasis": {
+        "type": "String"
+      }
+    }
+  },
+  "invitesSafetyTipEmphasis": "both of you",
+  "@invitesSafetyTipEmphasis": {
+    "description": "Bold part inserted into invitesSafetyTip"
+  },
+  "invitesScanACode": "Scan a code",
+  "invitesHoldSteady": "HOLD STEADY · CENTER THE CODE",
+  "@invitesHoldSteady": {
+    "description": "QR scanner hint (all caps)"
+  },
+  "invitesShowMyCode": "Show my code instead",
+  "invitesHelperMatrixId": "Full Matrix ID · user:homeserver.io",
+  "invitesHelperLowercase": "Lowercase only · letters, numbers, . _ -",
+  "invitesAddByHandle": "Add by handle",
+  "invitesWhosTheFriend": "Who's the friend?",
+  "invitesEnterHandleBody": "Enter their handle on Grid. Nothing is shared until they confirm.",
+  "contactsGroupCreateTitle": "Create a group",
+  "contactsGroupCreateButton": "Create group",
+  "contactsGroupStepName": "NAME",
+  "@contactsGroupStepName": {
+    "description": "Group creation step label (all caps)"
+  },
+  "contactsGroupStepDuration": "DURATION",
+  "@contactsGroupStepDuration": {
+    "description": "Group creation step label (all caps)"
+  },
+  "contactsGroupStepMembers": "MEMBERS",
+  "@contactsGroupStepMembers": {
+    "description": "Group creation step label (all caps)"
+  },
+  "contactsGroupStepReview": "REVIEW",
+  "@contactsGroupStepReview": {
+    "description": "Group creation step label (all caps)"
+  },
+  "contactsGroupStepIndicator": "STEP {step} OF {total} · {label}",
+  "@contactsGroupStepIndicator": {
+    "description": "All caps progress label, e.g. STEP 1 OF 4 · NAME",
+    "placeholders": {
+      "step": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      },
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "contactsGroupNameTitle": "Name the group",
+  "contactsGroupNameSubtitle": "Choose a memorable name for your group",
+  "contactsGroupNameHint": "e.g. Climbing crew",
+  "contactsGroupNameMaxChars": "MAX {max} CHARS",
+  "@contactsGroupNameMaxChars": {
+    "description": "All caps hint about name length limit",
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "contactsGroupDurationTitle": "Set duration",
+  "contactsGroupDurationSubtitle": "How long should the group last?",
+  "contactsDurationHoursShort": "{hours}h",
+  "@contactsDurationHoursShort": {
+    "description": "Short duration chip, e.g. 24h",
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
+  "contactsGroupDurationForever": "Forever",
+  "contactsGroupDurationCustom": "Custom",
+  "@contactsGroupDurationCustom": {
+    "description": "Chip to pick a custom group end time"
+  },
+  "contactsGroupCustomEndTime": "Custom end time",
+  "contactsGroupChange": "Change",
+  "@contactsGroupChange": {
+    "description": "Button to change the chosen end time"
+  },
+  "contactsGroupMembersTitle": "Add members",
+  "contactsGroupMembersSubtitle": "Optional — add now or invite later from the group menu",
+  "contactsUsernameHint": "username",
+  "@contactsUsernameHint": {
+    "description": "Placeholder in a username field (after a fixed @)"
+  },
+  "contactsGroupNoMembers": "No members added yet",
+  "contactsGroupTypeHandleHint": "Type a handle and tap +",
+  "contactsGroupMemberCount": "{count} / {max} MEMBERS",
+  "@contactsGroupMemberCount": {
+    "description": "All caps counter, e.g. 2 / 5 MEMBERS",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "contactsGroupPermanent": "Permanent",
+  "contactsGroupUntil": "Until {dateTime}",
+  "@contactsGroupUntil": {
+    "placeholders": {
+      "dateTime": {
+        "type": "String"
+      }
+    }
+  },
+  "contactsGroupHours": "{count, plural, =1{{count} hour} other{{count} hours}}",
+  "@contactsGroupHours": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "contactsGroupReviewTitle": "Review",
+  "contactsGroupReviewSubtitle": "Check the details before creating",
+  "contactsGroupSummaryName": "GROUP NAME",
+  "contactsGroupSummaryDuration": "DURATION",
+  "contactsGroupSummaryMembers": "MEMBERS",
+  "contactsGroupInvitedCount": "{count} invited",
+  "@contactsGroupInvitedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "subscriptionTitle": "Subscriptions",
+  "@subscriptionTitle": {
+    "description": "Title of the subscriptions screen"
+  },
+  "subscriptionLoadFailed": "Failed to load subscription status",
+  "@subscriptionLoadFailed": {
+    "description": "Error on the subscriptions screen"
+  },
+  "subscriptionErrorDetails": "Error: {details}",
+  "@subscriptionErrorDetails": {
+    "description": "Generic error with technical details appended (details are not translated)",
+    "placeholders": {
+      "details": {
+        "type": "String"
+      }
+    }
+  },
+  "subscriptionPurchaseCanceled": "Purchase canceled",
+  "@subscriptionPurchaseCanceled": {
+    "description": "Notification title when the user cancels the App Store purchase"
+  },
+  "subscriptionNoCharges": "No charges were made.",
+  "@subscriptionNoCharges": {
+    "description": "Notification body confirming the user was not charged"
+  },
+  "subscriptionPurchaseFailed": "Unable to complete purchase",
+  "@subscriptionPurchaseFailed": {
+    "description": "Error notification title when the in-app purchase fails"
+  },
+  "subscriptionTryAgainOrSupport": "Please try again or contact support.",
+  "@subscriptionTryAgainOrSupport": {
+    "description": "Error notification body after a failed purchase"
+  },
+  "subscriptionCheckoutOpenFailed": "Could not open checkout",
+  "@subscriptionCheckoutOpenFailed": {
+    "description": "Error: the web payment page could not be opened"
+  },
+  "subscriptionManageOpenFailed": "Could not open subscription management",
+  "@subscriptionManageOpenFailed": {
+    "description": "Error: the page to manage/cancel the subscription could not be opened"
+  },
+  "subscriptionCheckInternet": "Check your internet and try again.",
+  "@subscriptionCheckInternet": {
+    "description": "Error notification body"
+  },
+  "subscriptionNotAvailable": "Subscription not available",
+  "@subscriptionNotAvailable": {
+    "description": "Error: the App Store product could not be loaded"
+  },
+  "subscriptionCheckConnection": "Please check your connection and try again.",
+  "@subscriptionCheckConnection": {
+    "description": "Error notification body"
+  },
+  "subscriptionInitFailed": "Failed to initialize purchase",
+  "@subscriptionInitFailed": {
+    "description": "Error: the purchase could not be started"
+  },
+  "subscriptionThankYouTitle": "Thank You!",
+  "@subscriptionThankYouTitle": {
+    "description": "Title of the dialog shown after a successful subscription purchase"
+  },
+  "subscriptionThankYouBody": "Your subscription greatly helps keep Grid running and independent.",
+  "@subscriptionThankYouBody": {
+    "description": "Body of the thank-you dialog after subscribing"
+  },
+  "subscriptionSatellitePrivacy": "Satellite maps are privately routed through Cloudflare for enhanced privacy.",
+  "@subscriptionSatellitePrivacy": {
+    "description": "Privacy note in the thank-you dialog. 'Cloudflare' is a company name."
+  },
+  "subscriptionProcessing": "Subscription is being processed...",
+  "@subscriptionProcessing": {
+    "description": "Notification when the purchase went through but the server has not activated it yet"
+  },
+  "subscriptionProcessingSubtext": "This may take a moment.",
+  "@subscriptionProcessingSubtext": {
+    "description": "Notification body"
+  },
+  "subscriptionPromise": "Grid will never paywall core features. We believe privacy is a fundamental right. Optional subscriptions for cosmetic features like satellite maps help sustain development.",
+  "@subscriptionPromise": {
+    "description": "Statement on the subscriptions screen: core features stay free; paid extras are optional"
+  },
+  "subscriptionCurrent": "Current Subscriptions",
+  "@subscriptionCurrent": {
+    "description": "Heading above the user's active subscription"
+  },
+  "subscriptionNone": "None",
+  "@subscriptionNone": {
+    "description": "Shown under 'Current Subscriptions' when the user has no subscription"
+  },
+  "subscriptionAvailable": "Available Subscriptions",
+  "@subscriptionAvailable": {
+    "description": "Heading above the subscriptions that can be purchased"
+  },
+  "subscriptionSatelliteMaps": "Satellite Maps",
+  "@subscriptionSatelliteMaps": {
+    "description": "Name of the paid subscription that unlocks satellite map imagery"
+  },
+  "subscriptionSatelliteDescription": "High-resolution satellite imagery",
+  "@subscriptionSatelliteDescription": {
+    "description": "Short description of the Satellite Maps subscription"
+  },
+  "subscriptionActiveBadge": "ACTIVE",
+  "@subscriptionActiveBadge": {
+    "description": "All-caps badge on a subscription the user currently has"
+  },
+  "subscriptionMonthly": "Monthly Subscription",
+  "@subscriptionMonthly": {
+    "description": "Label next to the monthly price"
+  },
+  "subscriptionPricePerMonth": "{price}/month",
+  "@subscriptionPricePerMonth": {
+    "description": "Monthly price. {price} is already formatted by the App Store with its currency (e.g. '$4.99', '4,99 €'); do not add a currency symbol.",
+    "placeholders": {
+      "price": {
+        "type": "String",
+        "example": "$4.99"
+      }
+    }
+  },
+  "subscriptionAutoRenewNotice": "Auto-renews monthly. Cancel anytime.",
+  "@subscriptionAutoRenewNotice": {
+    "description": "Required auto-renewal disclosure under the price. Keep both statements."
+  },
+  "subscriptionSubscribe": "Subscribe",
+  "@subscriptionSubscribe": {
+    "description": "Button that starts the paid subscription purchase"
+  },
+  "subscriptionTermsOfUse": "Terms of Use",
+  "@subscriptionTermsOfUse": {
+    "description": "Link to the Terms of Use (legal page)"
+  },
+  "subscriptionPrivacyPolicy": "Privacy Policy",
+  "@subscriptionPrivacyPolicy": {
+    "description": "Link to the Privacy Policy (legal page)"
+  },
+  "subscriptionAutoRenewsOn": "Auto-renews: {date}",
+  "@subscriptionAutoRenewsOn": {
+    "description": "Date the active subscription renews automatically",
+    "placeholders": {
+      "date": {
+        "type": "String",
+        "example": "Jan 5, 2027"
+      }
+    }
+  },
+  "subscriptionExpiresOn": "Expires: {date}",
+  "@subscriptionExpiresOn": {
+    "description": "Date the active (non-renewing) subscription ends",
+    "placeholders": {
+      "date": {
+        "type": "String",
+        "example": "Jan 5, 2027"
+      }
+    }
+  },
+  "subscriptionManage": "Manage",
+  "@subscriptionManage": {
+    "description": "Button that opens subscription management (change or cancel)"
+  },
+  "groupsPlaceholderMember": "Group Member {index}",
+  "@groupsPlaceholderMember": {
+    "description": "Placeholder member row in an unfinished screen",
+    "placeholders": {
+      "index": {
+        "type": "int"
+      }
+    }
+  },
+  "invitesInboxQuiet": "Inbox is quiet.",
+  "@invitesInboxQuiet": {
+    "description": "Empty state title when there are no invites"
+  },
+  "invitesInboxQuietBody": "New friend requests and group invites land here first.",
+  "invitesInboxQuietBodyLong": "When someone wants to share their location with you, it'll land here first. You decide what happens next.",
+  "invitesUnnamedGroup": "Unnamed Group",
+  "invitesSectionFromPeople": "FROM PEOPLE",
+  "@invitesSectionFromPeople": {
+    "description": "Section header (all caps): friend requests"
+  },
+  "invitesSectionGroupInvites": "GROUP INVITES",
+  "@invitesSectionGroupInvites": {
+    "description": "Section header (all caps)"
+  },
+  "invitesSectionExpired": "EXPIRED",
+  "@invitesSectionExpired": {
+    "description": "Section header (all caps): expired group invites"
+  },
+  "invitesExpiredRemoved": "Expired invite removed",
+  "invitesExpiredRemovedMessage": "It will no longer appear in your invites.",
+  "invitesRemoveFailed": "Could not remove invite",
+  "invitesTryAgain": "Try again.",
+  "invitesTitle": "Invites",
+  "invitesPendingCount": "{count} pending",
+  "@invitesPendingCount": {
+    "description": "Number of pending invites",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "invitesWantsToShare": "Wants to share location with you",
+  "invitesSomeone": "Someone",
+  "@invitesSomeone": {
+    "description": "Fallback inviter name when unknown"
+  },
+  "invitesInvitedYou": "{name} invited you",
+  "@invitesInvitedYou": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "invitesPermanentInvite": "permanent invite",
+  "@invitesPermanentInvite": {
+    "description": "Lowercase note: the group never expires"
+  },
+  "invitesAutoEndsInDays": "{count, plural, =1{auto-ends in {count} day} other{auto-ends in {count} days}}",
+  "@invitesAutoEndsInDays": {
+    "description": "Lowercase note: when the group expires",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "invitesAutoEndsInHours": "{count, plural, =1{auto-ends in {count} hour} other{auto-ends in {count} hours}}",
+  "@invitesAutoEndsInHours": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "invitesAutoEndsInMinutes": "auto-ends in {count} min",
+  "@invitesAutoEndsInMinutes": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "invitesAutoEndsInFewSeconds": "auto-ends in a few seconds",
+  "invitesExpiredLower": "expired",
+  "@invitesExpiredLower": {
+    "description": "Lowercase status note on an expired invite"
+  },
+  "invitesJoinGroup": "Join group",
+  "invitesDismiss": "Dismiss",
+  "invitesWantsToShareDot": "Wants to share location with you.",
+  "invitesStartSharingWith": "Start sharing with {name}",
+  "@invitesStartSharingWith": {
+    "description": "Checkbox title when accepting a friend request",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "invitesAdjustAnytime": "You can adjust this anytime.",
+  "invitesSharingStaysOff": "Location sharing will stay off for this contact.",
+  "invitesProcessingRequest": "PROCESSING REQUEST",
+  "@invitesProcessingRequest": {
+    "description": "All caps progress label"
+  },
+  "invitesAcceptRequest": "Accept request",
+  "invitesRequestAccepted": "Friend request accepted",
+  "invitesRequestAcceptedMessage": "You will start sharing locations shortly.",
+  "invitesInvitationExpired": "This invitation has expired or is no longer valid.",
+  "invitesInvitationAlreadyHandled": "This invitation has already been accepted or declined.",
+  "invitesInvitationUnavailable": "Invitation unavailable",
+  "invitesRequestDeclined": "Friend request declined",
+  "invitesRequestDeclinedMessage": "They will not be added to your contacts.",
+  "invitesDeclineError": "Error declining the request",
+  "contactsCoordinatesCopied": "Coordinates copied",
+  "contactsCoordinatesCopiedMessage": "Paste them into your maps app to navigate.",
+  "contactsPrivacyWarning": "Privacy Warning",
+  "contactsLeaveGridWarning": "You are about to leave Grid and open this location in your maps application.\n\nThe location data will be shared with the external maps provider. Grid cannot ensure the privacy of this information once it leaves the app.",
+  "contactsOpenIn": "Open in",
+  "@contactsOpenIn": {
+    "description": "Dialog title: choose which maps app to open (Apple Maps / Google Maps)"
+  },
+  "contactsMapsOpenFailed": "Could not open maps application",
+  "contactsMapsOpenFailedMessage": "Install a maps app, or copy coordinates instead.",
+  "contactsUpdatedLabel": "updated",
+  "@contactsUpdatedLabel": {
+    "description": "Small label next to how long ago the location was updated, e.g. 'updated 5m ago'"
+  },
+  "contactsCompassN": "N",
+  "@contactsCompassN": {
+    "description": "Compass direction abbreviation: north"
+  },
+  "contactsCompassNE": "NE",
+  "@contactsCompassNE": {
+    "description": "Compass direction abbreviation: northeast"
+  },
+  "contactsCompassE": "E",
+  "@contactsCompassE": {
+    "description": "Compass direction abbreviation: east"
+  },
+  "contactsCompassSE": "SE",
+  "@contactsCompassSE": {
+    "description": "Compass direction abbreviation: southeast"
+  },
+  "contactsCompassS": "S",
+  "@contactsCompassS": {
+    "description": "Compass direction abbreviation: south"
+  },
+  "contactsCompassSW": "SW",
+  "@contactsCompassSW": {
+    "description": "Compass direction abbreviation: southwest"
+  },
+  "contactsCompassW": "W",
+  "@contactsCompassW": {
+    "description": "Compass direction abbreviation: west"
+  },
+  "contactsCompassNW": "NW",
+  "@contactsCompassNW": {
+    "description": "Compass direction abbreviation: northwest"
+  },
+  "contactsNewSharingWindow": "New sharing window",
+  "contactsEditSharingWindow": "Edit sharing window",
+  "contactsPresetWorkdays": "Workdays 9–5",
+  "@contactsPresetWorkdays": {
+    "description": "Preset chip: Monday–Friday, 9 AM to 5 PM"
+  },
+  "contactsPresetEvenings": "Evenings",
+  "@contactsPresetEvenings": {
+    "description": "Preset chip: every day 6 PM to 11 PM"
+  },
+  "contactsDaysLabel": "DAYS",
+  "@contactsDaysLabel": {
+    "description": "All caps section label"
+  },
+  "contactsClear": "Clear",
+  "@contactsClear": {
+    "description": "Link: deselect all days"
+  },
+  "contactsTimeLabel": "TIME",
+  "@contactsTimeLabel": {
+    "description": "All caps section label"
+  },
+  "contactsSharesEntireDay": "Shares for the entire day",
+  "contactsEndAfterStart": "End time must be after start.",
+  "contactsNameOptional": "NAME (OPTIONAL)",
+  "@contactsNameOptional": {
+    "description": "All caps label for the optional sharing-window name"
+  },
+  "contactsWindowNameHint": "e.g. Work hours",
+  "contactsSaveChanges": "Save changes"
+}

@@ -7,6 +7,7 @@ import 'location_service.dart';
 import 'location_update.dart';
 import 'location_service_config.dart';
 import 'package:grid_frontend/services/debug_log_service.dart';
+import 'package:grid_frontend/l10n/l10n.dart';
 
 /// Implementation of LocationService using the libre_location plugin.
 ///
@@ -290,21 +291,22 @@ class LibreLocationService implements LocationService {
   /// Only sets platform/notification options — the preset controls all
   /// accuracy, interval, and motion-detection parameters via AutoAdapter.
   libre.LocationConfig _buildStartConfig(LocationServiceConfig config) {
+    final l10n = L10n.current;
     return libre.LocationConfig(
       stopOnTerminate: false,
       startOnBoot: config.startOnBoot,
       enableHeadless: config.enableHeadless,
       notification: libre.NotificationConfig(
-        title: "Location Sharing",
-        text: "Active",
+        title: l10n.mapLocationNotificationTitle,
+        text: l10n.mapLocationNotificationText,
         sticky: true,
         priority: libre.NotificationPriority.low,
       ),
       backgroundPermissionRationale: libre.PermissionRationale(
-        title: "Allow background location?",
-        message: "This app utilizes location data which is end-to-end encrypted and only shared with your chosen contacts.",
-        positiveAction: "Allow",
-        negativeAction: "Cancel",
+        title: l10n.mapBackgroundRationaleTitle,
+        message: l10n.mapBackgroundRationaleMessage,
+        positiveAction: l10n.mapBackgroundRationaleAllow,
+        negativeAction: l10n.commonCancel,
       ),
       debug: false,
     );

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:grid_frontend/l10n/l10n.dart';
 import 'package:matrix/matrix.dart';
 
 import '../services/in_app_notifier.dart';
@@ -115,9 +116,9 @@ class _ManageMembersModalState extends State<ManageMembersModal> {
   String _friendlyError(Object e) {
     final s = e.toString();
     if (s.contains('M_FORBIDDEN')) {
-      return 'Admin privileges are required for this action.';
+      return context.l10n.groupsErrorAdminRequired;
     }
-    return 'Please try again.';
+    return context.l10n.groupsErrorPleaseTryAgain;
   }
 
   String _firstName(String s) => s.split(' ').first;
@@ -126,8 +127,8 @@ class _ManageMembersModalState extends State<ManageMembersModal> {
     final firstName = _firstName(m.displayName);
     if (m.powerLevel >= _myPowerLevel) {
       InAppNotifier.instance.show(
-        title: 'Demote first',
-        message: 'You can\'t remove a fellow admin. Demote them first.',
+        title: context.l10n.groupsDemoteFirst,
+        message: context.l10n.groupsDemoteFirstMessage,
         variant: InAppNotificationVariant.warning,
       );
       return;
@@ -146,15 +147,15 @@ class _ManageMembersModalState extends State<ManageMembersModal> {
       await room.kick(m.userId);
       if (!mounted) return;
       InAppNotifier.instance.show(
-        title: 'Removed from group',
-        message: '$firstName no longer has access.',
+        title: context.l10n.groupsRemovedFromGroup,
+        message: context.l10n.groupsRemovedFromGroupMessage(firstName),
         variant: InAppNotificationVariant.success,
       );
     } catch (e) {
       if (!mounted) return;
       setState(() => _members = snapshot);
       InAppNotifier.instance.show(
-        title: 'Could not remove member',
+        title: context.l10n.groupsRemoveMemberError,
         message: _friendlyError(e),
         variant: InAppNotificationVariant.warning,
       );
@@ -181,16 +182,18 @@ class _ManageMembersModalState extends State<ManageMembersModal> {
             .toList();
       });
       InAppNotifier.instance.show(
-        title: isPromote ? 'Promoted to admin' : 'Demoted to member',
+        title: isPromote
+            ? context.l10n.groupsPromotedToAdmin
+            : context.l10n.groupsDemotedToMember,
         message: isPromote
-            ? '$firstName can now manage this group.'
-            : '$firstName can no longer manage this group.',
+            ? context.l10n.groupsPromotedMessage(firstName)
+            : context.l10n.groupsDemotedMessage(firstName),
         variant: InAppNotificationVariant.success,
       );
     } catch (e) {
       if (!mounted) return;
       InAppNotifier.instance.show(
-        title: 'Could not update role',
+        title: context.l10n.groupsUpdateRoleError,
         message: _friendlyError(e),
         variant: InAppNotificationVariant.warning,
       );
@@ -234,7 +237,7 @@ class _ManageMembersModalState extends State<ManageMembersModal> {
                     const SizedBox(width: 12),
                     Expanded(
                       child: Text(
-                        'Remove $firstName from group?',
+                        context.l10n.groupsRemoveMemberTitle(firstName),
                         style: GoogleFonts.getFont(
                           'Geist',
                           fontSize: 17,
@@ -248,7 +251,7 @@ class _ManageMembersModalState extends State<ManageMembersModal> {
                 ),
                 const SizedBox(height: 10),
                 Text(
-                  "They'll lose access to everyone's location in this group.",
+                  context.l10n.groupsRemoveMemberBody,
                   style: GoogleFonts.getFont(
                     'Geist',
                     fontSize: 13,
@@ -261,7 +264,7 @@ class _ManageMembersModalState extends State<ManageMembersModal> {
                   children: [
                     Expanded(
                       child: GridButton(
-                        label: 'Cancel',
+                        label: context.l10n.commonCancel,
                         style: GridButtonStyle.secondary,
                         onPressed: () =>
                             Navigator.of(dialogContext).pop(false),
@@ -270,7 +273,7 @@ class _ManageMembersModalState extends State<ManageMembersModal> {
                     const SizedBox(width: 10),
                     Expanded(
                       child: GridButton(
-                        label: 'Remove',
+                        label: context.l10n.commonRemove,
                         style: GridButtonStyle.danger,
                         onPressed: () =>
                             Navigator.of(dialogContext).pop(true),
@@ -294,9 +297,8 @@ class _ManageMembersModalState extends State<ManageMembersModal> {
         mainAxisSize: MainAxisSize.min,
         children: [
           GridSheetHeader(
-            title: 'Manage members',
-            subtitle:
-                '$memberCount member${memberCount == 1 ? '' : 's'}',
+            title: context.l10n.groupsManageMembers,
+            subtitle: context.l10n.groupsMemberCount(memberCount),
           ),
           SizedBox(
             height: MediaQuery.of(context).size.height * 0.6,
@@ -305,7 +307,7 @@ class _ManageMembersModalState extends State<ManageMembersModal> {
                     child: Padding(
                       padding: const EdgeInsets.all(20),
                       child: Text(
-                        'No members to manage.',
+                        context.l10n.groupsNoMembersToManage,
                         style: GoogleFonts.getFont(
                           'Geist',
                           fontSize: 13.5,
@@ -335,7 +337,7 @@ class _ManageMembersModalState extends State<ManageMembersModal> {
     final isAdmin = m.powerLevel >= 100;
 
     return Container(
-      padding: const EdgeInsets.fromLTRB(10, 10, 8, 10),
+      padding: const EdgeInsetsDirectional.fromSTEB(10, 10, 8, 10),
       decoration: BoxDecoration(
         color: context.gridColors.surface,
         borderRadius: BorderRadius.circular(GridTokens.rMd),
@@ -368,7 +370,7 @@ class _ManageMembersModalState extends State<ManageMembersModal> {
                     if (isSelf) ...[
                       const SizedBox(width: 6),
                       Text(
-                        '(You)',
+                        context.l10n.groupsYouSuffix,
                         style: GoogleFonts.getFont(
                           'Geist',
                           fontSize: 12,
@@ -411,15 +413,15 @@ class _ManageMembersModalState extends State<ManageMembersModal> {
     if (pl >= 100) {
       fg = c.amber;
       bg = c.amberSoft;
-      label = 'Admin';
+      label = context.l10n.groupsRoleAdmin;
     } else if (pl >= 50) {
       fg = c.mint;
       bg = c.mintSoft;
-      label = 'Moderator';
+      label = context.l10n.groupsRoleModerator;
     } else {
       fg = c.text2;
       bg = c.surface2;
-      label = 'Member';
+      label = context.l10n.groupsRoleMember;
     }
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
@@ -438,7 +440,7 @@ class _ManageMembersModalState extends State<ManageMembersModal> {
     bool canKickThis,
   ) {
     return PopupMenuButton<String>(
-      tooltip: 'Member actions',
+      tooltip: context.l10n.groupsMemberActions,
       icon: Icon(
         Icons.more_vert_rounded,
         size: 20,
@@ -477,7 +479,9 @@ class _ManageMembersModalState extends State<ManageMembersModal> {
                 ),
                 const SizedBox(width: 10),
                 Text(
-                  isAdmin ? 'Demote to member' : 'Promote to admin',
+                  isAdmin
+                      ? context.l10n.groupsDemoteToMember
+                      : context.l10n.groupsPromoteToAdmin,
                   style: GoogleFonts.getFont(
                     'Geist',
                     fontSize: 13.5,
@@ -499,7 +503,7 @@ class _ManageMembersModalState extends State<ManageMembersModal> {
                 ),
                 const SizedBox(width: 10),
                 Text(
-                  'Remove from group',
+                  context.l10n.groupsRemoveFromGroup,
                   style: GoogleFonts.getFont(
                     'Geist',
                     fontSize: 13.5,

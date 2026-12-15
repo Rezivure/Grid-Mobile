@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:grid_frontend/l10n/l10n.dart';
 
 import 'package:grid_frontend/styles/tokens.dart';
 import 'package:grid_frontend/styles/grid_colors.dart';
@@ -79,7 +80,7 @@ class _InvitesSubscreenState extends State<InvitesSubscreen> {
                       ),
                       const SizedBox(height: 16),
                       Text(
-                        'Inbox is quiet.',
+                        context.l10n.invitesInboxQuiet,
                         style: TextStyle(
                           fontFamily: GridTokens.fontUi,
                           fontSize: 18,
@@ -90,7 +91,7 @@ class _InvitesSubscreenState extends State<InvitesSubscreen> {
                       ),
                       const SizedBox(height: 6),
                       Text(
-                        'New friend requests and group invites land here first.',
+                        context.l10n.invitesInboxQuietBody,
                         textAlign: TextAlign.center,
                         style: TextStyle(
                           fontFamily: GridTokens.fontUi,
@@ -166,7 +167,7 @@ void _routeInviteTap({
     );
   } else {
     int expiration = -1;
-    String groupName = 'Unnamed Group';
+    String groupName = context.l10n.invitesUnnamedGroup;
     final parts = roomName.split(':');
     if (parts.length > 3) {
       expiration = int.tryParse(parts[2]) ?? -1;
@@ -234,7 +235,7 @@ Widget _buildInvitesList({
   final children = <Widget>[];
 
   if (directInvites.isNotEmpty) {
-    children.add(const GridSectionHeader(text: 'FROM PEOPLE'));
+    children.add(GridSectionHeader(text: context.l10n.invitesSectionFromPeople));
     for (final invite in directInvites) {
       children.add(Padding(
         padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
@@ -261,7 +262,7 @@ Widget _buildInvitesList({
   }
 
   if (groupInvites.isNotEmpty) {
-    children.add(const GridSectionHeader(text: 'GROUP INVITES'));
+    children.add(GridSectionHeader(text: context.l10n.invitesSectionGroupInvites));
     for (final invite in groupInvites) {
       children.add(Padding(
         padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
@@ -288,7 +289,7 @@ Widget _buildInvitesList({
   }
 
   if (expiredGroupInvites.isNotEmpty) {
-    children.add(const GridSectionHeader(text: 'EXPIRED'));
+    children.add(GridSectionHeader(text: context.l10n.invitesSectionExpired));
     for (final invite in expiredGroupInvites) {
       final roomId = (invite['roomId'] as String?) ?? 'Unknown';
       children.add(Padding(
@@ -296,17 +297,18 @@ Widget _buildInvitesList({
         child: _ExpiredInviteCard(
           invite: invite,
           onRemove: () async {
+            final l10n = context.l10n;
             final ok = await roomService.leaveRoom(roomId);
             if (ok) {
               InAppNotifier.instance.show(
-                title: 'Expired invite removed',
-                message: 'It will no longer appear in your invites.',
+                title: l10n.invitesExpiredRemoved,
+                message: l10n.invitesExpiredRemovedMessage,
                 variant: InAppNotificationVariant.success,
               );
             } else {
               InAppNotifier.instance.show(
-                title: 'Could not remove invite',
-                message: 'Try again.',
+                title: l10n.invitesRemoveFailed,
+                message: l10n.invitesTryAgain,
                 variant: InAppNotificationVariant.error,
               );
             }
@@ -373,7 +375,7 @@ class _InvitesModalState extends State<InvitesModal> {
           } else {
             // Extract group name and expiration
             int expiration = -1;
-            String groupName = 'Unnamed Group';
+            String groupName = context.l10n.invitesUnnamedGroup;
             final parts = roomName.split(':');
             if (parts.length > 3) {
               expiration = int.tryParse(parts[2]) ?? -1;
@@ -435,7 +437,7 @@ class _InvitesModalState extends State<InvitesModal> {
                 crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
                   Text(
-                    'Invites',
+                    context.l10n.invitesTitle,
                     style: TextStyle(
                       fontFamily: GridTokens.fontUi,
                       fontSize: 20,
@@ -447,7 +449,7 @@ class _InvitesModalState extends State<InvitesModal> {
                   if (invites.isNotEmpty) ...[
                     const SizedBox(height: 4),
                     GridMono(
-                      '${invites.length} pending',
+                      context.l10n.invitesPendingCount(invites.length),
                       color: context.gridColors.text3,
                       size: 11,
                       letterSpacing: 0.08,
@@ -481,7 +483,7 @@ class _InvitesModalState extends State<InvitesModal> {
                             ),
                             const SizedBox(height: 20),
                             Text(
-                              'Inbox is quiet.',
+                              context.l10n.invitesInboxQuiet,
                               style: TextStyle(
                                 fontSize: 22,
                                 fontWeight: FontWeight.w600,
@@ -491,7 +493,7 @@ class _InvitesModalState extends State<InvitesModal> {
                             ),
                             const SizedBox(height: 8),
                             Text(
-                              'When someone wants to share their location with you, it\'ll land here first. You decide what happens next.',
+                              context.l10n.invitesInboxQuietBodyLong,
                               style: TextStyle(
                                 fontSize: 14,
                                 height: 1.5,
@@ -514,7 +516,7 @@ class _InvitesModalState extends State<InvitesModal> {
             Padding(
               padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
               child: GridButton(
-                label: 'Close',
+                label: context.l10n.commonClose,
                 style: GridButtonStyle.secondary,
                 onPressed: () => Navigator.of(context).pop(),
               ),
@@ -572,7 +574,7 @@ class _InvitesModalState extends State<InvitesModal> {
     final children = <Widget>[];
 
     if (directInvites.isNotEmpty) {
-      children.add(const GridSectionHeader(text: 'FROM PEOPLE'));
+      children.add(GridSectionHeader(text: context.l10n.invitesSectionFromPeople));
       for (final invite in directInvites) {
         children.add(
           Padding(
@@ -601,7 +603,7 @@ class _InvitesModalState extends State<InvitesModal> {
     }
 
     if (groupInvites.isNotEmpty) {
-      children.add(const GridSectionHeader(text: 'GROUP INVITES'));
+      children.add(GridSectionHeader(text: context.l10n.invitesSectionGroupInvites));
       for (final invite in groupInvites) {
         children.add(
           Padding(
@@ -630,7 +632,7 @@ class _InvitesModalState extends State<InvitesModal> {
     }
 
     if (expiredGroupInvites.isNotEmpty) {
-      children.add(const GridSectionHeader(text: 'EXPIRED'));
+      children.add(GridSectionHeader(text: context.l10n.invitesSectionExpired));
       for (final invite in expiredGroupInvites) {
         final roomId = (invite['roomId'] as String?) ?? 'Unknown';
         children.add(
@@ -655,18 +657,19 @@ class _InvitesModalState extends State<InvitesModal> {
     BuildContext context,
     String roomId,
   ) async {
+    final l10n = context.l10n;
     final ok = await widget.roomService.leaveRoom(roomId);
     if (!mounted) return;
     if (ok) {
       InAppNotifier.instance.show(
-        title: 'Expired invite removed',
-        message: 'It will no longer appear in your invites.',
+        title: l10n.invitesExpiredRemoved,
+        message: l10n.invitesExpiredRemovedMessage,
         variant: InAppNotificationVariant.success,
       );
     } else {
       InAppNotifier.instance.show(
-        title: 'Could not remove invite',
-        message: 'Try again.',
+        title: l10n.invitesRemoveFailed,
+        message: l10n.invitesTryAgain,
         variant: InAppNotificationVariant.error,
       );
     }
@@ -698,7 +701,7 @@ class _PersonInviteCard extends StatelessWidget {
     final handle = localpart(inviterId);
     // Use the localpart as a friendly display name when no profile is known.
     final displayName = handle.isEmpty
-        ? 'Unknown'
+        ? context.l10n.commonUnknown
         : (handle[0].toUpperCase() + handle.substring(1));
 
     return _InviteShell(
@@ -742,7 +745,7 @@ class _PersonInviteCard extends StatelessWidget {
           ),
           const SizedBox(height: 12),
           Text(
-            'Wants to share location with you',
+            context.l10n.invitesWantsToShare,
             style: TextStyle(
               fontFamily: GridTokens.fontUi,
               fontSize: 13,
@@ -755,7 +758,7 @@ class _PersonInviteCard extends StatelessWidget {
             children: [
               Expanded(
                 child: GridButton(
-                  label: 'Accept',
+                  label: context.l10n.commonAccept,
                   icon: Icons.check_rounded,
                   height: 44,
                   onPressed: onAccept,
@@ -764,7 +767,7 @@ class _PersonInviteCard extends StatelessWidget {
               const SizedBox(width: 10),
               Expanded(
                 child: GridButton(
-                  label: 'Decline',
+                  label: context.l10n.commonDecline,
                   style: GridButtonStyle.secondary,
                   height: 44,
                   onPressed: onDecline,
@@ -797,10 +800,10 @@ class _GroupInviteCard extends StatelessWidget {
     final roomName = (invite['roomName'] as String?) ?? 'Unnamed Room';
     final inviterHandle = localpart(inviterId);
     final inviterDisplay = inviterHandle.isEmpty
-        ? 'Someone'
+        ? context.l10n.invitesSomeone
         : (inviterHandle[0].toUpperCase() + inviterHandle.substring(1));
 
-    String groupName = 'Unnamed Group';
+    String groupName = context.l10n.invitesUnnamedGroup;
     int expiration = -1;
     final parts = roomName.split(':');
     if (parts.length > 3) {
@@ -810,7 +813,7 @@ class _GroupInviteCard extends StatelessWidget {
       groupName = roomName;
     }
 
-    final expiry = _formatExpiry(expiration);
+    final expiry = _formatExpiry(context.l10n, expiration);
 
     return _InviteShell(
       featured: featured,
@@ -840,7 +843,7 @@ class _GroupInviteCard extends StatelessWidget {
                     ),
                     const SizedBox(height: 2),
                     Text(
-                      '$inviterDisplay invited you',
+                      context.l10n.invitesInvitedYou(inviterDisplay),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
@@ -864,7 +867,9 @@ class _GroupInviteCard extends StatelessWidget {
               ),
               const SizedBox(width: 6),
               GridMono(
-                expiration <= 0 ? 'permanent invite' : 'auto-ends in $expiry',
+                expiration <= 0
+                    ? context.l10n.invitesPermanentInvite
+                    : expiry,
                 uppercase: false,
                 size: 11,
                 letterSpacing: 0.04,
@@ -877,7 +882,7 @@ class _GroupInviteCard extends StatelessWidget {
             children: [
               Expanded(
                 child: GridButton(
-                  label: 'Join group',
+                  label: context.l10n.invitesJoinGroup,
                   icon: Icons.group_add_rounded,
                   height: 44,
                   onPressed: onJoin,
@@ -886,7 +891,7 @@ class _GroupInviteCard extends StatelessWidget {
               const SizedBox(width: 10),
               Expanded(
                 child: GridButton(
-                  label: 'Dismiss',
+                  label: context.l10n.invitesDismiss,
                   style: GridButtonStyle.secondary,
                   height: 44,
                   onPressed: onDismiss,
@@ -899,19 +904,21 @@ class _GroupInviteCard extends StatelessWidget {
     );
   }
 
-  static String _formatExpiry(int expiration) {
-    if (expiration <= 0) return 'permanent'; // 0 = never (groups), -1 = legacy
+  /// Full "auto-ends in …" line for a group invite's expiry.
+  static String _formatExpiry(AppLocalizations l10n, int expiration) {
+    // 0 = never (groups), -1 = legacy
+    if (expiration <= 0) return l10n.invitesPermanentInvite;
 
     final now = DateTime.now().millisecondsSinceEpoch ~/ 1000;
     final diff = expiration - now;
-    if (diff <= 0) return 'expired';
+    if (diff <= 0) return l10n.invitesExpiredLower;
     final minutes = (diff / 60).round();
     final hours = (minutes / 60).round();
     final days = (hours / 24).round();
-    if (days > 0) return '$days day${days > 1 ? 's' : ''}';
-    if (hours > 0) return '$hours hour${hours > 1 ? 's' : ''}';
-    if (minutes > 0) return '$minutes min';
-    return 'a few seconds';
+    if (days > 0) return l10n.invitesAutoEndsInDays(days);
+    if (hours > 0) return l10n.invitesAutoEndsInHours(hours);
+    if (minutes > 0) return l10n.invitesAutoEndsInMinutes(minutes);
+    return l10n.invitesAutoEndsInFewSeconds;
   }
 }
 
@@ -965,10 +972,10 @@ class _ExpiredInviteCard extends StatelessWidget {
     final roomName = (invite['roomName'] as String?) ?? 'Unnamed Room';
     final inviterHandle = localpart(inviterId);
     final inviterDisplay = inviterHandle.isEmpty
-        ? 'Someone'
+        ? context.l10n.invitesSomeone
         : (inviterHandle[0].toUpperCase() + inviterHandle.substring(1));
 
-    String groupName = 'Unnamed Group';
+    String groupName = context.l10n.invitesUnnamedGroup;
     final parts = roomName.split(':');
     if (parts.length > 3) {
       groupName = parts[3];
@@ -1004,7 +1011,7 @@ class _ExpiredInviteCard extends StatelessWidget {
                     ),
                     const SizedBox(height: 2),
                     Text(
-                      '$inviterDisplay invited you',
+                      context.l10n.invitesInvitedYou(inviterDisplay),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
@@ -1030,7 +1037,7 @@ class _ExpiredInviteCard extends StatelessWidget {
               ),
               const SizedBox(width: 6),
               GridMono(
-                'expired',
+                context.l10n.invitesExpiredLower,
                 uppercase: false,
                 size: 11,
                 letterSpacing: 0.04,
@@ -1102,8 +1109,8 @@ class _StackedAvatars extends StatelessWidget {
         clipBehavior: Clip.none,
         children: [
           for (int i = 0; i < visible.length; i++)
-            Positioned(
-              left: i * (tile - _overlap),
+            PositionedDirectional(
+              start: i * (tile - _overlap),
               top: 0,
               child: GridAvatar(
                 name: visible[i],

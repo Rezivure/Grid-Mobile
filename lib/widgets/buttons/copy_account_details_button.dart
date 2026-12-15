@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:grid_frontend/l10n/l10n.dart';
 import 'package:grid_frontend/widgets/grid/grid_button.dart';
 
 class CopyAccountDetailsButton extends StatelessWidget {
@@ -10,7 +11,7 @@ class CopyAccountDetailsButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return GridButton(
-      label: copied ? 'Copied' : 'Copy account details',
+      label: copied ? context.l10n.contactsCopied : context.l10n.contactsCopyAccountDetails,
       onPressed: onPressed,
       style: GridButtonStyle.primary,
       icon: copied ? Icons.check : Icons.copy,

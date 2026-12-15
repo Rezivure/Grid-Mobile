@@ -1,4 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'dart:ui';
+
+import 'package:grid_frontend/services/locale_controller.dart';
 import 'package:grid_frontend/services/units_controller.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -73,6 +76,19 @@ void main() {
       expect(notified, 1);
       final prefs = await SharedPreferences.getInstance();
       expect(prefs.getString('speed_unit'), 'mps');
+    });
+  });
+
+  group('formatSpeed in the app language', () {
+    setUp(() => SharedPreferences.setMockInitialValues({}));
+    tearDown(() => LocaleController.instance.setLocale(null));
+
+    test('uses the language\'s unit symbol and decimal mark', () async {
+      TestWidgetsFlutterBinding.ensureInitialized();
+      await LocaleController.instance.setLocale(const Locale('ru'));
+      expect(formatSpeed(13.9, SpeedUnit.kmh), '50 км/ч');
+      await LocaleController.instance.setLocale(const Locale('de'));
+      expect(formatSpeed(1.4, SpeedUnit.mps), '1,4 m/s');
     });
   });
 }

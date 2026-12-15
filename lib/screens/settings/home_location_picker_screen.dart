@@ -9,6 +9,7 @@ import 'package:latlong2/latlong.dart' as ll;
 import 'package:maplibre_gl/maplibre_gl.dart' as ml;
 import 'package:provider/provider.dart';
 
+import '../../l10n/l10n.dart';
 import '../../services/location_manager.dart';
 import '../../styles/tokens.dart';
 import '../../styles/grid_colors.dart';
@@ -255,9 +256,9 @@ class _HomeLocationPickerScreenState extends State<HomeLocationPickerScreen>
         centerTitle: true,
         leadingWidth: 64,
         leading: Padding(
-          padding: const EdgeInsets.only(left: 12),
+          padding: const EdgeInsetsDirectional.only(start: 12),
           child: Align(
-            alignment: Alignment.centerLeft,
+            alignment: AlignmentDirectional.centerStart,
             child: GridNavIconButton(
               icon: Icons.arrow_back_ios_new_rounded,
               onPressed: () => Navigator.of(context).maybePop(),
@@ -265,7 +266,7 @@ class _HomeLocationPickerScreenState extends State<HomeLocationPickerScreen>
           ),
         ),
         title: Text(
-          'Set home location',
+          context.l10n.settingsHomeTitle,
           style: GoogleFonts.getFont(
             'Geist',
             color: context.gridColors.text,
@@ -395,10 +396,10 @@ class _HomeLocationPickerScreenState extends State<HomeLocationPickerScreen>
           ),
 
           // Helper caption near the top.
-          Positioned(
+          PositionedDirectional(
             top: MediaQuery.of(context).padding.top + 72,
-            left: 24,
-            right: 24,
+            start: 24,
+            end: 24,
             child: IgnorePointer(
               child: Center(
                 child: Container(
@@ -414,7 +415,7 @@ class _HomeLocationPickerScreenState extends State<HomeLocationPickerScreen>
                         Border.all(color: context.gridColors.hairlineStrong),
                   ),
                   child: Text(
-                    'Pan the map until the pin sits over your home.',
+                    context.l10n.settingsHomePanHint,
                     textAlign: TextAlign.center,
                     style: GoogleFonts.getFont(
                       'Geist',
@@ -430,16 +431,16 @@ class _HomeLocationPickerScreenState extends State<HomeLocationPickerScreen>
           ),
 
           // Back to the own position, for when the automatic jump found none.
-          Positioned(
+          PositionedDirectional(
             top: MediaQuery.of(context).padding.top + 132,
-            right: 16,
+            end: 16,
             child: Material(
               color: context.gridColors.surface.withOpacity(0.92),
               shape: CircleBorder(
                 side: BorderSide(color: context.gridColors.hairlineStrong),
               ),
               child: IconButton(
-                tooltip: 'My location',
+                tooltip: context.l10n.settingsHomeMyLocation,
                 icon: Icon(Icons.my_location, color: context.gridColors.text),
                 onPressed: () {
                   setState(() => _isInteracting = false);
@@ -480,7 +481,7 @@ class _HomeLocationPickerScreenState extends State<HomeLocationPickerScreen>
                           ),
                           const SizedBox(width: 8),
                           Text(
-                            'Geofence radius',
+                            context.l10n.settingsHomeGeofenceRadius,
                             style: GoogleFonts.getFont(
                               'Geist',
                               color: context.gridColors.text,
@@ -491,7 +492,7 @@ class _HomeLocationPickerScreenState extends State<HomeLocationPickerScreen>
                           ),
                           const Spacer(),
                           GridMono(
-                            '${_radiusMeters.round()} M',
+                            context.l10n.settingsHomeRadiusMeters(_radiusMeters.round()),
                             size: 11,
                             letterSpacing: 0.08,
                             color: context.gridColors.mint,
@@ -526,8 +527,9 @@ class _HomeLocationPickerScreenState extends State<HomeLocationPickerScreen>
                       ),
                       const SizedBox(height: 8),
                       GridButton(
-                        label:
-                            _confirming ? 'Saving…' : 'Confirm home location',
+                        label: _confirming
+                            ? context.l10n.settingsHomeSaving
+                            : context.l10n.settingsHomeConfirm,
                         icon: Icons.check_rounded,
                         onPressed: _confirming ? null : _confirm,
                       ),

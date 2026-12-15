@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import 'package:grid_frontend/l10n/l10n.dart';
 import 'package:grid_frontend/screens/map/grid_map_style.dart';
 import 'package:grid_frontend/styles/grid_colors.dart';
 import 'package:grid_frontend/widgets/grid/grid_button.dart';
@@ -121,7 +122,7 @@ class _LoginScreenState extends State<LoginScreen> with TickerProviderStateMixin
     } catch (e) {
       setState(() {
         _isLoading = false;
-        _errorMessage = 'Login failed: ${e.toString()}';
+        _errorMessage = context.l10n.onboardingLoginFailed(e.toString());
       });
     }
   }
@@ -153,7 +154,7 @@ class _LoginScreenState extends State<LoginScreen> with TickerProviderStateMixin
               ),
               const SizedBox(width: 12),
               Text(
-                'Important Notice',
+                context.l10n.onboardingImportantNotice,
                 style: theme.textTheme.titleLarge?.copyWith(
                   fontWeight: FontWeight.w600,
                 ),
@@ -167,7 +168,7 @@ class _LoginScreenState extends State<LoginScreen> with TickerProviderStateMixin
               borderRadius: BorderRadius.circular(12),
             ),
             child: Text(
-              'If you use a homeserver that is also connected to other apps (like chat clients), your chat history could be wiped. Grid works best with a dedicated homeserver—don\'t mix and match.',
+              context.l10n.onboardingCustomServerWarning,
               style: theme.textTheme.bodyMedium?.copyWith(
                 height: 1.4,
               ),
@@ -180,7 +181,7 @@ class _LoginScreenState extends State<LoginScreen> with TickerProviderStateMixin
                 foregroundColor: colorScheme.onSurface.withOpacity(0.7),
               ),
               child: Text(
-                'Cancel',
+                context.l10n.commonCancel,
                 style: TextStyle(fontWeight: FontWeight.w500),
               ),
             ),
@@ -194,7 +195,7 @@ class _LoginScreenState extends State<LoginScreen> with TickerProviderStateMixin
                 ),
               ),
               child: Text(
-                'I Understand, Continue',
+                context.l10n.onboardingIUnderstandContinue,
                 style: TextStyle(fontWeight: FontWeight.w600),
               ),
             ),
@@ -304,7 +305,7 @@ class _LoginScreenState extends State<LoginScreen> with TickerProviderStateMixin
               ),
               const SizedBox(width: 6),
               Text(
-                active ? 'Custom map source' : 'Custom map source?',
+                active ? context.l10n.onboardingCustomMapSource : context.l10n.onboardingCustomMapSourceQuestion,
                 style: TextStyle(
                   fontSize: 11,
                   fontWeight: FontWeight.w500,
@@ -360,7 +361,7 @@ class _LoginScreenState extends State<LoginScreen> with TickerProviderStateMixin
               ),
               const SizedBox(width: 12),
               Text(
-                'Maps Configuration',
+                context.l10n.onboardingMapsConfiguration,
                 style: theme.textTheme.titleMedium?.copyWith(
                   fontWeight: FontWeight.w600,
                   color: colorScheme.onSurface,
@@ -418,7 +419,7 @@ class _LoginScreenState extends State<LoginScreen> with TickerProviderStateMixin
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'Grid Maps',
+                          context.l10n.onboardingGridMaps,
                           style: TextStyle(
                             fontSize: 16,
                             fontWeight: FontWeight.w600,
@@ -426,7 +427,7 @@ class _LoginScreenState extends State<LoginScreen> with TickerProviderStateMixin
                           ),
                         ),
                         Text(
-                          'Use official Grid hosted map tiles',
+                          context.l10n.onboardingGridMapsDescription,
                           style: TextStyle(
                             fontSize: 12,
                             color: colorScheme.onSurface.withOpacity(0.6),
@@ -490,7 +491,7 @@ class _LoginScreenState extends State<LoginScreen> with TickerProviderStateMixin
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'Custom Maps',
+                          context.l10n.onboardingCustomMaps,
                           style: TextStyle(
                             fontSize: 16,
                             fontWeight: FontWeight.w600,
@@ -498,7 +499,7 @@ class _LoginScreenState extends State<LoginScreen> with TickerProviderStateMixin
                           ),
                         ),
                         Text(
-                          'Use your own .pmtiles map source',
+                          context.l10n.onboardingCustomMapsDescription,
                           style: TextStyle(
                             fontSize: 12,
                             color: colorScheme.onSurface.withOpacity(0.6),
@@ -571,7 +572,7 @@ class _LoginScreenState extends State<LoginScreen> with TickerProviderStateMixin
         elevation: 0,
         centerTitle: true,
         title: Text(
-          'Custom Server',
+          context.l10n.onboardingCustomServer,
           style: TextStyle(
             color: colorScheme.onSurface,
             fontWeight: FontWeight.w600,
@@ -602,7 +603,7 @@ class _LoginScreenState extends State<LoginScreen> with TickerProviderStateMixin
                       borderRadius: BorderRadius.circular(16),
                     ),
                     child: Text(
-                      'ADVANCED LOGIN',
+                      context.l10n.onboardingAdvancedLogin,
                       style: TextStyle(
                         fontSize: 11,
                         fontWeight: FontWeight.w600,
@@ -615,7 +616,7 @@ class _LoginScreenState extends State<LoginScreen> with TickerProviderStateMixin
                   const SizedBox(height: 16),
                   
                   Text(
-                    'Connect to Custom Server',
+                    context.l10n.onboardingConnectToCustomServer,
                     style: theme.textTheme.headlineMedium?.copyWith(
                       fontWeight: FontWeight.w700,
                       color: colorScheme.onSurface,
@@ -626,7 +627,7 @@ class _LoginScreenState extends State<LoginScreen> with TickerProviderStateMixin
                   const SizedBox(height: 8),
                   
                   Text(
-                    'Sign in to your own Matrix homeserver with custom configuration',
+                    context.l10n.onboardingConnectToCustomServerSubtitle,
                     style: theme.textTheme.bodyLarge?.copyWith(
                       color: colorScheme.onSurface.withOpacity(0.7),
                       height: 1.4,
@@ -674,7 +675,7 @@ class _LoginScreenState extends State<LoginScreen> with TickerProviderStateMixin
                   // Server URL
                   _buildModernTextField(
                     controller: _homeserverController,
-                    label: 'Homeserver URL',
+                    label: context.l10n.onboardingHomeserverUrl,
                     hint: 'matrix.example.com',
                     icon: Icons.dns_outlined,
                   ),
@@ -685,7 +686,7 @@ class _LoginScreenState extends State<LoginScreen> with TickerProviderStateMixin
                   Padding(
                     padding: const EdgeInsets.only(top: 6),
                     child: Align(
-                      alignment: Alignment.centerRight,
+                      alignment: AlignmentDirectional.centerEnd,
                       child: _buildMapsIconButton(colorScheme),
                     ),
                   ),
@@ -696,7 +697,7 @@ class _LoginScreenState extends State<LoginScreen> with TickerProviderStateMixin
                   if (!_useDefaultMapsUrl) ...[
                     _buildModernTextField(
                       controller: _mapsUrlController,
-                      label: 'Custom Maps URL',
+                      label: context.l10n.onboardingCustomMapsUrl,
                       hint: 'https://example.com/maps.pmtiles',
                       icon: Icons.map_outlined,
                     ),
@@ -706,8 +707,8 @@ class _LoginScreenState extends State<LoginScreen> with TickerProviderStateMixin
                   // Handle
                   _buildModernTextField(
                     controller: _usernameController,
-                    label: 'Handle',
-                    hint: 'Enter your handle',
+                    label: context.l10n.onboardingHandleLabel,
+                    hint: context.l10n.onboardingHandleHint,
                     icon: Icons.person_outline,
                   ),
                   
@@ -716,8 +717,8 @@ class _LoginScreenState extends State<LoginScreen> with TickerProviderStateMixin
                   // Password
                   _buildModernTextField(
                     controller: _passwordController,
-                    label: 'Password',
-                    hint: 'Enter your password',
+                    label: context.l10n.onboardingPasswordLabel,
+                    hint: context.l10n.onboardingPasswordHint,
                     icon: Icons.lock_outline,
                     obscureText: _obscurePassword,
                     suffixIcon: IconButton(
@@ -737,7 +738,7 @@ class _LoginScreenState extends State<LoginScreen> with TickerProviderStateMixin
                   
                   // Login Button
                   _buildModernButton(
-                    text: 'Sign In',
+                    text: context.l10n.onboardingSignIn,
                     onPressed: () async {
                       final confirmed = await _showLoginWarningDialog();
                       if (confirmed) {
@@ -753,7 +754,7 @@ class _LoginScreenState extends State<LoginScreen> with TickerProviderStateMixin
                   
                   // Sign Up Button
                   _buildModernButton(
-                    text: 'Don\'t have an account? Sign Up',
+                    text: context.l10n.onboardingNoAccountSignUp,
                     onPressed: () {
                       String mapsUrl;
                       if (_useDefaultMapsUrl) {

@@ -14,6 +14,8 @@ import 'package:grid_frontend/styles/tokens.dart';
 import 'package:grid_frontend/styles/grid_colors.dart';
 import 'package:grid_frontend/widgets/grid/grid_button.dart';
 import 'package:grid_frontend/widgets/grid/grid_mono.dart';
+import 'package:grid_frontend/widgets/icon_selection_wheel.dart' show IconType;
+import 'package:grid_frontend/l10n/l10n.dart';
 
 /// Floating glass card shown when "Details" is tapped from the icon action
 /// wheel. Matches the user info bubble pattern (spec §5.25): identity row,
@@ -54,12 +56,21 @@ class _MapIconInfoBubbleState extends State<MapIconInfoBubble> {
   @override
   void initState() {
     super.initState();
-    final fallback = widget.icon.iconData.isEmpty
-        ? 'Pin'
-        : '${widget.icon.iconData.substring(0, 1).toUpperCase()}${widget.icon.iconData.substring(1)}';
+    final fallback = _defaultIconName(widget.icon.iconData);
     _nameController = TextEditingController(text: widget.icon.name ?? fallback);
     _descriptionController =
         TextEditingController(text: widget.icon.description ?? '');
+  }
+
+  /// Default display name for an unnamed icon: the translated icon kind,
+  /// or the capitalised raw type for kinds this build doesn't know.
+  static String _defaultIconName(String iconData) {
+    final l10n = L10n.current;
+    if (iconData.isEmpty) return l10n.iconsTypeName('pin');
+    if (IconType.values.any((t) => t.name == iconData)) {
+      return l10n.iconsTypeName(iconData);
+    }
+    return '${iconData.substring(0, 1).toUpperCase()}${iconData.substring(1)}';
   }
 
   @override
@@ -148,7 +159,7 @@ class _MapIconInfoBubbleState extends State<MapIconInfoBubble> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              'Delete icon',
+                              context.l10n.iconsDeleteTitle,
                               style: GoogleFonts.getFont(
                                 'Geist',
                                 fontSize: 18,
@@ -159,7 +170,7 @@ class _MapIconInfoBubbleState extends State<MapIconInfoBubble> {
                             ),
                             const SizedBox(height: 2),
                             Text(
-                              "This can't be undone.",
+                              context.l10n.iconsCannotBeUndone,
                               style: GoogleFonts.getFont(
                                 'Geist',
                                 fontSize: 13,
@@ -176,7 +187,7 @@ class _MapIconInfoBubbleState extends State<MapIconInfoBubble> {
                 Padding(
                   padding: const EdgeInsets.fromLTRB(20, 18, 20, 0),
                   child: Text(
-                    'This icon will be permanently removed from the map.',
+                    context.l10n.iconsDeleteBody,
                     style: GoogleFonts.getFont(
                       'Geist',
                       fontSize: 14,
@@ -192,7 +203,7 @@ class _MapIconInfoBubbleState extends State<MapIconInfoBubble> {
                     children: [
                       Expanded(
                         child: GridButton(
-                          label: 'Cancel',
+                          label: context.l10n.commonCancel,
                           style: GridButtonStyle.secondary,
                           onPressed: () => Navigator.of(context).pop(false),
                         ),
@@ -200,7 +211,7 @@ class _MapIconInfoBubbleState extends State<MapIconInfoBubble> {
                       const SizedBox(width: 12),
                       Expanded(
                         child: GridButton(
-                          label: 'Delete',
+                          label: context.l10n.commonDelete,
                           style: GridButtonStyle.danger,
                           onPressed: () => Navigator.of(context).pop(true),
                         ),
@@ -227,25 +238,32 @@ class _MapIconInfoBubbleState extends State<MapIconInfoBubble> {
     Clipboard.setData(ClipboardData(text: coordinates));
 
     InAppNotifier.instance.show(
-      title: 'Coordinates copied',
-      message: 'Paste them into your maps app to navigate.',
+      title: context.l10n.iconsCoordinatesCopiedTitle,
+      message: context.l10n.iconsCoordinatesCopiedMessage,
       variant: InAppNotificationVariant.success,
       duration: const Duration(seconds: 2),
     );
   }
 
-  String _formatCoordinates(LatLng p) {
+  String _formatCoordinates(BuildContext context, LatLng p) {
+    final l10n = context.l10n;
     final lat = p.latitude;
     final lng = p.longitude;
-    final latStr = '${lat.abs().toStringAsFixed(4)}° ${lat >= 0 ? 'N' : 'S'}';
-    final lngStr = '${lng.abs().toStringAsFixed(4)}° ${lng >= 0 ? 'E' : 'W'}';
+    final latAbs = lat.abs().toStringAsFixed(4);
+    final lngAbs = lng.abs().toStringAsFixed(4);
+    final latStr = lat >= 0
+        ? l10n.iconsLatitudeNorth(latAbs)
+        : l10n.iconsLatitudeSouth(latAbs);
+    final lngStr = lng >= 0
+        ? l10n.iconsLongitudeEast(lngAbs)
+        : l10n.iconsLongitudeWest(lngAbs);
     return '$latStr  $lngStr';
   }
 
   @override
   Widget build(BuildContext context) {
     final screenWidth = MediaQuery.of(context).size.width;
-    final dateFormat = DateFormat('MMM d, h:mm a');
+    final dateFormat = DateFormat.MMMd().add_jm();
 
     return Positioned(
       top: 100,
@@ -274,14 +292,14 @@ class _MapIconInfoBubbleState extends State<MapIconInfoBubble> {
                 ],
               ),
               child: Padding(
-                padding: const EdgeInsets.fromLTRB(14, 12, 10, 12),
+                padding: const EdgeInsetsDirectional.fromSTEB(14, 12, 10, 12),
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     _IdentityRow(
                       iconData: _getIconData(widget.icon.iconData),
-                      coordinatesLabel: _formatCoordinates(widget.position),
+                      coordinatesLabel: _formatCoordinates(context, widget.position),
                       onCopyCoordinates: () =>
                           _copyCoordinates(context, widget.position),
                       onClose: widget.onClose,
@@ -382,7 +400,7 @@ class _MapIconInfoBubbleState extends State<MapIconInfoBubble> {
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       Text(
-                        'Open in',
+                        context.l10n.iconsOpenIn,
                         style: GoogleFonts.getFont(
                           'Geist',
                           fontSize: 16,
@@ -410,7 +428,7 @@ class _MapIconInfoBubbleState extends State<MapIconInfoBubble> {
                               horizontal: 16, vertical: 8),
                         ),
                         child: Text(
-                          'Cancel',
+                          context.l10n.commonCancel,
                           style: GoogleFonts.getFont(
                             'Geist',
                             color: context.gridColors.text3,
@@ -467,8 +485,8 @@ class _MapIconInfoBubbleState extends State<MapIconInfoBubble> {
     } catch (e) {
       if (context.mounted) {
         InAppNotifier.instance.show(
-          title: 'Could not open maps application',
-          message: 'Install a maps app, or copy coordinates instead.',
+          title: context.l10n.iconsOpenMapsFailedTitle,
+          message: context.l10n.iconsOpenMapsFailedMessage,
           variant: InAppNotificationVariant.error,
           duration: const Duration(seconds: 2),
         );
@@ -657,7 +675,7 @@ class _MetaRow extends StatelessWidget {
     if (creatorName != null) {
       parts.add(_MonoChip(
         icon: Icons.person_outline_rounded,
-        text: 'BY ${creatorName!.toUpperCase()}',
+        text: context.l10n.iconsCreatedBy(creatorName!.toUpperCase()),
       ));
     }
     parts.add(_MonoChip(
@@ -725,7 +743,7 @@ class _DescriptionCard extends StatelessWidget {
     return AnimatedContainer(
       duration: const Duration(milliseconds: 200),
       curve: Curves.easeOut,
-      padding: const EdgeInsets.fromLTRB(10, 8, 8, 10),
+      padding: const EdgeInsetsDirectional.fromSTEB(10, 8, 8, 10),
       decoration: BoxDecoration(
         color: context.gridColors.surface2,
         borderRadius: BorderRadius.circular(GridTokens.rMd),
@@ -746,7 +764,7 @@ class _DescriptionCard extends StatelessWidget {
               ),
               const SizedBox(width: 6),
               GridMono(
-                'DESCRIPTION',
+                context.l10n.iconsDescriptionHeader,
                 size: 10,
                 color: context.gridColors.text3,
                 letterSpacing: 0.08,
@@ -799,7 +817,7 @@ class _DescriptionCard extends StatelessWidget {
                 isDense: true,
                 contentPadding: const EdgeInsets.symmetric(
                     horizontal: 10, vertical: 8),
-                hintText: 'Add a description…',
+                hintText: context.l10n.iconsDescriptionHint,
                 hintStyle: GoogleFonts.getFont(
                   'Geist',
                   fontSize: 13,
@@ -823,8 +841,8 @@ class _DescriptionCard extends StatelessWidget {
             Text(
               controller.text.isEmpty
                   ? (canEdit
-                      ? 'Tap to add a description…'
-                      : 'No description')
+                      ? context.l10n.iconsDescriptionTapToAdd
+                      : context.l10n.iconsNoDescription)
                   : controller.text,
               style: GoogleFonts.getFont(
                 'Geist',
@@ -863,7 +881,7 @@ class _ActionRow extends StatelessWidget {
         Expanded(
           child: _MiniBtn(
             icon: Icons.near_me_rounded,
-            label: 'Route',
+            label: context.l10n.iconsRoute,
             onTap: onOpenInMaps,
           ),
         ),
@@ -871,7 +889,7 @@ class _ActionRow extends StatelessWidget {
         Expanded(
           child: _MiniBtn(
             icon: Icons.copy_rounded,
-            label: 'Copy',
+            label: context.l10n.commonCopy,
             onTap: onCopy,
           ),
         ),
@@ -880,7 +898,7 @@ class _ActionRow extends StatelessWidget {
           Expanded(
             child: _MiniBtn(
               icon: Icons.delete_outline_rounded,
-              label: 'Delete',
+              label: context.l10n.commonDelete,
               destructive: true,
               onTap: onDelete!,
             ),

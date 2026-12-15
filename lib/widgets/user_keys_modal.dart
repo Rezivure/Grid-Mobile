@@ -2,6 +2,7 @@
 
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:grid_frontend/l10n/l10n.dart';
 import 'package:grid_frontend/services/database_service.dart';
 import 'package:grid_frontend/services/in_app_notifier.dart';
 import 'package:grid_frontend/services/user_service.dart';
@@ -25,6 +26,7 @@ class UserKeysModal extends StatelessWidget {
   }
 
   void approveKeys(BuildContext context) async {
+    final l10n = context.l10n;
     try {
       print("attemping to approve keys for ${this.userId}");
       await userKeysRepository.updateApprovedKeys(this.userId, true);
@@ -33,14 +35,14 @@ class UserKeysModal extends StatelessWidget {
       Navigator.of(context).pop(true);
 
       InAppNotifier.instance.show(
-        title: 'User keys verified',
-        message: 'This contact is who they claim to be.',
+        title: l10n.contactsKeysVerifiedTitle,
+        message: l10n.contactsKeysVerifiedMessage,
         variant: InAppNotificationVariant.success,
       );
     } catch (e) {
       InAppNotifier.instance.show(
-        title: 'Failed to verify user keys',
-        message: 'Please try again.',
+        title: l10n.contactsKeysVerifyFailed,
+        message: l10n.contactsPleaseTryAgain,
         variant: InAppNotificationVariant.error,
       );
     }
@@ -53,7 +55,7 @@ class UserKeysModal extends StatelessWidget {
     final surfaceColor = theme.colorScheme.surface;
 
     return AlertDialog(
-      title: Text('Safety Number'),
+      title: Text(context.l10n.contactsSafetyNumber),
       content: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -67,7 +69,7 @@ class UserKeysModal extends StatelessWidget {
               ),
               SizedBox(width: 8),
               Text(
-                approvedKeys ? 'Keys Verified' : 'Safety Number has Changed',
+                approvedKeys ? context.l10n.contactsKeysVerified : context.l10n.contactsSafetyNumberChanged,
                 style: TextStyle(
                   fontSize: 16,
                   fontWeight: FontWeight.bold,
@@ -79,8 +81,8 @@ class UserKeysModal extends StatelessWidget {
           SizedBox(height: 10),
           Text(
             approvedKeys
-                ? 'This contact\'s keys are verified and trusted for secure communication.'
-                : 'This user’s keys have changed. Please verify their device IDs below. ',
+                ? context.l10n.contactsKeysVerifiedBody
+                : context.l10n.contactsKeysChangedBody,
             style: TextStyle(fontSize: 14),
           ),
           SizedBox(height: 10),
@@ -92,12 +94,12 @@ class UserKeysModal extends StatelessWidget {
                   return CircularProgressIndicator();
                 } else if (snapshot.hasError) {
                   return Text(
-                    'Error loading device keys',
+                    context.l10n.contactsDeviceKeysLoadError,
                     style: TextStyle(color: Colors.red),
                   );
                 } else if (!snapshot.hasData || snapshot.data == null) {
                   return Text(
-                    'No device keys found for this user.',
+                    context.l10n.contactsNoDeviceKeys,
                     style: TextStyle(color: Colors.grey),
                   );
                 } else {
@@ -108,7 +110,7 @@ class UserKeysModal extends StatelessWidget {
                       return Padding(
                         padding: const EdgeInsets.symmetric(vertical: 4.0),
                         child: Text(
-                          'Device ID: $deviceId',
+                          context.l10n.contactsDeviceId(deviceId),
                           style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold),
                         ),
                       );
@@ -126,7 +128,7 @@ class UserKeysModal extends StatelessWidget {
             foregroundColor: Colors.red,
           ),
           onPressed: () => Navigator.of(context).pop(),
-          child: Text('Close'),
+          child: Text(context.l10n.commonClose),
         ),
         if (!approvedKeys)
           ElevatedButton(
@@ -137,7 +139,7 @@ class UserKeysModal extends StatelessWidget {
             onPressed: () {
               approveKeys(context);
             },
-            child: Text('Verify Keys'),
+            child: Text(context.l10n.contactsVerifyKeys),
           ),
       ],
     );

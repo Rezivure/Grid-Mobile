@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:grid_frontend/l10n/l10n.dart';
 import 'package:provider/provider.dart';
 import 'package:grid_frontend/services/backwards_compatibility_service.dart';
 import 'package:grid_frontend/screens/settings/settings_page.dart';
@@ -26,7 +27,7 @@ class MigrationModal extends StatelessWidget {
               ),
               SizedBox(height: 16),
               Text(
-                'Security Upgrade Required',
+                context.l10n.appMigrationTitle,
                 style: TextStyle(
                   fontSize: 20,
                   fontWeight: FontWeight.bold,
@@ -35,7 +36,7 @@ class MigrationModal extends StatelessWidget {
               ),
               SizedBox(height: 16),
               Text(
-                'We\'ve upgraded our security infrastructure to support the latest Android standards.\n\nTo continue using Grid, please re-login. Your contacts and groups are safely stored on the server.',
+                context.l10n.appMigrationBody,
                 style: TextStyle(fontSize: 14),
                 textAlign: TextAlign.center,
               ),
@@ -58,7 +59,7 @@ class MigrationModal extends StatelessWidget {
                     padding: EdgeInsets.symmetric(vertical: 16),
                   ),
                   child: Text(
-                    'Re-login Now',
+                    context.l10n.appMigrationReloginNow,
                     style: TextStyle(fontSize: 16),
                   ),
                 ),

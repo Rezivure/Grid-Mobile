@@ -3,6 +3,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:grid_frontend/styles/grid_colors.dart';
 import 'package:grid_frontend/styles/tokens.dart';
 import 'package:grid_frontend/widgets/grid/grid_button.dart';
+import 'package:grid_frontend/l10n/l10n.dart';
 
 Future<bool> showDeleteIconDialog(BuildContext context) async {
   bool? delete = await showDialog(
@@ -74,7 +75,7 @@ class DeleteIconDialog extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'Delete icon',
+                          context.l10n.iconsDeleteTitle,
                           style: GoogleFonts.getFont(
                             'Geist',
                             fontSize: 18,
@@ -85,7 +86,7 @@ class DeleteIconDialog extends StatelessWidget {
                         ),
                         const SizedBox(height: 2),
                         Text(
-                          "This can't be undone.",
+                          context.l10n.iconsCannotBeUndone,
                           style: GoogleFonts.getFont(
                             'Geist',
                             fontSize: 13,
@@ -102,7 +103,7 @@ class DeleteIconDialog extends StatelessWidget {
             Padding(
               padding: const EdgeInsets.fromLTRB(20, 18, 20, 0),
               child: Text(
-                'This icon will be permanently removed from the map.',
+                context.l10n.iconsDeleteBody,
                 style: GoogleFonts.getFont(
                   'Geist',
                   fontSize: 14,
@@ -118,7 +119,7 @@ class DeleteIconDialog extends StatelessWidget {
                 children: [
                   Expanded(
                     child: GridButton(
-                      label: 'Cancel',
+                      label: context.l10n.commonCancel,
                       style: GridButtonStyle.secondary,
                       onPressed: () => _onCancel(context),
                     ),
@@ -126,7 +127,7 @@ class DeleteIconDialog extends StatelessWidget {
                   const SizedBox(width: 12),
                   Expanded(
                     child: GridButton(
-                      label: 'Delete',
+                      label: context.l10n.commonDelete,
                       style: GridButtonStyle.danger,
                       onPressed: () => _onDelete(context),
                     ),

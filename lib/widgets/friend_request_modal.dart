@@ -6,6 +6,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:matrix/matrix.dart';
 import 'package:provider/provider.dart';
+import 'package:grid_frontend/l10n/l10n.dart';
 import 'package:grid_frontend/services/in_app_notifier.dart';
 import 'package:grid_frontend/services/sync_manager.dart';
 import 'package:grid_frontend/services/room_service.dart';
@@ -228,7 +229,7 @@ class _FriendRequestModalState extends State<FriendRequestModal> {
         border: Border.all(color: context.gridColors.mintSoft, width: 1),
       ),
       child: Text(
-        'Wants to share location with you.',
+        context.l10n.invitesWantsToShareDot,
         textAlign: TextAlign.center,
         style: GoogleFonts.getFont(
           'Geist',
@@ -286,7 +287,7 @@ class _FriendRequestModalState extends State<FriendRequestModal> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Start sharing with $firstName',
+                      context.l10n.invitesStartSharingWith(firstName),
                       style: GoogleFonts.getFont(
                         'Geist',
                         fontSize: 14.5,
@@ -298,8 +299,8 @@ class _FriendRequestModalState extends State<FriendRequestModal> {
                     const SizedBox(height: 2),
                     Text(
                       on
-                          ? 'You can adjust this anytime.'
-                          : 'Location sharing will stay off for this contact.',
+                          ? context.l10n.invitesAdjustAnytime
+                          : context.l10n.invitesSharingStaysOff,
                       style: GoogleFonts.getFont(
                         'Geist',
                         fontSize: 12.5,
@@ -332,7 +333,7 @@ class _FriendRequestModalState extends State<FriendRequestModal> {
           ),
           const SizedBox(height: 14),
           GridMono(
-            'PROCESSING REQUEST',
+            context.l10n.invitesProcessingRequest,
             color: context.gridColors.text3,
             size: 11,
             letterSpacing: 0.12,
@@ -346,13 +347,13 @@ class _FriendRequestModalState extends State<FriendRequestModal> {
     return Column(
       children: [
         GridButton(
-          label: 'Accept request',
+          label: context.l10n.invitesAcceptRequest,
           icon: Icons.check_rounded,
           onPressed: _acceptRequest,
         ),
         const SizedBox(height: 10),
         GridButton(
-          label: 'Decline',
+          label: context.l10n.commonDecline,
           style: GridButtonStyle.danger,
           onPressed: _declineRequest,
         ),
@@ -364,6 +365,7 @@ class _FriendRequestModalState extends State<FriendRequestModal> {
     if (!mounted) return;
 
     // Capture everything we need from context before popping the modal.
+    final l10n = context.l10n;
     final syncManager = Provider.of<SyncManager>(context, listen: false);
     final contactsBloc = context.read<ContactsBloc>();
     final locationManager = context.read<LocationManager>();
@@ -406,8 +408,8 @@ class _FriendRequestModalState extends State<FriendRequestModal> {
         await onResponse();
 
         InAppNotifier.instance.show(
-          title: 'Friend request accepted',
-          message: 'You will start sharing locations shortly.',
+          title: l10n.invitesRequestAccepted,
+          message: l10n.invitesRequestAcceptedMessage,
           variant: InAppNotificationVariant.success,
         );
       } catch (e) {
@@ -416,15 +418,13 @@ class _FriendRequestModalState extends State<FriendRequestModal> {
           await onResponse();
         } catch (_) {}
 
-        String errorMessage =
-            "This invitation has expired or is no longer valid.";
+        String errorMessage = l10n.invitesInvitationExpired;
         if (e.toString().toLowerCase().contains('forbidden')) {
-          errorMessage =
-              "This invitation has already been accepted or declined.";
+          errorMessage = l10n.invitesInvitationAlreadyHandled;
         }
 
         InAppNotifier.instance.show(
-          title: 'Invitation unavailable',
+          title: l10n.invitesInvitationUnavailable,
           message: errorMessage,
           variant: InAppNotificationVariant.warning,
         );
@@ -433,6 +433,7 @@ class _FriendRequestModalState extends State<FriendRequestModal> {
   }
 
   Future<void> _declineRequest() async {
+    final l10n = context.l10n;
     setState(() {
       _isProcessing = true;
     });
@@ -454,8 +455,8 @@ class _FriendRequestModalState extends State<FriendRequestModal> {
 
       if (mounted) {
         InAppNotifier.instance.show(
-          title: 'Friend request declined',
-          message: 'They will not be added to your contacts.',
+          title: l10n.invitesRequestDeclined,
+          message: l10n.invitesRequestDeclinedMessage,
           variant: InAppNotificationVariant.info,
           duration: const Duration(seconds: 2),
         );
@@ -463,7 +464,7 @@ class _FriendRequestModalState extends State<FriendRequestModal> {
     } catch (e) {
       if (mounted) {
         InAppNotifier.instance.show(
-          title: 'Error declining the request',
+          title: l10n.invitesDeclineError,
           message: '$e',
           variant: InAppNotificationVariant.error,
         );

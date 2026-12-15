@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:intl/intl.dart';
+
+import 'package:grid_frontend/l10n/l10n.dart';
 
 import '../models/sharing_preferences.dart';
 import '../models/sharing_window.dart';
@@ -57,7 +60,7 @@ class _GroupSharingWindowsModalState extends State<GroupSharingWindowsModal> {
       if (!mounted) return;
       setState(() => _isLoading = false);
       InAppNotifier.instance.show(
-        title: 'Could not load sharing windows',
+        title: context.l10n.groupsWindowsLoadError,
         message: '$e',
         variant: InAppNotificationVariant.error,
       );
@@ -85,17 +88,19 @@ class _GroupSharingWindowsModalState extends State<GroupSharingWindowsModal> {
       await _persist(activeSharing: v, windows: _windows);
       if (!mounted) return;
       InAppNotifier.instance.show(
-        title: v ? 'Sharing resumed for group' : 'Sharing paused for group',
+        title: v
+            ? context.l10n.groupsSharingResumed
+            : context.l10n.groupsSharingPaused,
         message: v
-            ? 'Members will see your location based on your windows.'
-            : 'Resume any time from this menu.',
+            ? context.l10n.groupsSharingResumedMessage
+            : context.l10n.groupsSharingPausedMessage,
         variant: InAppNotificationVariant.success,
       );
     } catch (e) {
       if (!mounted) return;
       setState(() => _activeSharing = prev);
       InAppNotifier.instance.show(
-        title: 'Could not update sharing',
+        title: context.l10n.groupsSharingUpdateError,
         message: '$e',
         variant: InAppNotificationVariant.error,
       );
@@ -119,7 +124,7 @@ class _GroupSharingWindowsModalState extends State<GroupSharingWindowsModal> {
       if (!mounted) return;
       setState(() => _windows[index] = prev);
       InAppNotifier.instance.show(
-        title: 'Could not update window',
+        title: context.l10n.groupsWindowUpdateError,
         message: '$e',
         variant: InAppNotificationVariant.error,
       );
@@ -133,15 +138,15 @@ class _GroupSharingWindowsModalState extends State<GroupSharingWindowsModal> {
       await _persist(activeSharing: _activeSharing, windows: _windows);
       if (!mounted) return;
       InAppNotifier.instance.show(
-        title: 'Sharing window removed',
-        message: 'You can add a new window any time.',
+        title: context.l10n.groupsWindowRemoved,
+        message: context.l10n.groupsWindowRemovedMessage,
         variant: InAppNotificationVariant.success,
       );
     } catch (e) {
       if (!mounted) return;
       setState(() => _windows.insert(index, removed));
       InAppNotifier.instance.show(
-        title: 'Could not delete window',
+        title: context.l10n.groupsWindowDeleteError,
         message: '$e',
         variant: InAppNotificationVariant.error,
       );
@@ -194,18 +199,18 @@ class _GroupSharingWindowsModalState extends State<GroupSharingWindowsModal> {
                 if (!mounted) return;
                 InAppNotifier.instance.show(
                   title: isEdit
-                      ? 'Sharing window updated'
-                      : 'Sharing window added',
+                      ? context.l10n.groupsWindowUpdated
+                      : context.l10n.groupsWindowAdded,
                   message: isEdit
-                      ? 'Your changes are saved.'
-                      : 'Friends in this group will see your location during this window.',
+                      ? context.l10n.groupsWindowUpdatedMessage
+                      : context.l10n.groupsWindowAddedMessage,
                   variant: InAppNotificationVariant.success,
                 );
               } catch (e) {
                 if (!mounted) return;
                 setState(() => _windows = prevList);
                 InAppNotifier.instance.show(
-                  title: 'Could not save window',
+                  title: context.l10n.groupsWindowSaveError,
                   message: '$e',
                   variant: InAppNotificationVariant.error,
                 );
@@ -220,14 +225,14 @@ class _GroupSharingWindowsModalState extends State<GroupSharingWindowsModal> {
   @override
   Widget build(BuildContext context) {
     final subtitle = _isLoading
-        ? 'Loading windows for ${widget.groupName}'
-        : '${_windows.length} window${_windows.length == 1 ? '' : 's'} · ${widget.groupName}';
+        ? context.l10n.groupsWindowsLoadingFor(widget.groupName)
+        : context.l10n.groupsWindowsSubtitle(_windows.length, widget.groupName);
     return GridSheetContainer(
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
           GridSheetHeader(
-            title: 'Sharing windows',
+            title: context.l10n.groupsSharingWindowsMenu,
             subtitle: subtitle,
           ),
           SizedBox(
@@ -258,7 +263,7 @@ class _GroupSharingWindowsModalState extends State<GroupSharingWindowsModal> {
           ),
           const SizedBox(height: 14),
           GridMono(
-            'LOADING',
+            context.l10n.groupsLoadingMono,
             size: 11,
             color: context.gridColors.text3,
             letterSpacing: 0.12,
@@ -281,7 +286,7 @@ class _GroupSharingWindowsModalState extends State<GroupSharingWindowsModal> {
           if (_windows.isEmpty)
             _buildEmptyState()
           else ...[
-            const GridSectionHeader(text: 'WINDOWS'),
+            GridSectionHeader(text: context.l10n.groupsWindowsSection),
             Padding(
               padding: const EdgeInsets.fromLTRB(18, 0, 18, 0),
               child: Container(
@@ -322,7 +327,7 @@ class _GroupSharingWindowsModalState extends State<GroupSharingWindowsModal> {
 
   Widget _buildActiveSharingCard() {
     return Container(
-      padding: const EdgeInsets.fromLTRB(14, 10, 8, 10),
+      padding: const EdgeInsetsDirectional.fromSTEB(14, 10, 8, 10),
       decoration: BoxDecoration(
         color: context.gridColors.surface,
         borderRadius: BorderRadius.circular(GridTokens.rMd),
@@ -335,7 +340,7 @@ class _GroupSharingWindowsModalState extends State<GroupSharingWindowsModal> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Sharing active',
+                  context.l10n.groupsSharingActive,
                   style: GoogleFonts.getFont(
                     'Geist',
                     fontSize: 14,
@@ -346,8 +351,8 @@ class _GroupSharingWindowsModalState extends State<GroupSharingWindowsModal> {
                 const SizedBox(height: 2),
                 Text(
                   _activeSharing
-                      ? 'Location flows to this group during your windows.'
-                      : 'Sharing is paused for this group.',
+                      ? context.l10n.groupsSharingActiveOn
+                      : context.l10n.groupsSharingActiveOff,
                   style: GoogleFonts.getFont(
                     'Geist',
                     fontSize: 12,
@@ -392,7 +397,7 @@ class _GroupSharingWindowsModalState extends State<GroupSharingWindowsModal> {
             ),
             const SizedBox(height: 16),
             Text(
-              'No sharing windows yet',
+              context.l10n.groupsWindowsEmptyTitle,
               textAlign: TextAlign.center,
               style: GoogleFonts.getFont(
                 'Geist',
@@ -404,7 +409,7 @@ class _GroupSharingWindowsModalState extends State<GroupSharingWindowsModal> {
             ),
             const SizedBox(height: 6),
             Text(
-              'Add a window to share your location with this group on a schedule.',
+              context.l10n.groupsWindowsEmptyBody,
               textAlign: TextAlign.center,
               style: GoogleFonts.getFont(
                 'Geist',
@@ -425,7 +430,7 @@ class _GroupSharingWindowsModalState extends State<GroupSharingWindowsModal> {
       child: SizedBox(
         width: double.infinity,
         child: GridButton(
-          label: 'Add window',
+          label: context.l10n.groupsAddWindow,
           onPressed: () => _openAddOrEdit(),
         ),
       ),
@@ -450,14 +455,14 @@ class _WindowTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final summary = _summarise(window);
+    final summary = _summarise(context.l10n, window);
     final dim = !window.isActive || !enabled;
     return Material(
       color: Colors.transparent,
       child: InkWell(
         onTap: onTap,
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(14, 10, 6, 10),
+          padding: const EdgeInsetsDirectional.fromSTEB(14, 10, 6, 10),
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
@@ -505,7 +510,7 @@ class _WindowTile extends StatelessWidget {
                   size: 18,
                   color: context.gridColors.text3,
                 ),
-                tooltip: 'Delete window',
+                tooltip: context.l10n.groupsDeleteWindow,
                 visualDensity: VisualDensity.compact,
                 onPressed: onDelete,
               ),
@@ -516,34 +521,37 @@ class _WindowTile extends StatelessWidget {
     );
   }
 
-  String _summarise(SharingWindow w) {
-    const dayShort = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+  String _summarise(AppLocalizations l10n, SharingWindow w) {
     final sorted = [...w.days]..sort();
     String daysPart;
     if (sorted.isEmpty) {
-      daysPart = 'No days';
+      daysPart = l10n.groupsWindowNoDays;
     } else if (sorted.length == 7) {
-      daysPart = 'Every day';
+      daysPart = l10n.groupsWindowEveryDay;
     } else if (sorted.length == 5 && sorted.every((d) => d >= 0 && d <= 4)) {
-      daysPart = 'Workdays';
+      daysPart = l10n.groupsWindowWorkdays;
     } else if (sorted.length == 2 && sorted[0] == 5 && sorted[1] == 6) {
-      daysPart = 'Weekends';
+      daysPart = l10n.groupsWindowWeekends;
     } else {
-      daysPart = sorted.map((d) => dayShort[d]).join(', ');
+      daysPart = sorted.map(_dayShort).join(', ');
     }
     final timePart = w.isAllDay
-        ? 'All day'
-        : '${_fmtClock(w.startTime)} – ${_fmtClock(w.endTime)}';
-    return '$daysPart  ·  $timePart';
+        ? l10n.groupsWindowAllDay
+        : l10n.groupsWindowTimeRange(
+            _fmtClock(w.startTime), _fmtClock(w.endTime));
+    return l10n.groupsWindowSummary(daysPart, timePart);
   }
+
+  /// Locale-aware short weekday name; [day] is 0 = Monday … 6 = Sunday.
+  /// 1 Jan 2024 was a Monday.
+  String _dayShort(int day) =>
+      DateFormat.E().format(DateTime(2024, 1, 1 + (day % 7)));
 
   String _fmtClock(String? hhmm) {
     if (hhmm == null || hhmm.length < 4) return '';
     final parts = hhmm.split(':');
     final h = int.tryParse(parts[0]) ?? 0;
-    final m = parts.length > 1 ? parts[1] : '00';
-    final isPm = h >= 12;
-    final h12 = h == 0 ? 12 : (h > 12 ? h - 12 : h);
-    return '$h12:$m ${isPm ? 'PM' : 'AM'}';
+    final m = parts.length > 1 ? int.tryParse(parts[1]) ?? 0 : 0;
+    return DateFormat.jm().format(DateTime(2000, 1, 1, h, m));
   }
 }

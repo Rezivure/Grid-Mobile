@@ -46,6 +46,8 @@ import 'package:grid_frontend/services/user_device_status_cache.dart';
 import 'package:grid_frontend/services/log_stream_service.dart';
 import 'package:grid_frontend/services/theme_controller.dart';
 import 'package:grid_frontend/services/units_controller.dart';
+import 'package:grid_frontend/services/locale_controller.dart';
+import 'package:grid_frontend/l10n/l10n.dart';
 
 import 'screens/onboarding/splash_screen.dart';
 import 'screens/onboarding/welcome_screen.dart';
@@ -127,6 +129,7 @@ Future<T?> _tryBootStep<T>(String step, Future<T> future, Duration limit) async 
 Future<void> _boot() async {
   await _tryBootStep('theme', ThemeController.instance.load(), const Duration(seconds: 5));
   await _tryBootStep('units', UnitsController.instance.load(), const Duration(seconds: 5));
+  await _tryBootStep('locale', LocaleController.instance.load(), const Duration(seconds: 5));
 
   LibreLocation.registerHeadlessDispatcher(headlessDispatcher, onHeadlessLocation);
 
@@ -503,9 +506,13 @@ Future<void> _boot() async {
           ),
         ],
         child: AnimatedBuilder(
-          animation: ThemeController.instance,
+          animation: Listenable.merge([ThemeController.instance, LocaleController.instance]),
           builder: (context, _) => MaterialApp(
-            title: 'Grid App',
+            title: 'Grid',
+            locale: LocaleController.instance.selected,
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            localeListResolutionCallback: LocaleController.resolve,
             theme: _buildTheme(GridTokens.lightScheme()),
             darkTheme: _buildTheme(GridTokens.darkScheme()),
             themeMode: ThemeController.instance.mode,
@@ -544,9 +551,13 @@ Future<void> _runBootErrorFlow(Object error) async {
   final completer = Completer<void>();
   runApp(
     AnimatedBuilder(
-      animation: ThemeController.instance,
+      animation: Listenable.merge([ThemeController.instance, LocaleController.instance]),
       builder: (context, _) => MaterialApp(
-        title: 'Grid App',
+        title: 'Grid',
+            locale: LocaleController.instance.selected,
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            localeListResolutionCallback: LocaleController.resolve,
         debugShowCheckedModeBanner: false,
         theme: _buildTheme(GridTokens.lightScheme()),
         darkTheme: _buildTheme(GridTokens.darkScheme()),
@@ -571,9 +582,13 @@ Future<void> _runKeyRecoveryFlow(DatabaseService databaseService) async {
   final completer = Completer<void>();
   runApp(
     AnimatedBuilder(
-      animation: ThemeController.instance,
+      animation: Listenable.merge([ThemeController.instance, LocaleController.instance]),
       builder: (context, _) => MaterialApp(
-        title: 'Grid App',
+        title: 'Grid',
+            locale: LocaleController.instance.selected,
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            localeListResolutionCallback: LocaleController.resolve,
         debugShowCheckedModeBanner: false,
         theme: _buildTheme(GridTokens.lightScheme()),
         darkTheme: _buildTheme(GridTokens.darkScheme()),

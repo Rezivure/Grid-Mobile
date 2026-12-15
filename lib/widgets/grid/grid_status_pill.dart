@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../styles/grid_colors.dart';
 import 'grid_mono.dart';
+import 'package:grid_frontend/l10n/l10n.dart';
 
 /// Compact status indicator — driving, walking, paused, home, work, custom.
 enum GridStatusKind {
@@ -81,9 +82,10 @@ class GridStatusPill extends StatelessWidget {
 
 /// "LIVE" mono badge — used inline next to a contact's name.
 class GridLiveBadge extends StatelessWidget {
-  const GridLiveBadge({super.key, this.label = 'LIVE'});
+  const GridLiveBadge({super.key, this.label});
 
-  final String label;
+  /// Defaults to the translated "LIVE".
+  final String? label;
 
   @override
   Widget build(BuildContext context) {
@@ -105,7 +107,7 @@ class GridLiveBadge extends StatelessWidget {
             ),
           ),
           const SizedBox(width: 4),
-          GridMono(label.toUpperCase(), color: context.gridColors.mint, size: 9, letterSpacing: 0.12),
+          GridMono((label ?? context.l10n.mapLiveBadge).toUpperCase(), color: context.gridColors.mint, size: 9, letterSpacing: 0.12),
         ],
       ),
     );

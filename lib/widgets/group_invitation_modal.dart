@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:grid_frontend/l10n/l10n.dart';
 import 'package:matrix/matrix.dart';
 import 'package:provider/provider.dart';
 import 'package:grid_frontend/services/in_app_notifier.dart';
@@ -44,26 +45,32 @@ class GroupInvitationModal extends StatefulWidget {
   _GroupInvitationModalState createState() => _GroupInvitationModalState();
 }
 
-String calculateExpiryTime(int expiration) {
+/// True when the group has no (future) expiry, i.e. it isn't a trip.
+bool isPermanentExpiry(int expiration) {
+  final timeNowSeconds = DateTime.now().millisecondsSinceEpoch ~/ 1000;
+  return expiration == -1 || expiration - timeNowSeconds <= 0;
+}
+
+String calculateExpiryTime(AppLocalizations l10n, int expiration) {
   DateTime now = DateTime.now();
   int timeNowSeconds = now.millisecondsSinceEpoch ~/ 1000;
   int timeDifferenceInSeconds = expiration - timeNowSeconds;
 
   if (expiration == -1 || timeDifferenceInSeconds <= 0) {
-    return "Permanent";
+    return l10n.groupsExpiryPermanent;
   } else {
     int minutes = (timeDifferenceInSeconds / 60).round();
     int hours = (minutes / 60).round();
     int days = (hours / 24).round();
 
     if (days > 0) {
-      return "$days day${days > 1 ? 's' : ''}";
+      return l10n.groupsExpiryDays(days);
     } else if (hours > 0) {
-      return "$hours hour${hours > 1 ? 's' : ''}";
+      return l10n.groupsExpiryHours(hours);
     } else if (minutes > 0) {
-      return "$minutes minute${minutes > 1 ? 's' : ''}";
+      return l10n.groupsExpiryMinutes(minutes);
     } else {
-      return "a few seconds";
+      return l10n.groupsExpiryFewSeconds;
     }
   }
 }
@@ -71,11 +78,13 @@ String calculateExpiryTime(int expiration) {
 class _GroupInvitationModalState extends State<GroupInvitationModal> {
   bool _startSharingOnJoin = true; // Default to checked
   late String expiry;
+  late bool _isTrip;
 
   @override
   void initState() {
     super.initState();
-    expiry = calculateExpiryTime(widget.expiration);
+    expiry = calculateExpiryTime(L10n.current, widget.expiration);
+    _isTrip = !isPermanentExpiry(widget.expiration);
   }
 
   /// Returns the handle (e.g. "jordan.t") from a Matrix ID like "@jordan.t:grid.cloud".
@@ -100,8 +109,6 @@ class _GroupInvitationModalState extends State<GroupInvitationModal> {
       'group.$room',
     ];
   }
-
-  bool get _isTrip => expiry != 'Permanent';
 
   @override
   Widget build(BuildContext context) {
@@ -161,7 +168,7 @@ class _GroupInvitationModalState extends State<GroupInvitationModal> {
                       Center(
                         child: GridStatusPill(
                           kind: GridStatusKind.trip,
-                          label: 'TRIP · $expiry',
+                          label: context.l10n.groupsTripPill(expiry),
                         ),
                       ),
                       const SizedBox(height: 12),
@@ -223,8 +230,8 @@ class _GroupInvitationModalState extends State<GroupInvitationModal> {
         clipBehavior: Clip.none,
         children: [
           for (int i = 0; i < seeds.length; i++)
-            Positioned(
-              left: i * (avatarSize - overlap),
+            PositionedDirectional(
+              start: i * (avatarSize - overlap),
               child: GridAvatar(
                 name: seeds[i],
                 size: avatarSize,
@@ -250,7 +257,7 @@ class _GroupInvitationModalState extends State<GroupInvitationModal> {
           const SizedBox(width: 10),
           Expanded(
             child: Text(
-              '@$_inviterHandle wants to add you to this group.',
+              context.l10n.groupsInviterWantsToAdd(_inviterHandle),
               style: GoogleFonts.getFont(
                 'Geist',
                 fontSize: 14,
@@ -278,7 +285,7 @@ class _GroupInvitationModalState extends State<GroupInvitationModal> {
 
         // Primary: Join group
         GridButton(
-          label: 'Join group',
+          label: context.l10n.groupsJoinGroup,
           icon: Icons.check_rounded,
           onPressed: _acceptGroupInvitation,
         ),
@@ -286,7 +293,7 @@ class _GroupInvitationModalState extends State<GroupInvitationModal> {
 
         // Danger ghost: Decline
         GridButton(
-          label: 'Decline',
+          label: context.l10n.commonDecline,
           style: GridButtonStyle.danger,
           onPressed: _declineGroupInvitation,
         ),
@@ -308,12 +315,13 @@ class _GroupInvitationModalState extends State<GroupInvitationModal> {
     final groupName = widget.groupName;
     final refreshCallback = widget.refreshCallback;
     final startSharingOnJoin = _startSharingOnJoin;
+    final l10n = context.l10n;
 
     // Optimistically close the modal so the inbox feels instant.
     Navigator.of(context).pop();
     InAppNotifier.instance.show(
-      title: 'Joining $groupName...',
-      message: 'Setting up your membership.',
+      title: l10n.groupsJoiningGroup(groupName),
+      message: l10n.groupsJoiningMessage,
       variant: InAppNotificationVariant.info,
     );
 
@@ -355,8 +363,8 @@ class _GroupInvitationModalState extends State<GroupInvitationModal> {
         }
 
         InAppNotifier.instance.show(
-          title: 'Joined $groupName',
-          message: 'You can see members on the map now.',
+          title: l10n.groupsJoinedGroup(groupName),
+          message: l10n.groupsJoinedMessage,
           variant: InAppNotificationVariant.success,
         );
       } catch (e) {
@@ -365,18 +373,16 @@ class _GroupInvitationModalState extends State<GroupInvitationModal> {
           await refreshCallback();
         } catch (_) {}
 
-        String errorMessage =
-            "This invitation has expired or is no longer valid.";
+        String errorMessage = l10n.groupsInviteExpired;
         final lower = e.toString().toLowerCase();
         if (lower.contains('forbidden') ||
             lower.contains('403') ||
             lower.contains('not_in_room')) {
-          errorMessage =
-              "The invite is no longer valid. It may have been removed.";
+          errorMessage = l10n.groupsInviteRemoved;
         }
 
         InAppNotifier.instance.show(
-          title: "Couldn't join $groupName",
+          title: l10n.groupsJoinFailed(groupName),
           message: errorMessage,
           variant: InAppNotificationVariant.warning,
         );
@@ -391,11 +397,12 @@ class _GroupInvitationModalState extends State<GroupInvitationModal> {
     final roomService = widget.roomService;
     final roomId = widget.roomId;
     final refreshCallback = widget.refreshCallback;
+    final l10n = context.l10n;
 
     Navigator.of(context).pop();
     InAppNotifier.instance.show(
-      title: 'Group invitation declined',
-      message: 'You will not be added to the group.',
+      title: l10n.groupsInviteDeclined,
+      message: l10n.groupsInviteDeclinedMessage,
       variant: InAppNotificationVariant.info,
       duration: const Duration(seconds: 2),
     );
@@ -409,7 +416,7 @@ class _GroupInvitationModalState extends State<GroupInvitationModal> {
         } catch (_) {}
       } catch (e) {
         InAppNotifier.instance.show(
-          title: 'Failed to decline group invitation',
+          title: l10n.groupsInviteDeclineFailed,
           message: '$e',
           variant: InAppNotificationVariant.error,
         );
@@ -497,7 +504,7 @@ class _ShareToggleRow extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Start sharing with the group',
+                      context.l10n.groupsStartSharing,
                       style: GoogleFonts.getFont(
                         'Geist',
                         fontSize: 14,
@@ -509,8 +516,8 @@ class _ShareToggleRow extends StatelessWidget {
                     const SizedBox(height: 2),
                     Text(
                       value
-                          ? 'You can adjust this anytime.'
-                          : 'You can turn it on later in group settings.',
+                          ? context.l10n.groupsStartSharingOn
+                          : context.l10n.groupsStartSharingOff,
                       style: GoogleFonts.getFont(
                         'Geist',
                         fontSize: 12,

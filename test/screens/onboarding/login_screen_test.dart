@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:provider/provider.dart';
 import 'package:matrix/matrix.dart';
+import 'package:grid_frontend/l10n/l10n.dart';
 import 'package:grid_frontend/screens/onboarding/login_screen.dart';
 import 'package:grid_frontend/styles/grid_colors.dart';
 
@@ -41,6 +42,8 @@ void main() {
         extensions: <ThemeExtension<dynamic>>[GridColors.light()],
       );
       return MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
         theme: theme,
         home: Provider<Client>.value(
           value: mockClient,

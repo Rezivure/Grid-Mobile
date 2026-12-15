@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:grid_frontend/widgets/buttons/retry_button.dart';
 import 'package:grid_frontend/widgets/layout/gap.dart';
+import 'package:grid_frontend/l10n/l10n.dart';
 
 Future<bool> showMapErrorDialog(BuildContext context) async {
   bool? retry = await showDialog(
@@ -62,7 +63,7 @@ class MapErrorDialog extends StatelessWidget {
 
             // Title
             Text(
-              'Connection Error',
+              context.l10n.mapConnectionErrorTitle,
               style: textTheme.headlineSmall?.copyWith(
                 fontWeight: FontWeight.w600,
                 color: scheme.onSurface,
@@ -73,7 +74,7 @@ class MapErrorDialog extends StatelessWidget {
 
             // Content
             Text(
-              'Failed to connect and load Grid. Please check your internet connection.',
+              context.l10n.mapConnectionErrorMessage,
               textAlign: TextAlign.center,
               style: textTheme.bodyLarge?.copyWith(
                 color: scheme.onSurface.withOpacity(0.7),

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:grid_frontend/l10n/l10n.dart';
 import 'package:grid_frontend/services/database_service.dart';
 import 'package:grid_frontend/widgets/grid/grid_button.dart';
 
@@ -36,7 +37,7 @@ class _KeyRecoveryScreenState extends State<KeyRecoveryScreen> {
       if (!mounted) return;
       setState(() {
         _resetting = false;
-        _error = 'Reset failed: $e';
+        _error = context.l10n.appKeyRecoveryResetFailed('$e');
       });
     }
   }
@@ -60,7 +61,7 @@ class _KeyRecoveryScreenState extends State<KeyRecoveryScreen> {
                 ),
                 const SizedBox(height: 24),
                 Text(
-                  'Couldn\'t unlock your data',
+                  context.l10n.appKeyRecoveryTitle,
                   textAlign: TextAlign.center,
                   style: Theme.of(context).textTheme.headlineSmall?.copyWith(
                         fontWeight: FontWeight.w600,
@@ -68,11 +69,7 @@ class _KeyRecoveryScreenState extends State<KeyRecoveryScreen> {
                 ),
                 const SizedBox(height: 12),
                 Text(
-                  'The encryption key for your local data wasn\'t found in '
-                  'the keychain. This can happen after some iOS keychain '
-                  'changes.\n\nResetting will clear your local Grid data '
-                  '(cached contacts, locations) and generate a fresh key. '
-                  'Your account and contacts rebuild from sync after reset.',
+                  context.l10n.appKeyRecoveryBody,
                   textAlign: TextAlign.center,
                   style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                         color: colorScheme.onSurfaceVariant,
@@ -89,7 +86,9 @@ class _KeyRecoveryScreenState extends State<KeyRecoveryScreen> {
                 ],
                 const SizedBox(height: 32),
                 GridButton(
-                  label: _resetting ? 'Resetting…' : 'Reset App Data',
+                  label: _resetting
+                      ? context.l10n.appKeyRecoveryResetting
+                      : context.l10n.appKeyRecoveryReset,
                   onPressed: _resetting ? null : _handleReset,
                 ),
               ],

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/gestures.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:grid_frontend/l10n/l10n.dart';
 import 'package:grid_frontend/widgets/assets/grid_image.dart';
 import 'package:grid_frontend/widgets/assets/grid_word_image.dart';
 import 'package:grid_frontend/widgets/buttons/account_exist_button.dart';
@@ -22,7 +23,8 @@ class WelcomeScreen extends StatefulWidget {
   State<WelcomeScreen> createState() => _WelcomeScreenState();
 }
 
-class _WelcomeScreenState extends State<WelcomeScreen> with TickerProviderStateMixin {
+class _WelcomeScreenState extends State<WelcomeScreen>
+    with TickerProviderStateMixin {
   late AnimationController _fadeController;
   late AnimationController _scaleController;
   late AnimationController _slideController;
@@ -179,7 +181,8 @@ class _WelcomeScreenState extends State<WelcomeScreen> with TickerProviderStateM
         onPressed: onPressed,
         style: ElevatedButton.styleFrom(
           backgroundColor: isPrimary ? colorScheme.primary : Colors.transparent,
-          foregroundColor: isPrimary ? colorScheme.onPrimary : colorScheme.primary,
+          foregroundColor:
+              isPrimary ? colorScheme.onPrimary : colorScheme.primary,
           elevation: 0,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(16),
@@ -220,162 +223,191 @@ class _WelcomeScreenState extends State<WelcomeScreen> with TickerProviderStateM
     return Scaffold(
       backgroundColor: colorScheme.surface,
       body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 24),
-          child: Column(
-            children: [
-              const Spacer(flex: 2),
-              // Grid logo hero — mark + wordmark, theme-aware.
-              FadeTransition(
-                opacity: _fadeAnimation,
-                child: ScaleTransition(
-                  scale: _scaleAnimation,
+        child: LayoutBuilder(
+          // Scrolls only when the text doesn't fit, e.g. long translations
+          // on small phones; otherwise the spacers lay it out as before.
+          builder: (context, constraints) => SingleChildScrollView(
+            child: ConstrainedBox(
+              constraints: BoxConstraints(minHeight: constraints.maxHeight),
+              child: IntrinsicHeight(
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 24),
                   child: Column(
-                    mainAxisSize: MainAxisSize.min,
                     children: [
-                      Image(
-                        image: theme.brightness == Brightness.dark ? GridImage.darkMode : GridImage.lightMode,
-                        width: 132,
-                        height: 132,
-                        fit: BoxFit.contain,
-                      ),
-                      Gap.bigger,
-                      Image(
-                        image: theme.brightness == Brightness.dark ? GridWordImage.darkMode : GridWordImage.lightMode,
-                        height: 52,
-                        fit: BoxFit.contain,
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-              const Spacer(flex: 2),
-              // E2E ENCRYPTED · OPEN SOURCE chip
-              FadeTransition(
-                opacity: _fadeAnimation,
-                child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                  decoration: BoxDecoration(
-                    color: context.gridColors.mintFaint,
-                    borderRadius: BorderRadius.circular(999),
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Container(
-                        width: 6,
-                        height: 6,
-                        decoration: BoxDecoration(
-                          color: context.gridColors.mint,
-                          shape: BoxShape.circle,
-                          boxShadow: [
-                            BoxShadow(
-                              color: context.gridColors.mint.withValues(alpha: 0.6),
-                              blurRadius: 6,
-                            ),
-                          ],
+                      const Spacer(flex: 2),
+                      // Grid logo hero — mark + wordmark, theme-aware.
+                      FadeTransition(
+                        opacity: _fadeAnimation,
+                        child: ScaleTransition(
+                          scale: _scaleAnimation,
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Image(
+                                image: theme.brightness == Brightness.dark
+                                    ? GridImage.darkMode
+                                    : GridImage.lightMode,
+                                width: 132,
+                                height: 132,
+                                fit: BoxFit.contain,
+                              ),
+                              Gap.bigger,
+                              Image(
+                                image: theme.brightness == Brightness.dark
+                                    ? GridWordImage.darkMode
+                                    : GridWordImage.lightMode,
+                                height: 52,
+                                fit: BoxFit.contain,
+                              ),
+                            ],
+                          ),
                         ),
                       ),
-                      Gap.smaller,
-                      GridMono(
-                        'E2E ENCRYPTED · OPEN SOURCE',
-                        color: context.gridColors.mint,
-                        size: 10,
-                        letterSpacing: 0.08,
+                      const Spacer(flex: 2),
+                      // E2E ENCRYPTED · OPEN SOURCE chip
+                      FadeTransition(
+                        opacity: _fadeAnimation,
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 10, vertical: 6),
+                          decoration: BoxDecoration(
+                            color: context.gridColors.mintFaint,
+                            borderRadius: BorderRadius.circular(999),
+                          ),
+                          // Shrinks a long translation to one line.
+                          child: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Container(
+                                  width: 6,
+                                  height: 6,
+                                  decoration: BoxDecoration(
+                                    color: context.gridColors.mint,
+                                    shape: BoxShape.circle,
+                                    boxShadow: [
+                                      BoxShadow(
+                                        color: context.gridColors.mint
+                                            .withValues(alpha: 0.6),
+                                        blurRadius: 6,
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                                Gap.smaller,
+                                GridMono(
+                                  context.l10n.onboardingE2eBadge,
+                                  color: context.gridColors.mint,
+                                  size: 10,
+                                  letterSpacing: 0.08,
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
                       ),
-                    ],
-                  ),
-                ),
-              ),
-              Gap.big,
-              FadeTransition(
-                opacity: _fadeAnimation,
-                child: Text(
-                  'Be hard to track.',
-                  style: GoogleFonts.getFont(
-                    'Geist',
-                    fontSize: 36,
-                    fontWeight: FontWeight.w600,
-                    letterSpacing: -0.03,
-                    color: context.gridColors.text,
-                    height: 1.05,
-                  ),
-                  textAlign: TextAlign.center,
-                ),
-              ),
-              Gap.normal,
-              FadeTransition(
-                opacity: _fadeAnimation,
-                child: SizedBox(
-                  width: 300,
-                  child: Text(
-                    'Share your location only with the people you choose. End-to-end encrypted by default.',
-                    style: GoogleFonts.getFont(
-                      'Geist',
-                      fontSize: 15,
-                      fontWeight: FontWeight.w400,
-                      color: context.gridColors.text2,
-                      height: 1.45,
-                    ),
-                    textAlign: TextAlign.center,
-                  ),
-                ),
-              ),
-              const Spacer(flex: 3),
-              FadeTransition(
-                opacity: _fadeAnimation,
-                child: SlideTransition(
-                  position: _slideAnimation,
-                  child: Column(
-                    spacing: 8,
-                    children: [
-                      GetStartedButton(
-                        onPressed: _onGetStart,
+                      Gap.big,
+                      FadeTransition(
+                        opacity: _fadeAnimation,
+                        child: Text(
+                          context.l10n.onboardingWelcomeHeadline,
+                          style: GoogleFonts.getFont(
+                            'Geist',
+                            fontSize: 36,
+                            fontWeight: FontWeight.w600,
+                            letterSpacing: -0.03,
+                            color: context.gridColors.text,
+                            height: 1.05,
+                          ),
+                          textAlign: TextAlign.center,
+                        ),
                       ),
-                      AccountExistButton(
-                        onPressed: _onAccountExist,
-                      )
-                    ],
-                  ),
-                ),
-              ),
-              Gap.big,
-              FadeTransition(
-                opacity: _fadeAnimation,
-                child: Column(
-                  children: [
-                    DefaultTextStyle.merge(
-                      style: GoogleFonts.getFont(
-                        'Geist',
-                        fontSize: 11.5,
-                        color: context.gridColors.text3,
+                      Gap.normal,
+                      FadeTransition(
+                        opacity: _fadeAnimation,
+                        child: SizedBox(
+                          width: 300,
+                          child: Text(
+                            context.l10n.onboardingWelcomeSubtitle,
+                            style: GoogleFonts.getFont(
+                              'Geist',
+                              fontSize: 15,
+                              fontWeight: FontWeight.w400,
+                              color: context.gridColors.text2,
+                              height: 1.45,
+                            ),
+                            textAlign: TextAlign.center,
+                          ),
+                        ),
                       ),
-                      child: Text.rich(
-                        TextSpan(
-                          text: 'By continuing you agree to our ',
+                      const Spacer(flex: 3),
+                      FadeTransition(
+                        opacity: _fadeAnimation,
+                        child: SlideTransition(
+                          position: _slideAnimation,
+                          child: Column(
+                            spacing: 8,
+                            children: [
+                              GetStartedButton(
+                                onPressed: _onGetStart,
+                              ),
+                              AccountExistButton(
+                                onPressed: _onAccountExist,
+                              )
+                            ],
+                          ),
+                        ),
+                      ),
+                      Gap.big,
+                      FadeTransition(
+                        opacity: _fadeAnimation,
+                        child: Column(
                           children: [
-                            TermsAndPrivacyLink.span(
-                              context: context,
-                              recognizer: _termsRecognizer,
+                            DefaultTextStyle.merge(
+                              style: GoogleFonts.getFont(
+                                'Geist',
+                                fontSize: 11.5,
+                                color: context.gridColors.text3,
+                              ),
+                              child: Text.rich(
+                                _termsSentence(context),
+                                textAlign: TextAlign.center,
+                              ),
                             ),
-                            const TextSpan(text: '.'),
+                            Gap.smaller,
+                            UseCustomServerButton(
+                              onPressed: _onUseCustomServer,
+                            )
                           ],
                         ),
-                        textAlign: TextAlign.center,
                       ),
-                    ),
-                    Gap.smaller,
-                    UseCustomServerButton(
-                      onPressed: _onUseCustomServer,
-                    )
-                  ],
+                      Gap.normal,
+                    ],
+                  ),
                 ),
               ),
-              Gap.normal,
-            ],
+            ),
           ),
         ),
       ),
+    );
+  }
+
+  /// "By continuing you agree to our Terms & Privacy." translated as one
+  /// sentence, split around the inline link so translators control order.
+  TextSpan _termsSentence(BuildContext context) {
+    const marker = '\u0001';
+    final parts = context.l10n.onboardingAgreeToTerms(marker).split(marker);
+    return TextSpan(
+      text: parts.first,
+      children: [
+        TermsAndPrivacyLink.span(
+          context: context,
+          recognizer: _termsRecognizer,
+        ),
+        if (parts.length > 1) TextSpan(text: parts.sublist(1).join()),
+      ],
     );
   }
 

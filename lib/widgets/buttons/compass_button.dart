@@ -1,6 +1,7 @@
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
+import 'package:grid_frontend/l10n/l10n.dart';
 import 'package:grid_frontend/styles/grid_colors.dart';
 import 'package:grid_frontend/styles/tokens.dart';
 
@@ -59,7 +60,7 @@ class CompassButton extends StatelessWidget {
               Positioned(
                 top: 4,
                 child: Text(
-                  'N',
+                  context.l10n.appCompassNorth,
                   style: TextStyle(
                     fontSize: 8,
                     fontWeight: FontWeight.bold,

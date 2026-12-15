@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
+import 'package:grid_frontend/l10n/l10n.dart';
 import 'package:grid_frontend/services/debug_log_service.dart';
 
 class DeveloperSettingsScreen extends StatefulWidget {
@@ -13,7 +14,7 @@ class _DeveloperSettingsScreenState extends State<DeveloperSettingsScreen> {
   final _endpointController = TextEditingController();
   bool _enabled = false;
   bool _testing = false;
-  String? _testResult;
+  bool? _testOk;
 
   @override
   void initState() {
@@ -30,13 +31,13 @@ class _DeveloperSettingsScreenState extends State<DeveloperSettingsScreen> {
   }
 
   Future<void> _testConnection() async {
-    setState(() { _testing = true; _testResult = null; });
+    setState(() { _testing = true; _testOk = null; });
     // Save endpoint first
     await DebugLogService.instance.setEndpoint(_endpointController.text.trim());
     final success = await DebugLogService.instance.testConnection();
     setState(() {
       _testing = false;
-      _testResult = success ? '✓ Connected successfully' : '✗ Connection failed';
+      _testOk = success;
     });
   }
 
@@ -51,14 +52,14 @@ class _DeveloperSettingsScreenState extends State<DeveloperSettingsScreen> {
     final colorScheme = Theme.of(context).colorScheme;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Developer Settings')),
+      appBar: AppBar(title: Text(context.l10n.settingsDevSettingsTitle)),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
           // Enable toggle
           SwitchListTile(
-            title: const Text('Enable Debug Logging'),
-            subtitle: Text(_enabled ? 'Logs are being sent' : 'Logging disabled'),
+            title: Text(context.l10n.settingsDevEnableDebugLogging),
+            subtitle: Text(_enabled ? context.l10n.settingsDevLogsBeingSent : context.l10n.settingsDevLoggingDisabled),
             value: _enabled,
             onChanged: (val) async {
               await DebugLogService.instance.setEnabled(val);
@@ -68,7 +69,7 @@ class _DeveloperSettingsScreenState extends State<DeveloperSettingsScreen> {
           const SizedBox(height: 16),
 
           // Endpoint field
-          Text('Log Endpoint URL', style: TextStyle(
+          Text(context.l10n.settingsDevLogEndpointUrl, style: TextStyle(
             fontWeight: FontWeight.w600,
             color: colorScheme.onBackground.withOpacity(0.7),
           )),
@@ -94,7 +95,7 @@ class _DeveloperSettingsScreenState extends State<DeveloperSettingsScreen> {
                   icon: _testing
                       ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2))
                       : const Icon(Icons.network_check),
-                  label: const Text('Test Connection'),
+                  label: Text(context.l10n.settingsDevTestConnection),
                 ),
               ),
               const SizedBox(width: 12),
@@ -102,18 +103,20 @@ class _DeveloperSettingsScreenState extends State<DeveloperSettingsScreen> {
                 child: OutlinedButton.icon(
                   onPressed: _openDashboard,
                   icon: const Icon(Icons.open_in_browser),
-                  label: const Text('View Dashboard'),
+                  label: Text(context.l10n.settingsDevViewDashboard),
                 ),
               ),
             ],
           ),
 
-          if (_testResult != null) ...[
+          if (_testOk != null) ...[
             const SizedBox(height: 12),
             Text(
-              _testResult!,
+              _testOk!
+                  ? context.l10n.settingsDevConnectedSuccessfully
+                  : context.l10n.settingsDevConnectionFailed,
               style: TextStyle(
-                color: _testResult!.startsWith('✓') ? Colors.green : Colors.red,
+                color: _testOk! ? Colors.green : Colors.red,
                 fontWeight: FontWeight.w600,
               ),
             ),
@@ -131,10 +134,10 @@ class _DeveloperSettingsScreenState extends State<DeveloperSettingsScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('Status', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
+                Text(context.l10n.settingsDevStatus, style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
                 const SizedBox(height: 8),
-                Text('Enabled: ${_enabled ? "Yes" : "No"}'),
-                Text('Endpoint: ${_endpointController.text}'),
+                Text(_enabled ? context.l10n.settingsDevEnabledYes : context.l10n.settingsDevEnabledNo),
+                Text(context.l10n.settingsDevEndpoint(_endpointController.text)),
               ],
             ),
           ),

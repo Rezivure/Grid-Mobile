@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:grid_frontend/l10n/l10n.dart';
 import 'package:grid_frontend/widgets/grid/grid_button.dart';
 
 class GetStartedButton extends StatelessWidget {
@@ -9,7 +10,7 @@ class GetStartedButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return GridButton(
-      label: 'Get started',
+      label: context.l10n.onboardingGetStartedButton,
       onPressed: onPressed,
     );
   }

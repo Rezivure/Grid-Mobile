@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import 'package:grid_frontend/blocs/contacts/contacts_bloc.dart';
+import 'package:grid_frontend/l10n/l10n.dart';
 import 'package:grid_frontend/blocs/contacts/contacts_state.dart';
 import 'package:grid_frontend/blocs/groups/groups_bloc.dart';
 import 'package:grid_frontend/blocs/groups/groups_state.dart';
@@ -213,9 +214,9 @@ class _SharingRecipientPillState extends State<SharingRecipientPill>
         final mint = context.gridColors.mint;
         final String label;
         if (paused) {
-          label = 'SHARING PAUSED';
+          label = context.l10n.contactsSharingPaused;
         } else {
-          label = 'SHARING WITH $_count';
+          label = context.l10n.contactsSharingWithCount(_count);
         }
         return AnimatedBuilder(
           animation: _cue,

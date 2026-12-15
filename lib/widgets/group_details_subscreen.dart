@@ -3,7 +3,10 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
+
+import 'package:grid_frontend/l10n/l10n.dart';
 
 import 'package:grid_frontend/services/in_app_notifier.dart';
 import 'package:grid_frontend/services/local_geocoder.dart';
@@ -301,7 +304,7 @@ class _GroupDetailsSubscreenState extends State<GroupDetailsSubscreen>
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              'Leave group',
+                              context.l10n.groupsLeaveGroup,
                               style: GoogleFonts.getFont(
                                 'Geist',
                                 fontSize: 18,
@@ -312,7 +315,7 @@ class _GroupDetailsSubscreenState extends State<GroupDetailsSubscreen>
                             ),
                             const SizedBox(height: 2),
                             Text(
-                              "This action cannot be undone.",
+                              context.l10n.groupsLeaveCannotUndo,
                               style: GoogleFonts.getFont(
                                 'Geist',
                                 fontSize: 13,
@@ -329,7 +332,7 @@ class _GroupDetailsSubscreenState extends State<GroupDetailsSubscreen>
                 Padding(
                   padding: const EdgeInsets.fromLTRB(20, 18, 20, 0),
                   child: Text(
-                    'Are you sure you want to leave this group?',
+                    context.l10n.groupsLeaveConfirm,
                     style: GoogleFonts.getFont(
                       'Geist',
                       fontSize: 14,
@@ -345,7 +348,7 @@ class _GroupDetailsSubscreenState extends State<GroupDetailsSubscreen>
                     children: [
                       Expanded(
                         child: GridButton(
-                          label: 'Cancel',
+                          label: context.l10n.commonCancel,
                           style: GridButtonStyle.secondary,
                           onPressed: () => Navigator.of(context).pop(false),
                         ),
@@ -353,7 +356,7 @@ class _GroupDetailsSubscreenState extends State<GroupDetailsSubscreen>
                       const SizedBox(width: 12),
                       Expanded(
                         child: GridButton(
-                          label: 'Leave',
+                          label: context.l10n.commonLeave,
                           style: GridButtonStyle.danger,
                           onPressed: () => Navigator.of(context).pop(true),
                         ),
@@ -382,12 +385,12 @@ class _GroupDetailsSubscreenState extends State<GroupDetailsSubscreen>
       await widget.roomService.leaveRoom(widget.room.roomId);
       if (mounted) {
         context.read<GroupsBloc>().add(RefreshGroups());
-        _showToast('You have left the group', danger: false, subtext: 'You will no longer share or see members.');
+        _showToast(context.l10n.groupsLeftToastTitle, danger: false, subtext: context.l10n.groupsLeftToastMessage);
       }
       widget.onGroupLeft();
     } catch (e) {
       if (mounted) {
-        _showToast('Error leaving group: $e', danger: true);
+        _showToast(context.l10n.groupsLeaveError(e.toString()), danger: true);
       }
     } finally {
       if (mounted) {
@@ -501,8 +504,7 @@ class _GroupDetailsSubscreenState extends State<GroupDetailsSubscreen>
             children: [
               GridSheetHeader(
                 title: _groupName,
-                subtitle:
-                    '$memberCount member${memberCount == 1 ? '' : 's'}',
+                subtitle: context.l10n.groupsMemberCount(memberCount),
               ),
               Padding(
                 padding: const EdgeInsets.fromLTRB(10, 0, 10, 12),
@@ -511,7 +513,7 @@ class _GroupDetailsSubscreenState extends State<GroupDetailsSubscreen>
                   children: [
                     _menuRow(
                       icon: Icons.person_add_outlined,
-                      label: 'Add member',
+                      label: context.l10n.groupsAddMember,
                       tint: context.gridColors.mint,
                       bgTint: context.gridColors.mintFaint,
                       labelColor: context.gridColors.mint,
@@ -522,7 +524,7 @@ class _GroupDetailsSubscreenState extends State<GroupDetailsSubscreen>
                     ),
                     _menuRow(
                       icon: Icons.history,
-                      label: 'View history',
+                      label: context.l10n.groupsViewHistory,
                       tint: context.gridColors.mint,
                       bgTint: context.gridColors.mintFaint,
                       onTap: () {
@@ -551,7 +553,7 @@ class _GroupDetailsSubscreenState extends State<GroupDetailsSubscreen>
                     ),
                     _menuRow(
                       icon: Icons.location_on,
-                      label: 'View markers',
+                      label: context.l10n.groupsViewMarkers,
                       tint: context.gridColors.mint,
                       bgTint: context.gridColors.mintFaint,
                       onTap: () {
@@ -561,7 +563,7 @@ class _GroupDetailsSubscreenState extends State<GroupDetailsSubscreen>
                     ),
                     _menuRow(
                       icon: Icons.schedule_rounded,
-                      label: 'Sharing windows',
+                      label: context.l10n.groupsSharingWindowsMenu,
                       tint: context.gridColors.mint,
                       bgTint: context.gridColors.mintFaint,
                       onTap: () {
@@ -572,7 +574,7 @@ class _GroupDetailsSubscreenState extends State<GroupDetailsSubscreen>
                     if (canManage)
                       _menuRow(
                         icon: Icons.admin_panel_settings_outlined,
-                        label: 'Manage members',
+                        label: context.l10n.groupsManageMembers,
                         tint: context.gridColors.amber,
                         bgTint: context.gridColors.amberSoft,
                         labelColor: context.gridColors.amber,
@@ -583,7 +585,7 @@ class _GroupDetailsSubscreenState extends State<GroupDetailsSubscreen>
                       ),
                     _menuRow(
                       icon: Icons.exit_to_app_outlined,
-                      label: 'Leave group',
+                      label: context.l10n.groupsLeaveGroup,
                       tint: context.gridColors.danger,
                       bgTint: context.gridColors.dangerSoft,
                       onTap: _isLeaving
@@ -637,24 +639,22 @@ class _GroupDetailsSubscreenState extends State<GroupDetailsSubscreen>
     if (ts == 0) return null;
     final now = DateTime.now().millisecondsSinceEpoch ~/ 1000;
     final remaining = ts - now;
-    if (remaining <= 0) return 'expired';
+    final l10n = context.l10n;
+    if (remaining <= 0) return l10n.groupsEndsExpired;
     final hours = remaining ~/ 3600;
     final minutes = (remaining % 3600) ~/ 60;
-    if (hours > 0 && minutes > 0) return 'ends in ${hours}h ${minutes}m';
-    if (hours > 0) return 'ends in ${hours}h';
-    return 'ends in ${minutes}m';
+    if (hours > 0 && minutes > 0) {
+      return l10n.groupsEndsInHoursMinutes(hours, minutes);
+    }
+    if (hours > 0) return l10n.groupsEndsInHours(hours);
+    return l10n.groupsEndsInMinutes(minutes);
   }
 
   String? _endsAtClock() {
     final ts = widget.room.expirationTimestamp;
     if (ts == 0) return null;
     final at = DateTime.fromMillisecondsSinceEpoch(ts * 1000);
-    final hour = at.hour;
-    final minute = at.minute;
-    final isPm = hour >= 12;
-    final h12 = hour == 0 ? 12 : (hour > 12 ? hour - 12 : hour);
-    final mm = minute.toString().padLeft(2, '0');
-    final clock = '$h12:$mm ${isPm ? 'PM' : 'AM'}';
+    final clock = DateFormat.jm().format(at);
 
     // Anything later than tomorrow is hard to interpret as a bare clock
     // time — prefix it with the weekday (or the date if it's > 6 days
@@ -664,22 +664,12 @@ class _GroupDetailsSubscreenState extends State<GroupDetailsSubscreen>
     final endDay = DateTime(at.year, at.month, at.day);
     final daysUntil = endDay.difference(today).inDays;
     if (daysUntil <= 0) return clock;
-    if (daysUntil == 1) return 'tomorrow, $clock';
-    if (daysUntil < 7) return '${_weekday(at.weekday)}, $clock';
-    return '${at.month}/${at.day}, $clock';
-  }
-
-  String _weekday(int weekday) {
-    const names = [
-      'Monday',
-      'Tuesday',
-      'Wednesday',
-      'Thursday',
-      'Friday',
-      'Saturday',
-      'Sunday',
-    ];
-    return names[(weekday - 1) % 7];
+    final l10n = context.l10n;
+    if (daysUntil == 1) return l10n.groupsAutoStopTomorrow(clock);
+    if (daysUntil < 7) {
+      return l10n.groupsAutoStopDayTime(DateFormat.EEEE().format(at), clock);
+    }
+    return l10n.groupsAutoStopDayTime(DateFormat.Md().format(at), clock);
   }
 
   // ── builders ───────────────────────────────────────────────────────
@@ -752,7 +742,7 @@ class _GroupDetailsSubscreenState extends State<GroupDetailsSubscreen>
     return Padding(
       padding: const EdgeInsets.fromLTRB(18, 16, 18, 0),
       child: Container(
-        padding: const EdgeInsets.fromLTRB(12, 12, 8, 12),
+        padding: const EdgeInsetsDirectional.fromSTEB(12, 12, 8, 12),
         decoration: BoxDecoration(
           color: context.gridColors.amberSoft,
           borderRadius: BorderRadius.circular(GridTokens.rMd),
@@ -781,7 +771,7 @@ class _GroupDetailsSubscreenState extends State<GroupDetailsSubscreen>
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Text(
-                    'Auto-stops at $endsAt',
+                    context.l10n.groupsAutoStopsAt(endsAt),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: GoogleFonts.getFont(
@@ -794,7 +784,7 @@ class _GroupDetailsSubscreenState extends State<GroupDetailsSubscreen>
                   ),
                   const SizedBox(height: 2),
                   Text(
-                    'Sharing pauses automatically',
+                    context.l10n.groupsAutoStopSubtitle,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: GoogleFonts.getFont(
@@ -824,7 +814,9 @@ class _GroupDetailsSubscreenState extends State<GroupDetailsSubscreen>
         userLocation != null ? _parseTimestamp(userLocation.timestamp) : null;
     final timeAgoText = userLocation != null
         ? TimeAgoFormatter.format(userLocation.timestamp)
-        : 'Offline';
+        : context.l10n.commonOffline;
+    final isOffline = userLocation == null ||
+        TimeAgoFormatter.isOffline(userLocation.timestamp);
 
     final currentHomeserver = widget.roomService.getMyHomeserver();
     final showFullMatrixId = isCustomHomeserver(currentHomeserver);
@@ -854,14 +846,14 @@ class _GroupDetailsSubscreenState extends State<GroupDetailsSubscreen>
     GridStatusKind? statusKind;
     if (isInvited) {
       statusKind = GridStatusKind.paused;
-      statusLabel = 'INVITED';
+      statusLabel = context.l10n.groupsInvitedPill;
     }
 
     return GridContactRow(
       name: name,
       handle: handle,
       userId: user.userId,
-      placeLine: _placeLine(timeAgoText, isInvited, place: place),
+      placeLine: _placeLine(isOffline, isInvited, place: place),
       timeText: isInvited ? null : timeAgoText,
       distanceText: null,
       statusKind: statusKind,
@@ -874,11 +866,11 @@ class _GroupDetailsSubscreenState extends State<GroupDetailsSubscreen>
     );
   }
 
-  String? _placeLine(String timeAgoText, bool isInvited, {String? place}) {
-    if (isInvited) return 'Invite pending';
+  String? _placeLine(bool isOffline, bool isInvited, {String? place}) {
+    if (isInvited) return context.l10n.groupsInvitePending;
     if (place != null && place.isNotEmpty) return place;
-    if (timeAgoText == 'Offline') return "Hasn't shared yet";
-    return 'Sharing location';
+    if (isOffline) return context.l10n.groupsNotSharedYet;
+    return context.l10n.groupsSharingLocation;
   }
 
   String _placeKey(double lat, double lng) {
@@ -950,7 +942,7 @@ class _GroupDetailsSubscreenState extends State<GroupDetailsSubscreen>
             ),
             const SizedBox(height: 16),
             Text(
-              'Just you in here',
+              context.l10n.groupsEmptyTitle,
               style: GoogleFonts.getFont(
                 'Geist',
                 fontSize: 17,
@@ -961,7 +953,7 @@ class _GroupDetailsSubscreenState extends State<GroupDetailsSubscreen>
             ),
             const SizedBox(height: 4),
             Text(
-              'Add people so you can see each other on the map.',
+              context.l10n.groupsEmptyBody,
               textAlign: TextAlign.center,
               style: GoogleFonts.getFont(
                 'Geist',
@@ -972,7 +964,7 @@ class _GroupDetailsSubscreenState extends State<GroupDetailsSubscreen>
             ),
             const SizedBox(height: 18),
             GridButton(
-              label: 'Add a member',
+              label: context.l10n.groupsAddAMember,
               icon: Icons.person_add_outlined,
               height: 46,
               onPressed: _showAddGroupMemberModal,
@@ -995,7 +987,7 @@ class _GroupDetailsSubscreenState extends State<GroupDetailsSubscreen>
         children: [
           if (showAdd) ...[
             GridButton(
-              label: 'Add a member',
+              label: context.l10n.groupsAddAMember,
               icon: Icons.person_add_outlined,
               onPressed: _showAddGroupMemberModal,
             ),
@@ -1004,7 +996,9 @@ class _GroupDetailsSubscreenState extends State<GroupDetailsSubscreen>
           Opacity(
             opacity: _isLeaving ? 0.5 : 1,
             child: GridButton(
-              label: _isLeaving ? 'Leaving…' : 'Leave group',
+              label: _isLeaving
+                  ? context.l10n.groupsLeaving
+                  : context.l10n.groupsLeaveGroup,
               icon: Icons.exit_to_app_outlined,
               style: GridButtonStyle.danger,
               onPressed: _isLeaving ? null : _showLeaveConfirmationDialog,
@@ -1035,7 +1029,7 @@ class _GroupDetailsSubscreenState extends State<GroupDetailsSubscreen>
             children: [
               CustomSearchBar(
                 controller: _searchController,
-                hintText: 'Search Members',
+                hintText: context.l10n.groupsSearchMembersTitleCase,
               ),
               Expanded(
                 child: Center(
@@ -1074,7 +1068,7 @@ class _GroupDetailsSubscreenState extends State<GroupDetailsSubscreen>
                     _buildHeader(liveCount),
                     if (autoStopCard != null) autoStopCard,
                     const SizedBox(height: 4),
-                    const GridSectionHeader(text: 'MEMBERS'),
+                    GridSectionHeader(text: context.l10n.groupsMembersSection),
                     // Only show the search bar once the group has enough
                     // members for it to be useful — keeps the empty / small
                     // group state cleaner. (`6` is roughly the visible row
@@ -1082,7 +1076,7 @@ class _GroupDetailsSubscreenState extends State<GroupDetailsSubscreen>
                     if ((state.selectedRoomMembers?.length ?? 0) > 6)
                       CustomSearchBar(
                         controller: _searchController,
-                        hintText: 'Search members',
+                        hintText: context.l10n.groupsSearchMembers,
                       ),
                   ],
                 ),
@@ -1132,7 +1126,7 @@ class _MonoSummary extends StatelessWidget {
         _LiveSegment(count: liveCount),
         _dot(context),
         GridMono(
-          '$memberCount MEMBERS',
+          context.l10n.groupsSummaryMembers(memberCount),
           color: context.gridColors.text2,
           size: 10.5,
           letterSpacing: 0.08,
@@ -1187,7 +1181,7 @@ class _LiveSegment extends StatelessWidget {
         ),
         const SizedBox(width: 4),
         GridMono(
-          '$count LIVE',
+          context.l10n.groupsSummaryLive(count),
           color: context.gridColors.mint,
           size: 10.5,
           letterSpacing: 0.1,

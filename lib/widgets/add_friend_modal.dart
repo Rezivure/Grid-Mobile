@@ -10,6 +10,8 @@ import 'package:flutter/material.dart';
 import '../services/linked_agent_service.dart';
 import '../screens/settings/linked_agents_screen.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:grid_frontend/l10n/l10n.dart';
+import 'package:intl/intl.dart';
 import 'package:grid_frontend/services/in_app_notifier.dart';
 import 'package:grid_frontend/services/user_service.dart';
 import 'package:provider/provider.dart';
@@ -201,13 +203,14 @@ class _AddFriendModalState extends State<AddFriendModal>
   // Add contact / friend logic (preserved verbatim from original)
   // ─────────────────────────────────────────────────────────────────────
   void _addContact() async {
+    final l10n = context.l10n;
     final inputText = _controller.text.trim();
     bool isCustomServer = isCustomHomeserver();
 
     String? rawInput = _friendQrCodeScan ?? _controller.text.trim();
     if (rawInput.isEmpty) {
       setState(() {
-        _contactError = 'Please enter a username.';
+        _contactError = l10n.invitesEnterUsername;
       });
       return;
     }
@@ -240,8 +243,8 @@ class _AddFriendModalState extends State<AddFriendModal>
       if (normalized == null) {
         setState(() {
           _contactError = isCustomServer
-              ? 'Please enter full Matrix ID (e.g., user:domain.com)'
-              : 'Please enter a username.';
+              ? l10n.invitesEnterFullMatrixId
+              : l10n.invitesEnterUsername;
           _isProcessing = false;
         });
         return;
@@ -267,7 +270,7 @@ class _AddFriendModalState extends State<AddFriendModal>
       } catch (e) {
         if (mounted) {
           setState(() {
-            _contactError = 'Error sending friend request';
+            _contactError = l10n.invitesErrorSendingRequest;
             _isProcessing = false;
           });
         }
@@ -277,7 +280,7 @@ class _AddFriendModalState extends State<AddFriendModal>
       if (!userExists) {
         if (mounted) {
           setState(() {
-            _contactError = 'Invalid username: @$inputText';
+            _contactError = l10n.invitesInvalidUsername(inputText);
             _isProcessing = false;
           });
         }
@@ -296,8 +299,8 @@ class _AddFriendModalState extends State<AddFriendModal>
       }
 
       InAppNotifier.instance.show(
-        title: 'Sending friend request',
-        message: 'Sending to @$handle...',
+        title: l10n.invitesSendingRequestTitle,
+        message: l10n.invitesSendingTo(handle),
         variant: InAppNotificationVariant.info,
       );
 
@@ -308,8 +311,8 @@ class _AddFriendModalState extends State<AddFriendModal>
 
           if (!result) {
             InAppNotifier.instance.show(
-              title: 'Could not send request',
-              message: 'Already friends or request pending with @$handle.',
+              title: l10n.invitesRequestNotSent,
+              message: l10n.invitesAlreadyFriendsOrPendingHandle(handle),
               variant: InAppNotificationVariant.warning,
             );
             return;
@@ -336,14 +339,14 @@ class _AddFriendModalState extends State<AddFriendModal>
 
           onContactAdded?.call();
           InAppNotifier.instance.show(
-            title: 'Friend request sent',
-            message: 'Sent to @$handle.',
+            title: l10n.invitesRequestSentTitle,
+            message: l10n.invitesSentTo(handle),
             variant: InAppNotificationVariant.success,
           );
         } catch (e) {
           InAppNotifier.instance.show(
-            title: 'Friend request failed',
-            message: 'Failed to send request to @$handle: $e',
+            title: l10n.invitesRequestFailed,
+            message: l10n.invitesFailedToSendTo(handle, '$e'),
             variant: InAppNotificationVariant.error,
           );
         }
@@ -369,8 +372,8 @@ class _AddFriendModalState extends State<AddFriendModal>
         final pairingId = parseAgentPairingQr(scannedUserId);
         if (pairingId != null) {
           if (isCustomHomeserver()) {
-            ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-              content: Text('Linked agents currently require a Grid-hosted account.'),
+            ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+              content: Text(context.l10n.invitesAgentsRequireGridAccount),
             ));
             return;
           }
@@ -434,7 +437,7 @@ class _AddFriendModalState extends State<AddFriendModal>
   void _addMember() async {
     if (_members.length >= 5) {
       setState(() {
-        _memberLimitError = 'Limit reached. Create group first.';
+        _memberLimitError = context.l10n.contactsGroupMemberLimit;
       });
       return;
     }
@@ -442,7 +445,7 @@ class _AddFriendModalState extends State<AddFriendModal>
     String inputUsername = _memberInputController.text.trim();
     if (inputUsername.isEmpty) {
       setState(() {
-        _usernameError = 'Please enter a username.';
+        _usernameError = context.l10n.invitesEnterUsername;
       });
       return;
     }
@@ -453,7 +456,7 @@ class _AddFriendModalState extends State<AddFriendModal>
 
     if (_members.contains(username)) {
       setState(() {
-        _usernameError = 'User already added.';
+        _usernameError = context.l10n.contactsGroupUserAlreadyAdded;
       });
       return;
     }
@@ -467,8 +470,7 @@ class _AddFriendModalState extends State<AddFriendModal>
     if (isCustomServer) {
       if (!usernameLowercase.contains(':')) {
         setState(() {
-          _usernameError =
-              'Please enter full Matrix ID (e.g., user:domain.com)';
+          _usernameError = context.l10n.invitesEnterFullMatrixId;
         });
         return;
       }
@@ -482,7 +484,7 @@ class _AddFriendModalState extends State<AddFriendModal>
 
     if (!doesExist || isSelf) {
       setState(() {
-        _usernameError = 'Invalid username: @$username';
+        _usernameError = context.l10n.invitesInvalidUsername(username);
       });
     } else {
       setState(() {
@@ -506,10 +508,11 @@ class _AddFriendModalState extends State<AddFriendModal>
   Future<void> _createGroup() async {
     // Name is required; members aren't — the user can ship a 1-person
     // group now and invite people later via the group's … menu.
+    final l10n = context.l10n;
     if (_groupNameController.text.trim().isEmpty) {
       InAppNotifier.instance.show(
-        title: 'Please enter a group name',
-        message: 'Give your group a name so members can recognize it.',
+        title: l10n.contactsGroupEnterName,
+        message: l10n.contactsGroupEnterNameMessage,
         variant: InAppNotificationVariant.warning,
       );
       return;
@@ -579,25 +582,25 @@ class _AddFriendModalState extends State<AddFriendModal>
         });
 
         InAppNotifier.instance.show(
-          title: 'Group created',
-          message: 'Invite friends from the group settings.',
+          title: l10n.contactsGroupCreated,
+          message: l10n.contactsGroupCreatedMessage,
           variant: InAppNotificationVariant.success,
           duration: const Duration(seconds: 3),
         );
       }
     } catch (e) {
       if (mounted) {
-        String errorMsg = 'Error creating group';
+        String errorMsg = l10n.contactsGroupCreateError;
         if (e.toString().contains('does not exist') ||
             e.toString().contains('not found')) {
-          errorMsg = 'One or more users could not be found';
+          errorMsg = l10n.contactsGroupUsersNotFound;
         } else if (e.toString().contains('permission')) {
-          errorMsg = 'Permission denied to create group';
+          errorMsg = l10n.contactsGroupPermissionDenied;
         }
 
         InAppNotifier.instance.show(
           title: errorMsg,
-          message: 'Please try again.',
+          message: l10n.contactsPleaseTryAgain,
           variant: InAppNotificationVariant.error,
           duration: const Duration(seconds: 2),
         );
@@ -687,10 +690,15 @@ class _AddFriendModalState extends State<AddFriendModal>
     final now = DateTime.now();
     final difference = dateTime.difference(now);
 
+    final l10n = context.l10n;
+    final at = l10n.contactsDateAtTime(
+        DateFormat.yMd().format(dateTime), DateFormat.Hm().format(dateTime));
     if (difference.inDays > 0) {
-      return '${dateTime.day}/${dateTime.month}/${dateTime.year} at ${dateTime.hour.toString().padLeft(2, '0')}:${dateTime.minute.toString().padLeft(2, '0')} (${difference.inDays}d ${difference.inHours % 24}h)';
+      return l10n.contactsGroupEndTimeDaysHours(
+          at, difference.inDays, difference.inHours % 24);
     } else {
-      return '${dateTime.day}/${dateTime.month}/${dateTime.year} at ${dateTime.hour.toString().padLeft(2, '0')}:${dateTime.minute.toString().padLeft(2, '0')} (${difference.inHours}h ${difference.inMinutes % 60}m)';
+      return l10n.contactsGroupEndTimeHoursMinutes(
+          at, difference.inHours, difference.inMinutes % 60);
     }
   }
 
@@ -702,8 +710,8 @@ class _AddFriendModalState extends State<AddFriendModal>
       final myUserId = widget.roomService.getMyUserId();
       if (myUserId == null) {
         InAppNotifier.instance.show(
-          title: 'Unable to get your username',
-          message: 'Try signing out and back in.',
+          title: context.l10n.contactsUsernameUnavailable,
+          message: context.l10n.contactsTrySigningOutIn,
           variant: InAppNotificationVariant.error,
         );
         return;
@@ -712,13 +720,12 @@ class _AddFriendModalState extends State<AddFriendModal>
       final handle = isCustomHomeserver()
           ? myUserId
           : '@${utils.localpart(myUserId)}';
-      final message =
-          'Join me on Grid! Download it at https://mygrid.app and send $handle a friend request!';
+      final message = context.l10n.invitesShareMessage(handle);
 
       final box = context.findRenderObject() as RenderBox?;
       await Share.share(
         message,
-        subject: 'Join me on Grid: Private Location Sharing!',
+        subject: context.l10n.invitesShareSubject,
         sharePositionOrigin:
             box != null ? box.localToGlobal(Offset.zero) & box.size : null,
       );
@@ -726,8 +733,8 @@ class _AddFriendModalState extends State<AddFriendModal>
       print('Error sharing invite link: $e');
       if (mounted) {
         InAppNotifier.instance.show(
-          title: 'Unable to share invite',
-          message: 'Please try again.',
+          title: context.l10n.invitesShareFailed,
+          message: context.l10n.contactsPleaseTryAgain,
           variant: InAppNotificationVariant.error,
         );
       }
@@ -785,7 +792,7 @@ class _AddFriendModalState extends State<AddFriendModal>
       mainAxisSize: MainAxisSize.min,
       children: [
         _buildTopBar(
-          title: 'Add a friend',
+          title: context.l10n.invitesAddAFriend,
           onClose: () => Navigator.of(context).pop(),
           // Create-group lives on the Groups pill's drawer header
           // now — the contextual icon swaps between Add Friend and
@@ -805,17 +812,17 @@ class _AddFriendModalState extends State<AddFriendModal>
                   const SizedBox(height: 20),
                   _buildMethodRow(
                     icon: Icons.qr_code_scanner_rounded,
-                    title: "Scan a friend's code",
-                    subtitle: 'Open camera and point',
+                    title: context.l10n.invitesScanFriendsCode,
+                    subtitle: context.l10n.invitesOpenCamera,
                     onTap: _openScanner,
                   ),
                   const SizedBox(height: 10),
                   _buildMethodRow(
                     icon: Icons.search_rounded,
-                    title: 'Type a handle',
+                    title: context.l10n.invitesTypeAHandle,
                     subtitle: isCustomHomeserver()
                         ? '@user:homeserver.io'
-                        : '@username on this server',
+                        : context.l10n.invitesUsernameOnThisServer,
                     onTap: () {
                       setState(() {
                         _view = _AddFriendView.handle;
@@ -916,7 +923,7 @@ class _AddFriendModalState extends State<AddFriendModal>
           }),
           const SizedBox(height: 18),
           GridMono(
-            'YOUR HANDLE',
+            context.l10n.contactsYourHandle,
             size: 10,
             color: context.gridColors.text3,
             letterSpacing: 0.12,
@@ -944,7 +951,7 @@ class _AddFriendModalState extends State<AddFriendModal>
         Expanded(child: Container(height: 1, color: context.gridColors.hairline)),
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 12),
-          child: GridMono('OR',
+          child: GridMono(context.l10n.invitesOr,
               size: 10, color: context.gridColors.text3, letterSpacing: 0.16),
         ),
         Expanded(child: Container(height: 1, color: context.gridColors.hairline)),
@@ -1045,17 +1052,15 @@ class _AddFriendModalState extends State<AddFriendModal>
                   height: 1.45,
                   color: context.gridColors.text2,
                 ),
-                children: [
-                  TextSpan(text: 'Nothing is shared until '),
-                  TextSpan(
-                    text: 'both of you',
-                    style: TextStyle(
-                      color: context.gridColors.text,
-                      fontWeight: FontWeight.w600,
-                    ),
+                children: _emphasisSpans(
+                  context.l10n.invitesSafetyTip(
+                      context.l10n.invitesSafetyTipEmphasis),
+                  context.l10n.invitesSafetyTipEmphasis,
+                  TextStyle(
+                    color: context.gridColors.text,
+                    fontWeight: FontWeight.w600,
                   ),
-                  TextSpan(text: ' confirm.'),
-                ],
+                ),
               ),
             ),
           ),
@@ -1225,7 +1230,7 @@ class _AddFriendModalState extends State<AddFriendModal>
             left: 0,
             right: 0,
             child: _buildTopBar(
-              title: 'Scan a code',
+              title: context.l10n.invitesScanACode,
               onClose: _closeScanner,
               transparent: true,
               foreground: Colors.white,
@@ -1257,7 +1262,7 @@ class _AddFriendModalState extends State<AddFriendModal>
                     ),
                   ),
                   child: GridMono(
-                    'HOLD STEADY · CENTER THE CODE',
+                    context.l10n.invitesHoldSteady,
                     size: 10,
                     color: Colors.white.withValues(alpha: 0.85),
                     letterSpacing: 0.14,
@@ -1267,7 +1272,7 @@ class _AddFriendModalState extends State<AddFriendModal>
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 20),
                   child: GridButton(
-                    label: 'Show my code instead',
+                    label: context.l10n.invitesShowMyCode,
                     icon: Icons.qr_code_rounded,
                     style: GridButtonStyle.secondary,
                     onPressed: _closeScanner,
@@ -1328,14 +1333,14 @@ class _AddFriendModalState extends State<AddFriendModal>
         : (isFocused ? context.gridColors.mint : context.gridColors.hairlineStrong);
     final showGlow = !hasError && isFocused;
     final helperText = isCustomHomeserver()
-        ? 'Full Matrix ID · user:homeserver.io'
-        : 'Lowercase only · letters, numbers, . _ -';
+        ? context.l10n.invitesHelperMatrixId
+        : context.l10n.invitesHelperLowercase;
 
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
         _buildTopBar(
-          title: 'Add by handle',
+          title: context.l10n.invitesAddByHandle,
           onClose: () {
             setState(() {
               _view = _AddFriendView.hub;
@@ -1353,7 +1358,7 @@ class _AddFriendModalState extends State<AddFriendModal>
               children: [
                 // Heading mirrors the onboarding "Pick a handle." vibe.
                 Text(
-                  "Who's the friend?",
+                  context.l10n.invitesWhosTheFriend,
                   style: GoogleFonts.getFont(
                     'Geist',
                     fontSize: 24,
@@ -1364,7 +1369,7 @@ class _AddFriendModalState extends State<AddFriendModal>
                 ),
                 const SizedBox(height: 6),
                 Text(
-                  'Enter their handle on Grid. Nothing is shared until they confirm.',
+                  context.l10n.invitesEnterHandleBody,
                   style: GoogleFonts.getFont(
                     'Geist',
                     fontSize: 14,
@@ -1497,7 +1502,9 @@ class _AddFriendModalState extends State<AddFriendModal>
                 _buildSafetyTip(),
                 const SizedBox(height: 22),
                 GridButton(
-                  label: _isProcessing ? 'Sending…' : 'Send friend request',
+                  label: _isProcessing
+                      ? context.l10n.invitesSending
+                      : context.l10n.invitesSendFriendRequest,
                   icon: Icons.send_rounded,
                   onPressed: _isProcessing ? null : _addContact,
                 ),
@@ -1530,7 +1537,7 @@ class _AddFriendModalState extends State<AddFriendModal>
       mainAxisSize: MainAxisSize.min,
       children: [
         _buildTopBar(
-          title: 'Create a group',
+          title: context.l10n.contactsGroupCreateTitle,
           onClose: () {
             if (widget.startInGroupCreate) {
               Navigator.of(context).pop();
@@ -1560,7 +1567,9 @@ class _AddFriendModalState extends State<AddFriendModal>
             children: [
               Expanded(
                 child: GridButton(
-                  label: _currentGroupStep == 0 ? 'Cancel' : 'Back',
+                  label: _currentGroupStep == 0
+                      ? context.l10n.commonCancel
+                      : context.l10n.commonBack,
                   style: GridButtonStyle.secondary,
                   onPressed: _isProcessing
                       ? null
@@ -1585,7 +1594,9 @@ class _AddFriendModalState extends State<AddFriendModal>
                     ? const _LoadingButton()
                     : GridButton(
                         label:
-                            _currentGroupStep == 3 ? 'Create group' : 'Next',
+                            _currentGroupStep == 3
+                                ? context.l10n.contactsGroupCreateButton
+                                : context.l10n.commonNext,
                         icon: _currentGroupStep == 3
                             ? Icons.check_rounded
                             : Icons.arrow_forward_rounded,
@@ -1608,7 +1619,12 @@ class _AddFriendModalState extends State<AddFriendModal>
   }
 
   Widget _buildStepIndicator() {
-    const labels = ['NAME', 'DURATION', 'MEMBERS', 'REVIEW'];
+    final labels = [
+      context.l10n.contactsGroupStepName,
+      context.l10n.contactsGroupStepDuration,
+      context.l10n.contactsGroupStepMembers,
+      context.l10n.contactsGroupStepReview,
+    ];
     return Column(
       children: [
         Row(
@@ -1634,7 +1650,8 @@ class _AddFriendModalState extends State<AddFriendModal>
         ),
         const SizedBox(height: 10),
         GridMono(
-          'STEP ${_currentGroupStep + 1} OF 4 · ${labels[_currentGroupStep]}',
+          context.l10n.contactsGroupStepIndicator(
+              _currentGroupStep + 1, 4, labels[_currentGroupStep]),
           size: 10,
           color: context.gridColors.text3,
           letterSpacing: 0.18,
@@ -1661,8 +1678,8 @@ class _AddFriendModalState extends State<AddFriendModal>
   Widget _buildGroupNameStep() {
     final count = _groupNameController.text.characters.length;
     return _buildGroupCard(
-      title: 'Name the group',
-      subtitle: 'Choose a memorable name for your group',
+      title: context.l10n.contactsGroupNameTitle,
+      subtitle: context.l10n.contactsGroupNameSubtitle,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -1683,7 +1700,7 @@ class _AddFriendModalState extends State<AddFriendModal>
               color: context.gridColors.text,
             ),
             decoration: _groupInputDecoration(
-              hintText: 'e.g. Climbing crew',
+              hintText: context.l10n.contactsGroupNameHint,
               counterText: '',
             ),
           ),
@@ -1692,7 +1709,7 @@ class _AddFriendModalState extends State<AddFriendModal>
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               GridMono(
-                'MAX 14 CHARS',
+                context.l10n.contactsGroupNameMaxChars(14),
                 size: 10,
                 color: context.gridColors.text3,
                 letterSpacing: 0.14,
@@ -1712,8 +1729,8 @@ class _AddFriendModalState extends State<AddFriendModal>
 
   Widget _buildGroupDurationStep() {
     return _buildGroupCard(
-      title: 'Set duration',
-      subtitle: 'How long should the group last?',
+      title: context.l10n.contactsGroupDurationTitle,
+      subtitle: context.l10n.contactsGroupDurationSubtitle,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -1721,11 +1738,11 @@ class _AddFriendModalState extends State<AddFriendModal>
             spacing: 10,
             runSpacing: 10,
             children: [
-              _buildDurationChip('12h', 12),
-              _buildDurationChip('24h', 24),
-              _buildDurationChip('72h', 72),
-              _buildDurationChip('Forever', 0),
-              _buildDurationChip('Custom', -1),
+              _buildDurationChip(context.l10n.contactsDurationHoursShort(12), 12),
+              _buildDurationChip(context.l10n.contactsDurationHoursShort(24), 24),
+              _buildDurationChip(context.l10n.contactsDurationHoursShort(72), 72),
+              _buildDurationChip(context.l10n.contactsGroupDurationForever, 0),
+              _buildDurationChip(context.l10n.contactsGroupDurationCustom, -1),
             ],
           ),
           if (_isCustomDuration && _customEndDate != null) ...[
@@ -1747,7 +1764,7 @@ class _AddFriendModalState extends State<AddFriendModal>
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'Custom end time',
+                          context.l10n.contactsGroupCustomEndTime,
                           style: GoogleFonts.getFont(
                             'Geist',
                             fontSize: 13,
@@ -1770,7 +1787,7 @@ class _AddFriendModalState extends State<AddFriendModal>
                   TextButton(
                     onPressed: _showCustomDatePicker,
                     child: Text(
-                      'Change',
+                      context.l10n.contactsGroupChange,
                       style: GoogleFonts.getFont(
                         'Geist',
                         fontSize: 13,
@@ -1790,7 +1807,8 @@ class _AddFriendModalState extends State<AddFriendModal>
 
   Widget _buildDurationChip(String label, int hours) {
     bool isSelected;
-    if (label == 'Custom') {
+    final isCustom = hours == -1;
+    if (isCustom) {
       isSelected = _isCustomDuration;
     } else {
       isSelected = !_isCustomDuration &&
@@ -1799,7 +1817,7 @@ class _AddFriendModalState extends State<AddFriendModal>
 
     return GestureDetector(
       onTap: () {
-        if (label == 'Custom') {
+        if (isCustom) {
           _showCustomDatePicker();
         } else {
           setState(() {
@@ -1836,8 +1854,8 @@ class _AddFriendModalState extends State<AddFriendModal>
   Widget _buildGroupMembersStep() {
     final errorMessage = _usernameError ?? _memberLimitError;
     return _buildGroupCard(
-      title: 'Add members',
-      subtitle: 'Optional — add now or invite later from the group menu',
+      title: context.l10n.contactsGroupMembersTitle,
+      subtitle: context.l10n.contactsGroupMembersSubtitle,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -1858,7 +1876,7 @@ class _AddFriendModalState extends State<AddFriendModal>
             decoration: _groupInputDecoration(
               hintText: isCustomHomeserver()
                   ? 'user:homeserver.io'
-                  : 'username',
+                  : context.l10n.contactsUsernameHint,
               prefixText: '@',
               suffix: Material(
                 color: Colors.transparent,
@@ -1925,7 +1943,7 @@ class _AddFriendModalState extends State<AddFriendModal>
                       color: context.gridColors.text3, size: 28),
                   const SizedBox(height: 8),
                   Text(
-                    'No members added yet',
+                    context.l10n.contactsGroupNoMembers,
                     style: GoogleFonts.getFont(
                       'Geist',
                       fontSize: 13,
@@ -1935,7 +1953,7 @@ class _AddFriendModalState extends State<AddFriendModal>
                   ),
                   const SizedBox(height: 2),
                   Text(
-                    'Type a handle and tap +',
+                    context.l10n.contactsGroupTypeHandleHint,
                     style: GoogleFonts.getFont(
                       'Geist',
                       fontSize: 12,
@@ -1955,7 +1973,7 @@ class _AddFriendModalState extends State<AddFriendModal>
             ),
           const SizedBox(height: 12),
           GridMono(
-            '${_members.length} / 5 MEMBERS',
+            context.l10n.contactsGroupMemberCount(_members.length, 5),
             size: 10,
             color: _members.length >= 5
                 ? context.gridColors.mint
@@ -1969,7 +1987,7 @@ class _AddFriendModalState extends State<AddFriendModal>
 
   Widget _buildMemberChip(String username) {
     return Container(
-      padding: const EdgeInsets.fromLTRB(10, 6, 6, 6),
+      padding: const EdgeInsetsDirectional.fromSTEB(10, 6, 6, 6),
       decoration: BoxDecoration(
         color: context.gridColors.surface,
         borderRadius: BorderRadius.circular(999),
@@ -2010,33 +2028,34 @@ class _AddFriendModalState extends State<AddFriendModal>
   Widget _buildGroupSummaryStep() {
     String durationText;
     if (_isForever) {
-      durationText = 'Permanent';
+      durationText = context.l10n.contactsGroupPermanent;
     } else if (_isCustomDuration && _customEndDate != null) {
-      durationText = 'Until ${_formatCustomDateTime(_customEndDate!)}';
+      durationText =
+          context.l10n.contactsGroupUntil(_formatCustomDateTime(_customEndDate!));
     } else {
-      durationText = '${_sliderValue.toInt()} hours';
+      durationText = context.l10n.contactsGroupHours(_sliderValue.toInt());
     }
 
     return _buildGroupCard(
-      title: 'Review',
-      subtitle: 'Check the details before creating',
+      title: context.l10n.contactsGroupReviewTitle,
+      subtitle: context.l10n.contactsGroupReviewSubtitle,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           _buildSummaryRow(
               icon: Icons.group_rounded,
-              label: 'GROUP NAME',
+              label: context.l10n.contactsGroupSummaryName,
               value: _groupNameController.text.trim()),
           const SizedBox(height: 14),
           _buildSummaryRow(
               icon: Icons.schedule_rounded,
-              label: 'DURATION',
+              label: context.l10n.contactsGroupSummaryDuration,
               value: durationText),
           const SizedBox(height: 14),
           _buildSummaryRow(
               icon: Icons.people_alt_rounded,
-              label: 'MEMBERS',
-              value: '${_members.length} invited'),
+              label: context.l10n.contactsGroupSummaryMembers,
+              value: context.l10n.contactsGroupInvitedCount(_members.length)),
           if (_members.isNotEmpty) ...[
             const SizedBox(height: 14),
             Wrap(
@@ -2258,4 +2277,19 @@ class _LoadingButton extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Splits [text] around the first occurrence of [emphasis] so that part can
+/// be styled differently. Falls back to a single plain span if the
+/// translation doesn't contain it.
+List<InlineSpan> _emphasisSpans(
+    String text, String emphasis, TextStyle emphasisStyle) {
+  final i = emphasis.isEmpty ? -1 : text.indexOf(emphasis);
+  if (i < 0) return [TextSpan(text: text)];
+  return [
+    if (i > 0) TextSpan(text: text.substring(0, i)),
+    TextSpan(text: emphasis, style: emphasisStyle),
+    if (i + emphasis.length < text.length)
+      TextSpan(text: text.substring(i + emphasis.length)),
+  ];
 }

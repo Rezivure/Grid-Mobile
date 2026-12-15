@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:lottie/lottie.dart';
 
+import 'package:grid_frontend/l10n/l10n.dart';
 import 'package:grid_frontend/styles/grid_colors.dart';
 import 'package:grid_frontend/widgets/grid/grid_button.dart';
 import 'package:provider/provider.dart';
@@ -56,6 +57,7 @@ class _ServerSelectScreenState extends State<ServerSelectScreen> with TickerProv
 
   // Variables for username availability
   String _usernameStatusMessage = '';
+  bool _usernameAvailable = false;
   Color _usernameStatusColor = Colors.transparent;
 
   Timer? _debounce;
@@ -175,6 +177,7 @@ class _ServerSelectScreenState extends State<ServerSelectScreen> with TickerProv
     if (error != null) {
       setState(() {
         _usernameStatusMessage = error;
+        _usernameAvailable = false;
         _usernameStatusColor = Colors.red;
       });
       return;
@@ -191,12 +194,14 @@ class _ServerSelectScreenState extends State<ServerSelectScreen> with TickerProv
     bool isAvailable = await Provider.of<AuthProvider>(context, listen: false)
         .checkUsernameAvailability(username);
 
+    if (!mounted) return;
     setState(() {
+      _usernameAvailable = isAvailable;
       if (isAvailable) {
-        _usernameStatusMessage = 'Username is available';
+        _usernameStatusMessage = context.l10n.onboardingUsernameAvailable;
         _usernameStatusColor = Colors.green;
       } else {
-        _usernameStatusMessage = 'Username is not available';
+        _usernameStatusMessage = context.l10n.onboardingUsernameNotAvailable;
         _usernameStatusColor = Colors.red;
       }
     });
@@ -299,7 +304,7 @@ class _ServerSelectScreenState extends State<ServerSelectScreen> with TickerProv
         elevation: 0,
         centerTitle: true,
         title: Text(
-          _isLoginFlow ? 'Sign In' : 'Get Started',
+          _isLoginFlow ? context.l10n.onboardingSignIn : context.l10n.onboardingGetStarted,
           style: TextStyle(
             color: colorScheme.onSurface,
             fontWeight: FontWeight.w600,
@@ -356,8 +361,8 @@ class _ServerSelectScreenState extends State<ServerSelectScreen> with TickerProv
     return Column(
       children: [
         _buildStepHeader(
-          title: 'Welcome Back!',
-          subtitle: 'Sign in with your passkey',
+          title: context.l10n.onboardingWelcomeBack,
+          subtitle: context.l10n.onboardingSignInWithYourPasskey,
           illustration: Container(
             width: 100,
             height: 100,
@@ -373,7 +378,7 @@ class _ServerSelectScreenState extends State<ServerSelectScreen> with TickerProv
         const SizedBox(height: 40),
 
         _buildModernButton(
-          text: 'Sign in with Passkey',
+          text: context.l10n.onboardingSignInWithPasskey,
           onPressed: _isPasskeyLoading ? null : _loginWithPasskey,
           isPrimary: true,
           isLoading: _isPasskeyLoading,
@@ -385,7 +390,7 @@ class _ServerSelectScreenState extends State<ServerSelectScreen> with TickerProv
         TextButton(
           onPressed: _isPasskeyLoading ? null : _showPasswordLoginStep,
           child: Text(
-            'Use username and password instead',
+            context.l10n.onboardingUseUsernameAndPasswordInstead,
             style: GoogleFonts.getFont(
               'Geist',
               fontSize: 14,
@@ -406,8 +411,8 @@ class _ServerSelectScreenState extends State<ServerSelectScreen> with TickerProv
     return Column(
       children: [
         _buildStepHeader(
-          title: 'Choose Your Handle',
-          subtitle: 'This is how others can find and add you on Grid',
+          title: context.l10n.onboardingChooseHandleTitle,
+          subtitle: context.l10n.onboardingChooseHandleSubtitle,
           illustration: Container(
             width: 96,
             height: 96,
@@ -441,8 +446,8 @@ class _ServerSelectScreenState extends State<ServerSelectScreen> with TickerProv
           child: TextField(
             controller: _usernameController,
             decoration: InputDecoration(
-              labelText: 'Handle',
-              hintText: 'Enter your unique handle',
+              labelText: context.l10n.onboardingHandleLabel,
+              hintText: context.l10n.onboardingHandleHintUnique,
               border: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(16),
                 borderSide: BorderSide.none,
@@ -496,21 +501,21 @@ class _ServerSelectScreenState extends State<ServerSelectScreen> with TickerProv
         const SizedBox(height: 40),
 
         // Show Turnstile when username is available
-        if (_usernameStatusMessage == 'Username is available' &&
+        if (_usernameAvailable &&
             _turnstileToken == null) ...[
           _buildTurnstile(),
           const SizedBox(height: 16),
         ],
 
         _buildModernButton(
-          text: 'Sign up with Passkey',
+          text: context.l10n.onboardingSignUpWithPasskey,
           // Stays disabled (grey) until the user has typed at least 5
           // characters, has a confirmed-available username, and has
           // cleared turnstile. The 5-char floor blocks anyone hitting the
           // button on a clearly-too-short handle before the availability
           // check has even fired.
           onPressed: (_usernameController.text.trim().length >= 5 &&
-                  _usernameStatusMessage == 'Username is available' &&
+                  _usernameAvailable &&
                   _turnstileToken != null &&
                   !_isPasskeyLoading)
               ? _signupWithPasskey
@@ -527,18 +532,18 @@ class _ServerSelectScreenState extends State<ServerSelectScreen> with TickerProv
         // create one and had no way to finish signing up at all (GH #285).
         TextButton(
           onPressed: (_usernameController.text.trim().length >= 5 &&
-                  _usernameStatusMessage == 'Username is available' &&
+                  _usernameAvailable &&
                   !_isPasskeyLoading)
               ? _showPasswordSignupStep
               : null,
           child: Text(
-            'Use a password instead',
+            context.l10n.onboardingUsePasswordInstead,
             style: GoogleFonts.getFont(
               'Geist',
               fontSize: 14,
               fontWeight: FontWeight.w500,
               color: (_usernameController.text.trim().length >= 5 &&
-                      _usernameStatusMessage == 'Username is available')
+                      _usernameAvailable)
                   ? context.gridColors.mint
                   : context.gridColors.text3,
             ),
@@ -567,8 +572,8 @@ class _ServerSelectScreenState extends State<ServerSelectScreen> with TickerProv
       },
       onError: () {
         InAppNotifier.instance.show(
-          title: 'Verification failed',
-          message: 'Please try again.',
+          title: L10n.current.onboardingVerificationFailedTitle,
+          message: L10n.current.onboardingVerificationFailedMessage,
           variant: InAppNotificationVariant.error,
         );
       },
@@ -716,7 +721,7 @@ class _ServerSelectScreenState extends State<ServerSelectScreen> with TickerProv
               const SizedBox(width: 10),
               Expanded(
                 child: Text(
-                  'There is no password reset.',
+                  context.l10n.onboardingNoPasswordResetTitle,
                   style: GoogleFonts.getFont(
                     'Geist',
                     fontSize: 15,
@@ -729,10 +734,7 @@ class _ServerSelectScreenState extends State<ServerSelectScreen> with TickerProv
           ),
           const SizedBox(height: 10),
           Text(
-            "Grid never collects your email or phone number, so we have no way "
-            "to verify it's you — and no way to reset this password. If you "
-            "forget it and you don't have a passkey, your account and "
-            "everything in it is gone for good.",
+            context.l10n.onboardingNoPasswordResetBody,
             style: GoogleFonts.getFont(
               'Geist',
               fontSize: 13,
@@ -742,7 +744,7 @@ class _ServerSelectScreenState extends State<ServerSelectScreen> with TickerProv
           ),
           const SizedBox(height: 10),
           Text(
-            'Save it in your password manager before you continue.',
+            context.l10n.onboardingNoPasswordResetSaveIt,
             style: GoogleFonts.getFont(
               'Geist',
               fontSize: 13,
@@ -762,41 +764,59 @@ class _ServerSelectScreenState extends State<ServerSelectScreen> with TickerProv
   /// "ask us on Discord" implies the account is recoverable, which generates
   /// support requests nobody can discharge.
   Widget _buildDiscordHelp() {
+    final l10n = context.l10n;
+    // Translate the whole sentence, then split it around the two styled
+    // pieces so word order stays the translator's choice.
+    const cantResetMarker = '\u0001';
+    const askDiscordMarker = '\u0002';
+    final sentence =
+        l10n.onboardingCantSignInHelp(cantResetMarker, askDiscordMarker);
+    final plainStyle = GoogleFonts.getFont(
+      'Geist',
+      fontSize: 13,
+      color: context.gridColors.text3,
+      height: 1.45,
+    );
+    final spans = <InlineSpan>[];
+    final buffer = StringBuffer();
+    void flush() {
+      if (buffer.isEmpty) return;
+      spans.add(TextSpan(text: buffer.toString()));
+      buffer.clear();
+    }
+    for (final char in sentence.split('')) {
+      if (char == cantResetMarker) {
+        flush();
+        spans.add(TextSpan(
+          text: l10n.onboardingCantResetPassword,
+          style: GoogleFonts.getFont(
+            'Geist',
+            fontSize: 13,
+            fontWeight: FontWeight.w600,
+            color: context.gridColors.text2,
+            height: 1.45,
+          ),
+        ));
+      } else if (char == askDiscordMarker) {
+        flush();
+        spans.add(TextSpan(
+          text: l10n.onboardingAskUsOnDiscord,
+          style: GoogleFonts.getFont(
+            'Geist',
+            fontSize: 13,
+            fontWeight: FontWeight.w600,
+            color: context.gridColors.mint,
+            height: 1.45,
+          ),
+          recognizer: TapGestureRecognizer()..onTap = _openDiscord,
+        ));
+      } else {
+        buffer.write(char);
+      }
+    }
+    flush();
     return Text.rich(
-      TextSpan(
-        style: GoogleFonts.getFont(
-          'Geist',
-          fontSize: 13,
-          color: context.gridColors.text3,
-          height: 1.45,
-        ),
-        children: [
-          const TextSpan(text: "Can't sign in? "),
-          TextSpan(
-            text: "We can't reset your password",
-            style: GoogleFonts.getFont(
-              'Geist',
-              fontSize: 13,
-              fontWeight: FontWeight.w600,
-              color: context.gridColors.text2,
-              height: 1.45,
-            ),
-          ),
-          const TextSpan(text: ' — but if something else is wrong, '),
-          TextSpan(
-            text: 'ask us on Discord',
-            style: GoogleFonts.getFont(
-              'Geist',
-              fontSize: 13,
-              fontWeight: FontWeight.w600,
-              color: context.gridColors.mint,
-              height: 1.45,
-            ),
-            recognizer: TapGestureRecognizer()..onTap = _openDiscord,
-          ),
-          const TextSpan(text: '.'),
-        ],
-      ),
+      TextSpan(style: plainStyle, children: spans),
       textAlign: TextAlign.center,
     );
   }
@@ -819,8 +839,8 @@ class _ServerSelectScreenState extends State<ServerSelectScreen> with TickerProv
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         _buildStepHeader(
-          title: 'Create a Password',
-          subtitle: 'Signing up as @$username',
+          title: context.l10n.onboardingCreatePasswordTitle,
+          subtitle: context.l10n.onboardingSigningUpAs(username),
           illustration: Container(
             width: 96,
             height: 96,
@@ -837,8 +857,8 @@ class _ServerSelectScreenState extends State<ServerSelectScreen> with TickerProv
 
         _buildTextField(
           controller: _passwordController,
-          label: 'Password',
-          hint: 'At least $kPasswordMinLength characters',
+          label: context.l10n.onboardingPasswordLabel,
+          hint: context.l10n.onboardingPasswordMinHint(kPasswordMinLength),
           icon: Icons.lock_outline,
           obscureText: _obscurePassword,
           autofocus: true,
@@ -856,8 +876,8 @@ class _ServerSelectScreenState extends State<ServerSelectScreen> with TickerProv
 
         _buildTextField(
           controller: _confirmPasswordController,
-          label: 'Confirm password',
-          hint: 'Re-enter your password',
+          label: context.l10n.onboardingConfirmPasswordLabel,
+          hint: context.l10n.onboardingConfirmPasswordHint,
           icon: Icons.lock_outline,
           obscureText: _obscureConfirmPassword,
           textInputAction: TextInputAction.done,
@@ -897,7 +917,7 @@ class _ServerSelectScreenState extends State<ServerSelectScreen> with TickerProv
                 ),
                 Expanded(
                   child: Text(
-                    "I understand my password can't be recovered",
+                    context.l10n.onboardingAcknowledgeNoRecovery,
                     style: GoogleFonts.getFont(
                       'Geist',
                       fontSize: 14,
@@ -926,7 +946,7 @@ class _ServerSelectScreenState extends State<ServerSelectScreen> with TickerProv
         ],
 
         _buildModernButton(
-          text: 'Create Account',
+          text: context.l10n.onboardingCreateAccount,
           onPressed: (isValid &&
                   _acknowledgedNoRecovery &&
                   _turnstileToken != null &&
@@ -943,7 +963,7 @@ class _ServerSelectScreenState extends State<ServerSelectScreen> with TickerProv
         TextButton(
           onPressed: _isPasswordLoading ? null : _showUsernameStep,
           child: Text(
-            'Use a passkey instead',
+            context.l10n.onboardingUsePasskeyInstead,
             style: GoogleFonts.getFont(
               'Geist',
               fontSize: 14,
@@ -968,8 +988,8 @@ class _ServerSelectScreenState extends State<ServerSelectScreen> with TickerProv
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         _buildStepHeader(
-          title: 'Welcome Back!',
-          subtitle: 'Sign in with your handle and password',
+          title: context.l10n.onboardingWelcomeBack,
+          subtitle: context.l10n.onboardingSignInWithHandleAndPassword,
           illustration: Container(
             width: 100,
             height: 100,
@@ -986,8 +1006,8 @@ class _ServerSelectScreenState extends State<ServerSelectScreen> with TickerProv
 
         _buildTextField(
           controller: _loginUsernameController,
-          label: 'Handle',
-          hint: 'Your unique handle',
+          label: context.l10n.onboardingHandleLabel,
+          hint: context.l10n.onboardingHandleHintYourUnique,
           icon: Icons.person_outline,
           autofocus: true,
           onChanged: (_) => setState(() => _authError = null),
@@ -997,8 +1017,8 @@ class _ServerSelectScreenState extends State<ServerSelectScreen> with TickerProv
 
         _buildTextField(
           controller: _passwordController,
-          label: 'Password',
-          hint: 'Enter your password',
+          label: context.l10n.onboardingPasswordLabel,
+          hint: context.l10n.onboardingPasswordHint,
           icon: Icons.lock_outline,
           obscureText: _obscurePassword,
           textInputAction: TextInputAction.done,
@@ -1024,7 +1044,7 @@ class _ServerSelectScreenState extends State<ServerSelectScreen> with TickerProv
         const SizedBox(height: 16),
 
         _buildModernButton(
-          text: 'Sign In',
+          text: context.l10n.onboardingSignIn,
           onPressed: canSubmit ? _loginWithPassword : null,
           isPrimary: true,
           isLoading: _isPasswordLoading,
@@ -1036,7 +1056,7 @@ class _ServerSelectScreenState extends State<ServerSelectScreen> with TickerProv
         TextButton(
           onPressed: _isPasswordLoading ? null : _showPasskeyLoginStep,
           child: Text(
-            'Use a passkey instead',
+            context.l10n.onboardingUsePasskeyInstead,
             style: GoogleFonts.getFont(
               'Geist',
               fontSize: 14,
@@ -1109,7 +1129,7 @@ class _ServerSelectScreenState extends State<ServerSelectScreen> with TickerProv
     if (!await launchUrl(uri, mode: LaunchMode.externalApplication)) {
       if (!mounted) return;
       InAppNotifier.instance.show(
-        title: 'Could not open Discord',
+        title: context.l10n.onboardingCouldNotOpenDiscord,
         message: gridDiscordInvite,
         variant: InAppNotificationVariant.error,
       );

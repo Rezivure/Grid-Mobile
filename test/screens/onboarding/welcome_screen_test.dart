@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:grid_frontend/l10n/l10n.dart';
 import 'package:grid_frontend/screens/onboarding/welcome_screen.dart';
 import 'package:grid_frontend/styles/grid_colors.dart';
 
@@ -10,6 +11,8 @@ void main() {
         extensions: <ThemeExtension<dynamic>>[GridColors.light()],
       );
       return MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
         theme: theme,
         home: WelcomeScreen(),
         routes: routes ?? {},

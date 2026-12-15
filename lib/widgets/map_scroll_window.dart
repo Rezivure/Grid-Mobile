@@ -44,6 +44,7 @@ import 'group_markers_modal.dart';
 import '../repositories/map_icon_repository.dart';
 import '../services/database_service.dart';
 import 'package:grid_frontend/screens/settings/settings_page.dart';
+import 'package:grid_frontend/l10n/l10n.dart';
 
 class MapScrollWindow extends StatefulWidget {
   final bool isEditingMapIcon;
@@ -71,7 +72,8 @@ class _MapScrollWindowState extends State<MapScrollWindow>
 
   SubscreenOption _selectedOption = SubscreenOption.contacts;
   bool _isDropdownExpanded = false;
-  String _selectedLabel = 'My Contacts';
+  /// Name of the selected group, or null when the contacts view is selected.
+  String? _selectedLabel;
   GridRoom.Room? _selectedRoom;
   bool _isScrollingContent = false;
   String? _cachedUserId; // Cache user ID to avoid repeated fetches
@@ -375,10 +377,10 @@ class _MapScrollWindowState extends State<MapScrollWindow>
                 child: GridSegmented(
                   selected: selected,
                   tabs: [
-                    GridSegmentedTab(label: 'People', badgeCount: contactCount),
-                    GridSegmentedTab(label: 'Groups', badgeCount: groupCount),
+                    GridSegmentedTab(label: context.l10n.mapTabPeople, badgeCount: contactCount),
+                    GridSegmentedTab(label: context.l10n.mapTabGroups, badgeCount: groupCount),
                     GridSegmentedTab(
-                      label: 'Invites',
+                      label: context.l10n.mapTabInvites,
                       badgeCount: inviteCount,
                       badgeColor: context.gridColors.amber,
                     ),
@@ -502,7 +504,7 @@ class _MapScrollWindowState extends State<MapScrollWindow>
                   children: [
                     Expanded(
                       child: Text(
-                        _selectedLabel,
+                        _selectedLabel ?? context.l10n.mapMyContacts,
                         style: TextStyle(
                           fontSize: 16,
                           color: colorScheme.onSurface,
@@ -539,20 +541,20 @@ class _MapScrollWindowState extends State<MapScrollWindow>
                     icon: Icons.group_outlined,
                     onPressed: () => _showGroupDetailsMenu(context),
                     colorScheme: colorScheme,
-                    tooltip: 'Group Settings',
+                    tooltip: context.l10n.mapGroupSettingsTooltip,
                   )
                 : _buildActionButton(
                     icon: Icons.person_add_outlined,
                     onPressed: () => _showAddFriendModal(context),
                     colorScheme: colorScheme,
-                    tooltip: 'Add Contact',
+                    tooltip: context.l10n.mapAddContactTooltip,
                   ),
               const SizedBox(width: 8),
               _buildActionButton(
                 icon: Icons.qr_code_scanner_outlined,
                 onPressed: () => _showProfileModal(context),
                 colorScheme: colorScheme,
-                tooltip: 'My QR Code',
+                tooltip: context.l10n.mapMyQrCodeTooltip,
               ),
               const SizedBox(width: 8),
               _buildNotificationButton(colorScheme),
@@ -649,8 +651,8 @@ class _MapScrollWindowState extends State<MapScrollWindow>
               minHeight: 40,
             ),
           ),
-          Positioned(
-            right: 6,
+          PositionedDirectional(
+            end: 6,
             top: 6,
             child: BlocBuilder<InvitationsBloc, InvitationsState>(
               builder: (context, state) {
@@ -731,7 +733,7 @@ class _MapScrollWindowState extends State<MapScrollWindow>
             itemBuilder: (context, index) {
               if (index == 0) {
                 return Padding(
-                  padding: const EdgeInsets.only(right: 12),
+                  padding: const EdgeInsetsDirectional.only(end: 12),
                   child: _buildModernContactOption(colorScheme, _cachedUserId!),
                 );
               }
@@ -739,7 +741,7 @@ class _MapScrollWindowState extends State<MapScrollWindow>
                   final groupIndex = index - 1;
                   if (groupIndex < groups.length) {
                     return Padding(
-                      padding: const EdgeInsets.only(right: 12),
+                      padding: const EdgeInsetsDirectional.only(end: 12),
                       child: _buildModernGroupOption(colorScheme, groups[groupIndex]),
                     );
                   }
@@ -765,13 +767,13 @@ class _MapScrollWindowState extends State<MapScrollWindow>
     }
 
   Widget _buildModernContactOption(ColorScheme colorScheme, String userId) {
-    final isSelected = _selectedLabel == 'My Contacts';
+    final isSelected = _selectedLabel == null;
 
     return GestureDetector(
       onTap: () {
         setState(() {
           _selectedOption = SubscreenOption.contacts;
-          _selectedLabel = 'My Contacts';
+          _selectedLabel = null;
           _isDropdownExpanded = false;
           _expandController.reverse();
           _fadeController.reverse();
@@ -818,7 +820,7 @@ class _MapScrollWindowState extends State<MapScrollWindow>
             SizedBox(
               width: 68, // Increased width to fit "Contacts" text
               child: Text(
-                'Contacts',
+                context.l10n.mapContacts,
                 style: TextStyle(
                   fontSize: 11,
                   height: 1.0,
@@ -903,9 +905,9 @@ class _MapScrollWindowState extends State<MapScrollWindow>
                     ),
                   ),
                   if (room.expirationTimestamp > 0)
-                    Positioned(
+                    PositionedDirectional(
                       bottom: -2,
-                      right: -2,
+                      end: -2,
                       child: Container(
                         padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
                         decoration: BoxDecoration(
@@ -985,7 +987,7 @@ class _MapScrollWindowState extends State<MapScrollWindow>
         }
         return Center(
           child: Text(
-            'No group selected',
+            context.l10n.mapNoGroupSelected,
             style: TextStyle(
               color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
             ),
@@ -1015,7 +1017,7 @@ class _MapScrollWindowState extends State<MapScrollWindow>
   Future<void> _navigateToContacts() async {
     setState(() {
       _selectedOption = SubscreenOption.contacts;
-      _selectedLabel = 'My Contacts';
+      _selectedLabel = null;
       _isDropdownExpanded = false;
       _expandController.reverse();
       _fadeController.reverse();
@@ -1237,7 +1239,7 @@ class _MapScrollWindowState extends State<MapScrollWindow>
                             ),
                           ),
                           Text(
-                            '${filteredMembers.length} members',
+                            context.l10n.mapGroupMemberCount(filteredMembers.length),
                             style: theme.textTheme.bodySmall?.copyWith(
                               color: colorScheme.onSurface.withOpacity(0.6),
                             ),
@@ -1264,7 +1266,7 @@ class _MapScrollWindowState extends State<MapScrollWindow>
                   ),
                 ),
                 title: Text(
-                  'Add Member',
+                  context.l10n.mapAddMember,
                   style: TextStyle(
                     color: colorScheme.onSurface,
                     fontWeight: FontWeight.w500,
@@ -1314,7 +1316,7 @@ class _MapScrollWindowState extends State<MapScrollWindow>
                   ),
                 ),
                 title: Text(
-                  'View History',
+                  context.l10n.mapViewHistory,
                   style: TextStyle(
                     color: colorScheme.onSurface,
                     fontWeight: FontWeight.w500,
@@ -1359,7 +1361,7 @@ class _MapScrollWindowState extends State<MapScrollWindow>
                   ),
                 ),
                 title: Text(
-                  'View Markers',
+                  context.l10n.mapViewMarkers,
                   style: TextStyle(
                     color: colorScheme.onSurface,
                     fontWeight: FontWeight.w500,
@@ -1403,8 +1405,8 @@ class _MapScrollWindowState extends State<MapScrollWindow>
                     size: 20,
                   ),
                 ),
-                title: const Text(
-                  'Leave Group',
+                title: Text(
+                  context.l10n.mapLeaveGroupMenu,
                   style: TextStyle(
                     color: Colors.red,
                     fontWeight: FontWeight.w500,
@@ -1480,7 +1482,7 @@ class _MapScrollWindowState extends State<MapScrollWindow>
                                             CrossAxisAlignment.start,
                                         children: [
                                           Text(
-                                            'Leave group',
+                                            context.l10n.mapLeaveGroupTitle,
                                             style: GoogleFonts.getFont(
                                               'Geist',
                                               fontSize: 18,
@@ -1491,7 +1493,7 @@ class _MapScrollWindowState extends State<MapScrollWindow>
                                           ),
                                           const SizedBox(height: 2),
                                           Text(
-                                            "This action cannot be undone.",
+                                            context.l10n.mapActionCannotUndo,
                                             style: GoogleFonts.getFont(
                                               'Geist',
                                               fontSize: 13,
@@ -1509,7 +1511,7 @@ class _MapScrollWindowState extends State<MapScrollWindow>
                                 padding: const EdgeInsets.fromLTRB(
                                     20, 18, 20, 0),
                                 child: Text(
-                                  'Are you sure you want to leave "$groupName"?',
+                                  context.l10n.mapLeaveGroupConfirm(groupName),
                                   style: GoogleFonts.getFont(
                                     'Geist',
                                     fontSize: 14,
@@ -1526,7 +1528,7 @@ class _MapScrollWindowState extends State<MapScrollWindow>
                                   children: [
                                     Expanded(
                                       child: GridButton(
-                                        label: 'Cancel',
+                                        label: context.l10n.commonCancel,
                                         style: GridButtonStyle.secondary,
                                         onPressed: () => Navigator.of(
                                                 context)
@@ -1536,7 +1538,7 @@ class _MapScrollWindowState extends State<MapScrollWindow>
                                     const SizedBox(width: 12),
                                     Expanded(
                                       child: GridButton(
-                                        label: 'Leave',
+                                        label: context.l10n.commonLeave,
                                         style: GridButtonStyle.danger,
                                         onPressed: () => Navigator.of(
                                                 context)
@@ -1559,15 +1561,15 @@ class _MapScrollWindowState extends State<MapScrollWindow>
                       _navigateToContacts();
                       if (context.mounted) {
                         InAppNotifier.instance.show(
-                          title: 'Left group',
-                          message: 'You will no longer share or see members.',
+                          title: context.l10n.mapLeftGroupTitle,
+                          message: context.l10n.mapLeftGroupMessage,
                           variant: InAppNotificationVariant.success,
                         );
                       }
                     } catch (e) {
                       if (context.mounted) {
                         InAppNotifier.instance.show(
-                          title: 'Error leaving group',
+                          title: context.l10n.mapLeaveGroupErrorTitle,
                           message: '$e',
                           variant: InAppNotificationVariant.error,
                         );
@@ -1587,13 +1589,13 @@ class _MapScrollWindowState extends State<MapScrollWindow>
 
   String _formatDuration(Duration duration) {
     if (duration.inDays > 0) {
-      return '${duration.inDays}d';
+      return context.l10n.mapDurationDays(duration.inDays);
     } else if (duration.inHours > 0) {
-      return '${duration.inHours}h';
+      return context.l10n.mapDurationHours(duration.inHours);
     } else if (duration.inMinutes > 0) {
-      return '${duration.inMinutes}m';
+      return context.l10n.mapDurationMinutes(duration.inMinutes);
     } else if (duration.inSeconds >= 0) {
-      return '${duration.inSeconds}s';
+      return context.l10n.mapDurationSeconds(duration.inSeconds);
     } else {
       return '';
     }

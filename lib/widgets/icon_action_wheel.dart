@@ -6,6 +6,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:grid_frontend/styles/tokens.dart';
 import 'package:grid_frontend/styles/grid_colors.dart';
 import 'package:grid_frontend/widgets/grid/grid_mono.dart';
+import 'package:grid_frontend/l10n/l10n.dart';
 
 /// Tap an existing map icon → iOS-style context menu (spec §5.26).
 ///
@@ -84,7 +85,8 @@ class _IconActionWheelState extends State<IconActionWheel>
   Widget build(BuildContext context) {
     final mediaSize = MediaQuery.of(context).size;
     final iconData = widget.iconData ?? Icons.location_on_rounded;
-    final caption = (widget.label ?? 'pin').toUpperCase();
+    final caption =
+        (widget.label ?? context.l10n.iconsTypeName('pin')).toUpperCase();
 
     final layout = _layout(mediaSize);
 
@@ -308,17 +310,17 @@ class _MenuCard extends StatelessWidget {
               children: [
                 _MenuRow(
                   icon: Icons.notifications_none_rounded,
-                  label: 'Details',
+                  label: context.l10n.iconsDetails,
                   onTap: onDetails,
                 ),
                 _MenuRow(
                   icon: Icons.zoom_in_rounded,
-                  label: 'Zoom to icon',
+                  label: context.l10n.iconsZoomTo,
                   onTap: onZoom,
                 ),
                 _MenuRow(
                   icon: Icons.swap_horiz_rounded,
-                  label: 'Move',
+                  label: context.l10n.iconsMove,
                   onTap: onMove,
                 ),
                 Divider(
@@ -328,7 +330,7 @@ class _MenuCard extends StatelessWidget {
                 ),
                 _MenuRow(
                   icon: Icons.delete_outline_rounded,
-                  label: 'Delete icon',
+                  label: context.l10n.iconsDeleteTitle,
                   onTap: onDelete,
                   destructive: true,
                 ),

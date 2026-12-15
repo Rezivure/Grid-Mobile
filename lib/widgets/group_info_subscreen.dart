@@ -1,5 +1,6 @@
 // group_info_subscreen.dart
 import 'package:flutter/material.dart';
+import 'package:grid_frontend/l10n/l10n.dart';
 
 class GroupInfoSubscreen extends StatelessWidget {
   final String groupName;
@@ -21,7 +22,7 @@ class GroupInfoSubscreen extends StatelessWidget {
       children: [
         ListTile(
           leading: Icon(Icons.arrow_back),
-          title: Text('Back'),
+          title: Text(context.l10n.commonBack),
           onTap: onBack,
         ),
         Text(
@@ -34,7 +35,7 @@ class GroupInfoSubscreen extends StatelessWidget {
             itemCount: 5, // Mock number of group members, replace with actual data
             itemBuilder: (context, index) {
               return ListTile(
-                title: Text('Group Member $index'),
+                title: Text(context.l10n.groupsPlaceholderMember(index)),
               );
             },
           ),

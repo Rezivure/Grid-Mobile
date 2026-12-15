@@ -4,6 +4,8 @@ import 'dart:io' show Platform;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:grid_frontend/l10n/l10n.dart';
+import 'package:intl/intl.dart';
 import 'package:grid_frontend/models/contact_display.dart';
 import 'package:grid_frontend/providers/user_location_provider.dart';
 import 'package:grid_frontend/services/in_app_notifier.dart';
@@ -314,18 +316,18 @@ class _ContactProfileModalState extends State<ContactProfileModal> {
                 if (!mounted) return;
                 InAppNotifier.instance.show(
                   title: isEdit
-                      ? 'Sharing window updated'
-                      : 'Sharing window added',
+                      ? context.l10n.contactsWindowUpdated
+                      : context.l10n.contactsWindowAdded,
                   message: isEdit
-                      ? 'Changes saved.'
-                      : 'Friend will see your location during this window.',
+                      ? context.l10n.contactsChangesSaved
+                      : context.l10n.contactsWindowAddedMessage,
                   variant: InAppNotificationVariant.success,
                 );
               } catch (e) {
                 if (!mounted) return;
                 setState(() => _sharingWindows = prevList);
                 InAppNotifier.instance.show(
-                  title: 'Could not save window',
+                  title: context.l10n.contactsWindowSaveFailed,
                   message: '$e',
                   variant: InAppNotificationVariant.error,
                 );
@@ -354,7 +356,7 @@ class _ContactProfileModalState extends State<ContactProfileModal> {
       if (!mounted) return;
       setState(() => _sharingWindows[index] = prev);
       InAppNotifier.instance.show(
-        title: 'Could not update window',
+        title: context.l10n.contactsWindowUpdateFailed,
         message: '$e',
         variant: InAppNotificationVariant.error,
       );
@@ -368,15 +370,15 @@ class _ContactProfileModalState extends State<ContactProfileModal> {
       await _saveToDatabase();
       if (!mounted) return;
       InAppNotifier.instance.show(
-        title: 'Sharing window removed',
-        message: 'You can add a new window any time.',
+        title: context.l10n.contactsWindowRemoved,
+        message: context.l10n.contactsWindowRemovedMessage,
         variant: InAppNotificationVariant.success,
       );
     } catch (e) {
       if (!mounted) return;
       setState(() => _sharingWindows.insert(index, removed));
       InAppNotifier.instance.show(
-        title: 'Could not delete window',
+        title: context.l10n.contactsWindowDeleteFailed,
         message: '$e',
         variant: InAppNotificationVariant.error,
       );
@@ -392,20 +394,20 @@ class _ContactProfileModalState extends State<ContactProfileModal> {
       final hasWindows = _sharingWindows.any((w) => w.isActive == true);
       InAppNotifier.instance.show(
         title: v
-            ? 'Sharing resumed for $firstName'
-            : 'Sharing paused for $firstName',
+            ? context.l10n.contactsSharingResumedFor(firstName)
+            : context.l10n.contactsSharingPausedFor(firstName),
         message: v
             ? (hasWindows
-                ? "They'll see updates during your active windows."
-                : "They'll see your location continuously.")
-            : 'Resume any time from this sheet.',
+                ? context.l10n.contactsResumedWithWindows
+                : context.l10n.contactsResumedContinuous)
+            : context.l10n.contactsResumeAnyTime,
         variant: InAppNotificationVariant.success,
       );
     } catch (e) {
       if (!mounted) return;
       setState(() => _activeSharing = prev);
       InAppNotifier.instance.show(
-        title: 'Could not update sharing',
+        title: context.l10n.contactsSharingUpdateFailed,
         message: '$e',
         variant: InAppNotificationVariant.error,
       );
@@ -525,12 +527,12 @@ class _ContactProfileModalState extends State<ContactProfileModal> {
                         if (_relationship != _RelationshipState.groupOnly &&
                             !_directPending) ...[
                           const SizedBox(height: 22),
-                          _buildSectionLabel('SHARING WINDOWS'),
+                          _buildSectionLabel(context.l10n.contactsSectionSharingWindows),
                           const SizedBox(height: 10),
                           _buildSharingWindows(),
                         ],
                         const SizedBox(height: 22),
-                        _buildSectionLabel('SECURITY'),
+                        _buildSectionLabel(context.l10n.contactsSectionSecurity),
                         const SizedBox(height: 10),
                         _buildSecurityCard(),
                         if (_hasDirect) ...[
@@ -551,9 +553,9 @@ class _ContactProfileModalState extends State<ContactProfileModal> {
           // rounded corner. Only rendered when an onClose callback
           // is provided (inline-from-map flow).
           if (widget.onClose != null)
-            Positioned(
+            PositionedDirectional(
               top: 14,
-              right: 14,
+              end: 14,
               child: _FloatingCloseButton(onTap: widget.onClose!),
             ),
         ],
@@ -658,7 +660,9 @@ class _ContactProfileModalState extends State<ContactProfileModal> {
               ),
               const SizedBox(width: 6),
               GridMono(
-                widget.contact.lastSeen.isEmpty ? 'now' : widget.contact.lastSeen,
+                widget.contact.lastSeen.isEmpty
+                    ? context.l10n.contactsTimeNow
+                    : widget.contact.lastSeen,
                 size: 9,
                 color: context.gridColors.text3,
                 letterSpacing: 0.06,
@@ -844,18 +848,21 @@ class _ContactProfileModalState extends State<ContactProfileModal> {
   }
 
   String _formatFreshness(String? timestamp) {
-    if (timestamp == null) return 'NEVER';
-    final ago = TimeAgoFormatter.format(timestamp);
-    if (ago == 'Offline') return 'NEVER';
-    if (ago == 'Just now') return 'JUST NOW';
-    return ago.toUpperCase();
+    final l10n = context.l10n;
+    if (timestamp == null || TimeAgoFormatter.isOffline(timestamp)) {
+      return l10n.contactsFreshnessNever;
+    }
+    final age =
+        DateTime.now().difference(DateTime.parse(timestamp).toLocal());
+    if (age.inSeconds < 30) return l10n.contactsFreshnessJustNow;
+    return TimeAgoFormatter.format(timestamp).toUpperCase();
   }
 
   // Same banding as the old user_info_bubble.
-  String? _formatMotion(double? speedMps) {
+  _Motion? _formatMotion(double? speedMps) {
     if (speedMps == null || speedMps < 1.4) return null;
-    if (speedMps < 5) return 'WALKING';
-    return 'DRIVING';
+    if (speedMps < 5) return _Motion.walking;
+    return _Motion.driving;
   }
 
   // ────────────────────────────────────────────────────────────────────
@@ -873,16 +880,16 @@ class _ContactProfileModalState extends State<ContactProfileModal> {
     final String subtitle;
     final IconData iconData;
     if (_activeSharing) {
-      title = 'Sharing with $firstName';
-      subtitle = 'End-to-end encrypted. Toggle off any time.';
+      title = context.l10n.contactsSharingWithName(firstName);
+      subtitle = context.l10n.contactsSharingOnSubtitle;
       iconData = Icons.shield_outlined;
     } else if (scheduled) {
-      title = 'Scheduled with $firstName';
-      subtitle = 'They see your location during active windows.';
+      title = context.l10n.contactsScheduledWithName(firstName);
+      subtitle = context.l10n.contactsScheduledSubtitle;
       iconData = Icons.schedule_rounded;
     } else {
-      title = 'Paused with $firstName';
-      subtitle = "$firstName won't see your location until you resume.";
+      title = context.l10n.contactsPausedWithName(firstName);
+      subtitle = context.l10n.contactsPausedSubtitle(firstName);
       iconData = Icons.pause_circle_outline_rounded;
     }
 
@@ -994,8 +1001,8 @@ class _ContactProfileModalState extends State<ContactProfileModal> {
   Widget _buildFriendRequestButton(String firstName) {
     return GridButton(
       label: _sendingFriendRequest
-          ? 'Sending…'
-          : 'Send friend request',
+          ? context.l10n.invitesSending
+          : context.l10n.invitesSendFriendRequest,
       icon: Icons.person_add_alt_1_rounded,
       style: GridButtonStyle.secondary,
       onPressed: _sendingFriendRequest ? null : _sendFriendRequest,
@@ -1032,7 +1039,7 @@ class _ContactProfileModalState extends State<ContactProfileModal> {
           const SizedBox(width: 12),
           Expanded(
             child: Text(
-              'Friend request sent — waiting for $firstName to accept',
+              context.l10n.invitesRequestSentWaiting(firstName),
               style: GoogleFonts.getFont(
                 'Geist',
                 fontSize: 13,
@@ -1050,8 +1057,8 @@ class _ContactProfileModalState extends State<ContactProfileModal> {
 
   Widget _buildGroupOnlyCaption() {
     final text = _sharedGroups.length == 1
-        ? 'You share with them through ${_sharedGroups.first.name}'
-        : 'You share with them through ${_sharedGroups.length} groups';
+        ? context.l10n.contactsShareThroughGroup(_sharedGroups.first.name)
+        : context.l10n.contactsShareThroughGroups(_sharedGroups.length);
     return Text(
       text,
       style: GoogleFonts.getFont(
@@ -1066,8 +1073,9 @@ class _ContactProfileModalState extends State<ContactProfileModal> {
 
   Widget _buildGroupVisibilityWarning() {
     final label = _sharedGroups.length == 1
-        ? 'Direct sharing off — still visible via ${_sharedGroups.first.name}'
-        : 'Direct sharing off — still visible via ${_sharedGroups.length} shared groups';
+        ? context.l10n.contactsDirectOffVisibleViaGroup(_sharedGroups.first.name)
+        : context.l10n
+            .contactsDirectOffVisibleViaGroups(_sharedGroups.length);
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
       decoration: BoxDecoration(
@@ -1099,8 +1107,8 @@ class _ContactProfileModalState extends State<ContactProfileModal> {
     final firstName = widget.contact.displayName.split(' ').first;
     setState(() => _sendingFriendRequest = true);
     InAppNotifier.instance.show(
-      title: 'Friend request sent',
-      message: 'They will see it shortly.',
+      title: context.l10n.invitesRequestSentTitle,
+      message: context.l10n.invitesRequestSentMessage,
       variant: InAppNotificationVariant.success,
     );
     try {
@@ -1109,8 +1117,8 @@ class _ContactProfileModalState extends State<ContactProfileModal> {
       if (!mounted) return;
       if (!ok) {
         InAppNotifier.instance.show(
-          title: 'Could not send request',
-          message: 'Already friends or request pending with $firstName.',
+          title: context.l10n.invitesRequestNotSent,
+          message: context.l10n.invitesAlreadyFriendsOrPending(firstName),
           variant: InAppNotificationVariant.warning,
         );
         setState(() => _sendingFriendRequest = false);
@@ -1143,7 +1151,7 @@ class _ContactProfileModalState extends State<ContactProfileModal> {
       if (!mounted) return;
       setState(() => _sendingFriendRequest = false);
       InAppNotifier.instance.show(
-        title: 'Friend request failed',
+        title: context.l10n.invitesRequestFailed,
         message: '$e',
         variant: InAppNotificationVariant.error,
       );
@@ -1168,7 +1176,7 @@ class _ContactProfileModalState extends State<ContactProfileModal> {
         Expanded(
           child: _ActionTile(
             icon: Icons.alt_route_rounded,
-            label: 'Route',
+            label: context.l10n.contactsActionRoute,
             onTap: position == null
                 ? null
                 : () => _openInMaps(
@@ -1189,12 +1197,11 @@ class _ContactProfileModalState extends State<ContactProfileModal> {
     final managedInGroup = _relationship == _RelationshipState.groupOnly ||
         _directPending;
     if (managedInGroup) {
-      final subtext = _sharedGroups.length <= 1
-          ? 'Managed in group'
-          : 'Managed in groups';
+      final subtext = context.l10n
+          .contactsManagedInGroups(_sharedGroups.length <= 1 ? 1 : _sharedGroups.length);
       return _ActionTile(
         icon: Icons.schedule_rounded,
-        label: 'Sharing',
+        label: context.l10n.contactsActionSharing,
         subtext: subtext,
         mutedAmber: true,
         onTap: null,
@@ -1202,7 +1209,7 @@ class _ContactProfileModalState extends State<ContactProfileModal> {
     }
     return _ActionTile(
       icon: Icons.schedule_rounded,
-      label: 'Sharing',
+      label: context.l10n.contactsActionSharing,
       onTap: _openAddSharingPreferenceModal,
     );
   }
@@ -1239,7 +1246,7 @@ class _ContactProfileModalState extends State<ContactProfileModal> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        _buildSectionLabel('SHARED GROUPS'),
+        _buildSectionLabel(context.l10n.contactsSectionSharedGroups),
         const SizedBox(height: 10),
         Container(
           width: double.infinity,
@@ -1257,7 +1264,7 @@ class _ContactProfileModalState extends State<ContactProfileModal> {
                     const SizedBox(width: 10),
                     Expanded(
                       child: Text(
-                        'No shared groups yet',
+                        context.l10n.contactsNoSharedGroups,
                         style: GoogleFonts.getFont(
                           'Geist',
                           fontSize: 13,
@@ -1334,8 +1341,8 @@ class _ContactProfileModalState extends State<ContactProfileModal> {
 
     if (_sharingWindows.isEmpty) {
       final emptyCopy = _activeSharing
-          ? 'No sharing windows yet. Add one to share on a schedule.'
-          : 'Sharing is paused. Add a window to share on a schedule, or turn sharing back on for continuous updates.';
+          ? context.l10n.contactsNoWindowsActive
+          : context.l10n.contactsNoWindowsPaused;
       return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -1352,7 +1359,7 @@ class _ContactProfileModalState extends State<ContactProfileModal> {
           ),
           const SizedBox(height: 10),
           Align(
-            alignment: Alignment.centerLeft,
+            alignment: AlignmentDirectional.centerStart,
             child: _buildAddWindowChip(),
           ),
         ],
@@ -1388,7 +1395,7 @@ class _ContactProfileModalState extends State<ContactProfileModal> {
         ),
         const SizedBox(height: 10),
         Align(
-          alignment: Alignment.centerLeft,
+          alignment: AlignmentDirectional.centerStart,
           child: _buildAddWindowChip(),
         ),
       ],
@@ -1410,7 +1417,7 @@ class _ContactProfileModalState extends State<ContactProfileModal> {
           const SizedBox(width: 8),
           Expanded(
             child: Text(
-              'Sharing 24/7 — schedule paused',
+              context.l10n.contactsSharing247,
               style: GoogleFonts.getFont(
                 'Geist',
                 fontSize: 12,
@@ -1440,8 +1447,8 @@ class _ContactProfileModalState extends State<ContactProfileModal> {
           Expanded(
             child: Text(
               hasActive
-                  ? 'Schedule active — sharing during your windows'
-                  : 'All windows off — no scheduled sharing',
+                  ? context.l10n.contactsScheduleActive
+                  : context.l10n.contactsAllWindowsOff,
               style: GoogleFonts.getFont(
                 'Geist',
                 fontSize: 12,
@@ -1472,7 +1479,7 @@ class _ContactProfileModalState extends State<ContactProfileModal> {
               Icon(Icons.add, size: 14, color: context.gridColors.mint),
               const SizedBox(width: 6),
               Text(
-                'Add window',
+                context.l10n.contactsAddWindow,
                 style: GoogleFonts.getFont(
                   'Geist',
                   fontSize: 13,
@@ -1502,7 +1509,7 @@ class _ContactProfileModalState extends State<ContactProfileModal> {
           index: index,
         ),
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(14, 10, 6, 10),
+          padding: const EdgeInsetsDirectional.fromSTEB(14, 10, 6, 10),
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
@@ -1552,7 +1559,7 @@ class _ContactProfileModalState extends State<ContactProfileModal> {
                   size: 18,
                   color: context.gridColors.text3,
                 ),
-                tooltip: 'Delete window',
+                tooltip: context.l10n.contactsDeleteWindow,
                 visualDensity: VisualDensity.compact,
                 onPressed: () => _deleteWindow(index),
               ),
@@ -1564,35 +1571,36 @@ class _ContactProfileModalState extends State<ContactProfileModal> {
   }
 
   String _summariseWindow(SharingWindow window) {
-    const dayShort = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+    final l10n = context.l10n;
+    // Index 0 = Monday. 2024-01-01 was a Monday, so day d maps to Jan (1 + d).
+    String dayShort(int d) => DateFormat.E().format(DateTime(2024, 1, 1 + d));
     final sorted = [...window.days]..sort();
     String daysPart;
     if (sorted.isEmpty) {
-      daysPart = 'No days';
+      daysPart = l10n.contactsWindowNoDays;
     } else if (sorted.length == 7) {
-      daysPart = 'Every day';
+      daysPart = l10n.contactsWindowEveryDay;
     } else if (sorted.length == 5 &&
         sorted.every((d) => d >= 0 && d <= 4)) {
-      daysPart = 'Workdays';
+      daysPart = l10n.contactsWindowWorkdays;
     } else if (sorted.length == 2 && sorted[0] == 5 && sorted[1] == 6) {
-      daysPart = 'Weekends';
+      daysPart = l10n.contactsWindowWeekends;
     } else {
-      daysPart = sorted.map((d) => dayShort[d]).join(', ');
+      daysPart = sorted.map(dayShort).join(', ');
     }
     final timePart = window.isAllDay
-        ? 'All day'
-        : '${_fmtClock(window.startTime)} – ${_fmtClock(window.endTime)}';
-    return '$daysPart  ·  $timePart';
+        ? l10n.contactsWindowAllDay
+        : l10n.contactsTimeRange(
+            _fmtClock(window.startTime), _fmtClock(window.endTime));
+    return l10n.contactsWindowSummary(daysPart, timePart);
   }
 
   String _fmtClock(String? hhmm) {
     if (hhmm == null || hhmm.length < 4) return '';
     final parts = hhmm.split(':');
     final h = int.tryParse(parts[0]) ?? 0;
-    final m = parts.length > 1 ? parts[1] : '00';
-    final isPm = h >= 12;
-    final h12 = h == 0 ? 12 : (h > 12 ? h - 12 : h);
-    return '$h12:$m ${isPm ? 'PM' : 'AM'}';
+    final m = parts.length > 1 ? int.tryParse(parts[1]) ?? 0 : 0;
+    return DateFormat.jm().format(DateTime(2000, 1, 1, h, m));
   }
 
   // ────────────────────────────────────────────────────────────────────
@@ -1605,7 +1613,7 @@ class _ContactProfileModalState extends State<ContactProfileModal> {
   /// screen.
   Widget _buildRemoveContactButton() {
     return GridButton(
-      label: 'Remove contact',
+      label: context.l10n.contactsRemoveTitle,
       icon: Icons.delete_outline_rounded,
       style: GridButtonStyle.danger,
       onPressed: _confirmAndRemoveContact,
@@ -1650,7 +1658,7 @@ class _ContactProfileModalState extends State<ContactProfileModal> {
                     const SizedBox(width: 12),
                     Expanded(
                       child: Text(
-                        'Remove $firstName?',
+                        context.l10n.contactsRemoveNameTitle(firstName),
                         style: GoogleFonts.getFont(
                           'Geist',
                           fontSize: 17,
@@ -1664,8 +1672,7 @@ class _ContactProfileModalState extends State<ContactProfileModal> {
                 ),
                 const SizedBox(height: 10),
                 Text(
-                  '$firstName will be removed from your contacts. '
-                  "You'll stop sharing location with each other.",
+                  context.l10n.contactsRemoveNameBody(firstName),
                   style: GoogleFonts.getFont(
                     'Geist',
                     fontSize: 13,
@@ -1678,7 +1685,7 @@ class _ContactProfileModalState extends State<ContactProfileModal> {
                   children: [
                     Expanded(
                       child: GridButton(
-                        label: 'Cancel',
+                        label: context.l10n.commonCancel,
                         style: GridButtonStyle.secondary,
                         onPressed: () =>
                             Navigator.of(dialogContext).pop(false),
@@ -1687,7 +1694,7 @@ class _ContactProfileModalState extends State<ContactProfileModal> {
                     const SizedBox(width: 10),
                     Expanded(
                       child: GridButton(
-                        label: 'Remove',
+                        label: context.l10n.commonRemove,
                         style: GridButtonStyle.danger,
                         onPressed: () =>
                             Navigator.of(dialogContext).pop(true),
@@ -1708,8 +1715,8 @@ class _ContactProfileModalState extends State<ContactProfileModal> {
       context.read<ContactsBloc>().add(DeleteContact(widget.contact.userId));
     } catch (_) {}
     InAppNotifier.instance.show(
-      title: 'Removing $firstName',
-      message: 'Removing from contacts…',
+      title: context.l10n.contactsRemovingTitle(firstName),
+      message: context.l10n.contactsRemovingMessage,
       variant: InAppNotificationVariant.info,
     );
     if (!mounted) return;
@@ -1758,7 +1765,7 @@ class _ContactProfileModalState extends State<ContactProfileModal> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            'Encryption keys',
+                            context.l10n.contactsEncryptionKeys,
                             style: GoogleFonts.getFont(
                               'Geist',
                               fontSize: 14,
@@ -1768,7 +1775,7 @@ class _ContactProfileModalState extends State<ContactProfileModal> {
                           ),
                           const SizedBox(height: 2),
                           Text(
-                            'Verify your contact\'s identity',
+                            context.l10n.contactsVerifyIdentity,
                             style: GoogleFonts.getFont(
                               'Geist',
                               fontSize: 12,
@@ -1823,7 +1830,7 @@ class _ContactProfileModalState extends State<ContactProfileModal> {
             Icon(Icons.shield_outlined, size: 36, color: context.gridColors.text3),
             const SizedBox(height: 10),
             Text(
-              'No security keys yet',
+              context.l10n.contactsNoSecurityKeys,
               style: GoogleFonts.getFont(
                 'Geist',
                 fontSize: 14,
@@ -1833,7 +1840,7 @@ class _ContactProfileModalState extends State<ContactProfileModal> {
             ),
             const SizedBox(height: 4),
             Text(
-              'Keys appear here once the contact is verified.',
+              context.l10n.contactsKeysAppearHint,
               textAlign: TextAlign.center,
               style: GoogleFonts.getFont(
                 'Geist',
@@ -1863,7 +1870,7 @@ class _ContactProfileModalState extends State<ContactProfileModal> {
               const SizedBox(width: 10),
               Expanded(
                 child: Text(
-                  "Compare these keys with the ones in your contact's settings.",
+                  context.l10n.contactsCompareKeysHint,
                   style: GoogleFonts.getFont(
                     'Geist',
                     fontSize: 12,
@@ -1917,7 +1924,7 @@ class _ContactProfileModalState extends State<ContactProfileModal> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            'Device',
+                            context.l10n.contactsDevice,
                             style: GoogleFonts.getFont(
                               'Geist',
                               fontSize: 13,
@@ -1941,9 +1948,11 @@ class _ContactProfileModalState extends State<ContactProfileModal> {
                   ],
                 ),
                 children: [
-                  _buildKeyRow('Curve25519', keys['curve25519'] ?? 'N/A'),
+                  _buildKeyRow('Curve25519',
+                      keys['curve25519'] ?? context.l10n.contactsKeyNotAvailable),
                   const SizedBox(height: 8),
-                  _buildKeyRow('Ed25519', keys['ed25519'] ?? 'N/A'),
+                  _buildKeyRow('Ed25519',
+                      keys['ed25519'] ?? context.l10n.contactsKeyNotAvailable),
                 ],
               ),
             ),
@@ -1979,8 +1988,8 @@ class _ContactProfileModalState extends State<ContactProfileModal> {
                 onTap: () {
                   Clipboard.setData(ClipboardData(text: keyValue));
                   InAppNotifier.instance.show(
-                    title: '$keyType key copied',
-                    message: 'Compare it against the contact to verify.',
+                    title: context.l10n.contactsKeyCopied(keyType),
+                    message: context.l10n.contactsKeyCopiedMessage,
                     variant: InAppNotificationVariant.success,
                     duration: const Duration(seconds: 2),
                   );
@@ -2019,13 +2028,15 @@ class _SharedGroupRef {
   const _SharedGroupRef(this.roomId, this.name);
 }
 
+enum _Motion { walking, driving }
+
 /// Mint pill showing DRIVING / WALKING / STILL + speed next to it.
 /// Falls back to a muted STILL pill when speed is unknown / sub-walking
 /// so the slot is always visible. Distinct from freshness "idle".
 class _MotionStatusPill extends StatelessWidget {
   const _MotionStatusPill({required this.motion, this.speed});
 
-  final String? motion;
+  final _Motion? motion;
   final String? speed;
 
   @override
@@ -2035,9 +2046,9 @@ class _MotionStatusPill extends StatelessWidget {
     final bg = muted ? context.gridColors.surface2 : context.gridColors.mintFaint;
     final border = muted ? context.gridColors.hairline : context.gridColors.mintSoft;
     final IconData icon;
-    if (motion == 'DRIVING') {
+    if (motion == _Motion.driving) {
       icon = Icons.directions_car_filled_rounded;
-    } else if (motion == 'WALKING') {
+    } else if (motion == _Motion.walking) {
       icon = Icons.directions_walk_rounded;
     } else {
       icon = Icons.do_not_disturb_on_total_silence_rounded;
@@ -2054,7 +2065,12 @@ class _MotionStatusPill extends StatelessWidget {
         children: [
           Icon(icon, size: 12, color: color),
           const SizedBox(width: 5),
-          GridMono(motion ?? 'STILL',
+          GridMono(
+              switch (motion) {
+                _Motion.driving => context.l10n.contactsMotionDriving,
+                _Motion.walking => context.l10n.contactsMotionWalking,
+                null => context.l10n.contactsMotionStill,
+              },
               size: 10, color: color, letterSpacing: 0.08),
           if (speed != null) ...[
             const SizedBox(width: 5),

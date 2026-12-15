@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:grid_frontend/l10n/l10n.dart';
 import 'package:grid_frontend/styles/grid_colors.dart';
 import 'package:grid_frontend/widgets/buttons/add_passkey_now_button.dart';
 import 'package:grid_frontend/widgets/buttons/remind_me_later_button.dart';
@@ -74,7 +75,7 @@ class PasskeyWarningDialog extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'Add a Passkey',
+                          context.l10n.passkeyWarningTitle,
                           style: TextStyle(
                             fontSize: 20,
                             fontWeight: FontWeight.bold,
@@ -83,7 +84,7 @@ class PasskeyWarningDialog extends StatelessWidget {
                         ),
                         const SizedBox(height: 4),
                         Text(
-                          'Action required to keep access',
+                          context.l10n.passkeyWarningSubtitle,
                           style: TextStyle(
                             fontSize: 14,
                             color: scheme.onSurface.withValues(alpha: 0.6),
@@ -117,7 +118,7 @@ class PasskeyWarningDialog extends StatelessWidget {
                     Gap.small,
                     Expanded(
                       child: Text(
-                        'SMS login has been removed. Your account has no passkey yet, so add one now — otherwise you won\'t be able to sign in again on a new device.',
+                        context.l10n.passkeyWarningBody,
                         style: TextStyle(
                           fontSize: 14,
                           color: scheme.onSurfaceVariant,

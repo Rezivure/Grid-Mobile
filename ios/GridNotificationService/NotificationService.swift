@@ -52,7 +52,7 @@ class NotificationService: UNNotificationServiceExtension {
               let token = storage.accessToken else {
             // No credentials — show fallback
             bestAttemptContent.title = "Grid"
-            bestAttemptContent.body = "New activity in Grid"
+            bestAttemptContent.body = NSEStrings.newActivityBody
             contentHandler(bestAttemptContent)
             return
         }
@@ -72,7 +72,7 @@ class NotificationService: UNNotificationServiceExtension {
             } catch {
                 // Network error — show fallback
                 bestAttemptContent.title = "Grid"
-                bestAttemptContent.body = "New activity in Grid"
+                bestAttemptContent.body = NSEStrings.newActivityBody
                 contentHandler(bestAttemptContent)
             }
         }
@@ -82,7 +82,7 @@ class NotificationService: UNNotificationServiceExtension {
         // Called just before the 30s limit. Deliver whatever we have.
         if let contentHandler = contentHandler, let bestAttemptContent = bestAttemptContent {
             bestAttemptContent.title = "Grid"
-            bestAttemptContent.body = "New activity in Grid"
+            bestAttemptContent.body = NSEStrings.newActivityBody
             contentHandler(bestAttemptContent)
         }
     }

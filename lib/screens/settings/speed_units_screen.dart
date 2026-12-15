@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:grid_frontend/l10n/l10n.dart';
 import 'package:grid_frontend/screens/settings/appearance_settings_screen.dart';
 import 'package:grid_frontend/services/units_controller.dart';
 import 'package:grid_frontend/styles/grid_colors.dart';
@@ -8,11 +9,11 @@ import 'package:grid_frontend/styles/tokens.dart';
 class SpeedUnitsScreen extends StatelessWidget {
   const SpeedUnitsScreen({super.key});
 
-  static const _titles = {
-    SpeedUnit.mph: 'Miles per hour (mph)',
-    SpeedUnit.kmh: 'Kilometers per hour (km/h)',
-    SpeedUnit.mps: 'Meters per second (m/s)',
-  };
+  static String _title(BuildContext context, SpeedUnit unit) => switch (unit) {
+        SpeedUnit.mph => context.l10n.settingsSpeedUnitMph,
+        SpeedUnit.kmh => context.l10n.settingsSpeedUnitKmh,
+        SpeedUnit.mps => context.l10n.settingsSpeedUnitMps,
+      };
 
   @override
   Widget build(BuildContext context) {
@@ -24,7 +25,7 @@ class SpeedUnitsScreen extends StatelessWidget {
         scrolledUnderElevation: 0,
         centerTitle: true,
         title: Text(
-          'Speed units',
+          context.l10n.settingsSpeedUnits,
           style: GoogleFonts.getFont(
             'Geist',
             fontSize: 17,
@@ -62,7 +63,7 @@ class SpeedUnitsScreen extends StatelessWidget {
                       if (unit != SpeedUnit.values.first) _divider(context),
                       ThemeModeRow(
                         icon: Icons.speed_rounded,
-                        title: _titles[unit]!,
+                        title: _title(context, unit),
                         selected: UnitsController.instance.speedUnit == unit,
                         onTap: () =>
                             UnitsController.instance.setSpeedUnit(unit),
@@ -79,7 +80,7 @@ class SpeedUnitsScreen extends StatelessWidget {
   }
 
   Widget _divider(BuildContext context) => Padding(
-        padding: const EdgeInsets.only(left: 56),
+        padding: const EdgeInsetsDirectional.only(start: 56),
         child: Divider(
           height: 1,
           thickness: 1,

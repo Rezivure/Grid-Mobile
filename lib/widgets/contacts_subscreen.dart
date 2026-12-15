@@ -12,6 +12,7 @@ import 'package:grid_frontend/services/room_service.dart';
 import 'package:grid_frontend/repositories/user_repository.dart';
 import 'package:grid_frontend/models/contact_display.dart';
 import 'package:grid_frontend/utilities/time_ago_formatter.dart';
+import 'package:grid_frontend/l10n/l10n.dart';
 import 'package:grid_frontend/utilities/utils.dart' as utils;
 import 'package:grid_frontend/styles/tokens.dart';
 import 'package:grid_frontend/styles/grid_colors.dart';
@@ -352,24 +353,39 @@ class ContactsSubscreenState extends State<ContactsSubscreen> with TickerProvide
     return _placeCache[_placeKey(lat, lng)];
   }
 
+  /// Age of a contact's last update, or null when TimeAgoFormatter would
+  /// show "Offline" (no timestamp, a future one, or a week or older).
+  Duration? _lastSeenAge(ContactDisplay c) {
+    final at = c.lastUpdateAt;
+    if (at == null) return null;
+    final now = DateTime.now();
+    if (at.isAfter(now)) return null;
+    final age = now.difference(at);
+    if (age.inDays >= 7) return null;
+    return age;
+  }
+
   String _placeLineFor(ContactDisplay c, {String? place}) {
-    if (c.membershipStatus == 'invite') return 'Invite pending';
-    final time = c.lastSeen;
+    final l10n = context.l10n;
+    if (c.membershipStatus == 'invite') return l10n.contactsInvitePending;
     final bucket = _bucketFor(c);
     if (place != null && place.isNotEmpty) return place;
-    if (bucket == _ContactBucket.sharingNow) return 'Sharing location';
-    if (time == 'Offline' || time.isEmpty || time == '-') {
-      return "Hasn't shared yet";
+    if (bucket == _ContactBucket.sharingNow) return l10n.contactsSharingLocation;
+    if (_lastSeenAge(c) == null) {
+      return l10n.contactsHasntSharedYet;
     }
-    return 'Location unavailable';
+    return l10n.contactsLocationUnavailable;
   }
 
   String? _timeTextFor(ContactDisplay c) {
-    final time = c.lastSeen;
-    if (time.isEmpty) return null;
-    if (time == 'Just now') return 'now';
-    if (time.endsWith(' ago')) return time.substring(0, time.length - 4);
-    return time;
+    final l10n = context.l10n;
+    final age = _lastSeenAge(c);
+    if (age == null) return l10n.commonOffline;
+    if (age.inSeconds < 30) return l10n.contactsTimeNow;
+    if (age.inMinutes < 1) return l10n.contactsTimeSecondsShort(age.inSeconds);
+    if (age.inHours < 1) return l10n.contactsTimeMinutesShort(age.inMinutes);
+    if (age.inHours < 24) return l10n.contactsTimeHoursShort(age.inHours);
+    return l10n.contactsTimeDaysShort(age.inDays);
   }
 
   @override
@@ -391,7 +407,7 @@ class ContactsSubscreenState extends State<ContactsSubscreen> with TickerProvide
           listener: (context, state) {
             if (state is ContactsError) {
               InAppNotifier.instance.show(
-                title: 'Error',
+                title: context.l10n.commonError,
                 message: state.message,
                 variant: InAppNotificationVariant.error,
               );
@@ -464,7 +480,7 @@ class ContactsSubscreenState extends State<ContactsSubscreen> with TickerProvide
 
             return Center(
               child: Text(
-                'No contacts',
+                context.l10n.contactsEmpty,
                 style: GoogleFonts.getFont(
                   'Geist',
                   color: context.gridColors.text2,
@@ -507,20 +523,20 @@ class ContactsSubscreenState extends State<ContactsSubscreen> with TickerProvide
       items.add(const _ListItem.syncing());
     }
     if (live.isNotEmpty) {
-      items.add(_ListItem.section('SHARING NOW', trailingCount: live.length));
+      items.add(_ListItem.section(context.l10n.contactsSectionSharingNow, trailingCount: live.length));
       for (int i = 0; i < live.length; i++) {
         items.add(_ListItem.contact(live[i], isLast: i == live.length - 1));
       }
     }
     if (invited.isNotEmpty) {
-      items.add(_ListItem.section('INVITED', trailingCount: invited.length));
+      items.add(_ListItem.section(context.l10n.contactsSectionInvited, trailingCount: invited.length));
       for (int i = 0; i < invited.length; i++) {
         items.add(
             _ListItem.contact(invited[i], isLast: i == invited.length - 1));
       }
     }
     if (offline.isNotEmpty) {
-      items.add(_ListItem.section('OFFLINE', trailingCount: offline.length));
+      items.add(_ListItem.section(context.l10n.contactsSectionOffline, trailingCount: offline.length));
       for (int i = 0; i < offline.length; i++) {
         items.add(
             _ListItem.contact(offline[i], isLast: i == offline.length - 1));
@@ -603,7 +619,7 @@ class ContactsSubscreenState extends State<ContactsSubscreen> with TickerProvide
       isAgent: contact.isAgent,
       handle: handle,
       userId: contact.userId,
-      placeLine: contact.isAgent ? 'Manage location access' : _placeLineFor(contact, place: place),
+      placeLine: contact.isAgent ? context.l10n.contactsManageLocationAccess : _placeLineFor(contact, place: place),
       timeText: contact.isAgent ? null : _timeTextFor(contact),
       avatarStatus: _avatarStatusFor(contact),
       showDivider: !isLast,
@@ -764,7 +780,7 @@ class ContactsSubscreenState extends State<ContactsSubscreen> with TickerProvide
             ),
             const SizedBox(height: 16),
             Text(
-              'Something went wrong',
+              context.l10n.commonSomethingWentWrong,
               style: GoogleFonts.getFont(
                 'Geist',
                 fontSize: 17,
@@ -816,7 +832,7 @@ class ContactsSubscreenState extends State<ContactsSubscreen> with TickerProvide
           ),
           const SizedBox(height: 18),
           GridButton(
-            label: 'Share invite link',
+            label: context.l10n.contactsShareInviteLink,
             icon: Icons.ios_share_rounded,
             onPressed: () => _shareInviteLink(handle),
           ),
@@ -825,7 +841,7 @@ class ContactsSubscreenState extends State<ContactsSubscreen> with TickerProvide
             children: [
               Expanded(
                 child: GridButton(
-                  label: 'Scan code',
+                  label: context.l10n.contactsScanCode,
                   icon: Icons.qr_code_scanner_rounded,
                   style: GridButtonStyle.secondary,
                   onPressed: () => _showAddFriendModal(context),
@@ -834,7 +850,7 @@ class ContactsSubscreenState extends State<ContactsSubscreen> with TickerProvide
               const SizedBox(width: 10),
               Expanded(
                 child: GridButton(
-                  label: 'Type handle',
+                  label: context.l10n.contactsTypeHandle,
                   icon: Icons.alternate_email_rounded,
                   style: GridButtonStyle.secondary,
                   onPressed: () => _showAddFriendModal(context),
@@ -846,7 +862,7 @@ class ContactsSubscreenState extends State<ContactsSubscreen> with TickerProvide
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 4),
             child: Text(
-              'Nothing is shared until both of you confirm.',
+              context.l10n.contactsNothingSharedUntilConfirm,
               textAlign: TextAlign.center,
               style: GoogleFonts.getFont(
                 'Geist',
@@ -866,8 +882,8 @@ class ContactsSubscreenState extends State<ContactsSubscreen> with TickerProvide
     await Clipboard.setData(ClipboardData(text: handle));
     if (!mounted) return;
     InAppNotifier.instance.show(
-      title: 'Copied $handle',
-      message: 'Share it so friends can add you.',
+      title: context.l10n.contactsCopiedHandle(handle),
+      message: context.l10n.contactsShareHandleHint,
       variant: InAppNotificationVariant.success,
       duration: const Duration(seconds: 2),
     );
@@ -877,8 +893,8 @@ class ContactsSubscreenState extends State<ContactsSubscreen> with TickerProvide
     try {
       final box = context.findRenderObject() as RenderBox?;
       await Share.share(
-        'Join me on Grid! Download it at https://mygrid.app and send $handle a friend request!',
-        subject: 'Join me on Grid: Private Location Sharing!',
+        context.l10n.invitesShareMessage(handle),
+        subject: context.l10n.invitesShareSubject,
         sharePositionOrigin:
             box != null ? box.localToGlobal(Offset.zero) & box.size : null,
       );
@@ -886,8 +902,8 @@ class ContactsSubscreenState extends State<ContactsSubscreen> with TickerProvide
       print('Error sharing invite link: $e');
       if (!mounted) return;
       InAppNotifier.instance.show(
-        title: 'Unable to share invite',
-        message: 'Please try again.',
+        title: context.l10n.invitesShareFailed,
+        message: context.l10n.contactsPleaseTryAgain,
         variant: InAppNotificationVariant.error,
       );
     }
@@ -975,7 +991,7 @@ class ContactsSubscreenState extends State<ContactsSubscreen> with TickerProvide
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              'Remove contact',
+                              context.l10n.contactsRemoveTitle,
                               style: GoogleFonts.getFont(
                                 'Geist',
                                 fontSize: 18,
@@ -986,7 +1002,7 @@ class ContactsSubscreenState extends State<ContactsSubscreen> with TickerProvide
                             ),
                             const SizedBox(height: 2),
                             Text(
-                              "You can always add them back later.",
+                              context.l10n.contactsRemoveSubtitle,
                               style: GoogleFonts.getFont(
                                 'Geist',
                                 fontSize: 13,
@@ -1005,7 +1021,7 @@ class ContactsSubscreenState extends State<ContactsSubscreen> with TickerProvide
                 Padding(
                   padding: const EdgeInsets.fromLTRB(20, 18, 20, 0),
                   child: Text(
-                    'Remove "${contact.displayName}" from your contacts?',
+                    context.l10n.contactsRemoveConfirm(contact.displayName),
                     style: GoogleFonts.getFont(
                       'Geist',
                       fontSize: 14,
@@ -1023,7 +1039,7 @@ class ContactsSubscreenState extends State<ContactsSubscreen> with TickerProvide
                     children: [
                       Expanded(
                         child: GridButton(
-                          label: 'Cancel',
+                          label: context.l10n.commonCancel,
                           style: GridButtonStyle.secondary,
                           onPressed: () => Navigator.of(context).pop(),
                         ),
@@ -1031,7 +1047,7 @@ class ContactsSubscreenState extends State<ContactsSubscreen> with TickerProvide
                       const SizedBox(width: 12),
                       Expanded(
                         child: GridButton(
-                          label: 'Remove',
+                          label: context.l10n.commonRemove,
                           style: GridButtonStyle.danger,
                           onPressed: () {
                             Navigator.of(context).pop();
@@ -1042,8 +1058,8 @@ class ContactsSubscreenState extends State<ContactsSubscreen> with TickerProvide
                                 .add(DeleteContact(contact.userId));
 
                             InAppNotifier.instance.show(
-                              title: 'Removing $contactName',
-                              message: 'Removing from contacts…',
+                              title: context.l10n.contactsRemovingTitle(contactName),
+                              message: context.l10n.contactsRemovingMessage,
                               variant: InAppNotificationVariant.info,
                             );
                           },
@@ -1270,7 +1286,7 @@ class _HandleHeroCard extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     GridMono(
-                      'YOUR HANDLE',
+                      context.l10n.contactsYourHandle,
                       size: 10,
                       letterSpacing: 0.12,
                       color: context.gridColors.text3,
@@ -1290,7 +1306,7 @@ class _HandleHeroCard extends StatelessWidget {
                     ),
                     const SizedBox(height: 4),
                     Text(
-                      'Send this to a friend so they can find you.',
+                      context.l10n.contactsYourHandleHint,
                       maxLines: 2,
                       style: GoogleFonts.getFont(
                         'Geist',
@@ -1344,7 +1360,7 @@ class _CopyChip extends StatelessWidget {
               ),
               const SizedBox(width: 8),
               Text(
-                'Copy $handle',
+                context.l10n.contactsCopyHandle(handle),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: GoogleFonts.getFont(

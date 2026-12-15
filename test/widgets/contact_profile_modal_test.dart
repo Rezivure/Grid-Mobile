@@ -19,6 +19,7 @@ import 'package:grid_frontend/blocs/contacts/contacts_state.dart';
 import 'package:grid_frontend/blocs/groups/groups_bloc.dart';
 import 'package:grid_frontend/blocs/groups/groups_event.dart';
 import 'package:grid_frontend/blocs/groups/groups_state.dart';
+import 'package:grid_frontend/l10n/l10n.dart';
 import 'package:grid_frontend/models/contact_display.dart';
 import 'package:grid_frontend/models/room.dart';
 import 'package:grid_frontend/providers/user_location_provider.dart';
@@ -121,6 +122,8 @@ void main() {
               value: UserDeviceStatusCache.instance),
         ],
         child: MaterialApp(
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
             theme: ThemeData(extensions: [GridColors.light()]),
             home: Scaffold(
                 body: ContactProfileModal(

@@ -1,3 +1,4 @@
+import 'package:grid_frontend/l10n/l10n.dart';
 import 'package:flutter/widgets.dart';
 import 'package:matrix/matrix.dart';
 import 'package:provider/provider.dart';
@@ -92,8 +93,8 @@ class AccountDeletionCleanup {
   Future<void> run() async {
     final current = activeUserId();
     if (current != null && current != userId) {
-      throw const AccountDeletionException(
-          'Another account is signed in. Its data was not changed.');
+      throw AccountDeletionException(
+          L10n.current.accountDeletionOtherAccountSignedIn);
     }
     var failed = false;
     for (final step in steps) {
@@ -101,8 +102,8 @@ class AccountDeletionCleanup {
       try {
         final current = activeUserId();
         if (current != null && current != userId) {
-          throw const AccountDeletionException(
-              'Another account is signed in. Its data was not changed.');
+          throw AccountDeletionException(
+              L10n.current.accountDeletionOtherAccountSignedIn);
         }
         await step();
       } on AccountDeletionException {
@@ -112,8 +113,8 @@ class AccountDeletionCleanup {
       }
     }
     if (failed) {
-      throw const AccountDeletionException(
-          'Your account is deleted. Please retry to finish clearing this device.');
+      throw AccountDeletionException(
+          L10n.current.accountDeletionCleanupFailed);
     }
   }
 }

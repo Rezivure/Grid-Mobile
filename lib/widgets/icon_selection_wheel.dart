@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:grid_frontend/styles/tokens.dart';
 import 'package:grid_frontend/styles/grid_colors.dart';
 import 'package:grid_frontend/widgets/grid/grid_mono.dart';
+import 'package:grid_frontend/l10n/l10n.dart';
 
 /// Long-press-on-map → pick an icon type. Replaced the radial wheel with a
 /// glass card centered over the dim/blur backdrop (spec §5.26-ish, derived
@@ -118,7 +119,7 @@ class _IconSelectionWheelState extends State<IconSelectionWheel>
                           _IconGrid(slots: _slots, onTap: _onTap),
                           const SizedBox(height: 14),
                           GridMono(
-                            'DROP A PIN HERE',
+                            context.l10n.iconsDropPinHere,
                             size: 10.5,
                             color: context.gridColors.text3,
                             letterSpacing: 0.12,

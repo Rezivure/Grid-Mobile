@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:grid_frontend/l10n/l10n.dart';
 import 'package:grid_frontend/widgets/buttons/copy_account_details_button.dart';
 import 'package:grid_frontend/widgets/buttons/grid_close_button.dart';
 import 'package:grid_frontend/widgets/buttons/open_discord_button.dart';
@@ -84,9 +85,7 @@ class _AccountDeletionSupportDialogState extends State<AccountDeletionSupportDia
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'Passkey accounts can\'t be deleted in the app yet. Copy '
-                        'the details below and send them to us on Discord — we\'ll '
-                        'remove your account and confirm when it\'s done.',
+                        context.l10n.accountDeletionSupportBody,
                         style: TextStyle(
                           fontSize: 14,
                           height: 1.45,
@@ -158,9 +157,9 @@ class _Title extends StatelessWidget {
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
         color: context.gridColors.dangerSoft,
-        borderRadius: BorderRadius.only(
-          topLeft: Radius.circular(GridTokens.rXl),
-          topRight: Radius.circular(GridTokens.rXl),
+        borderRadius: BorderRadiusDirectional.only(
+          topStart: Radius.circular(GridTokens.rXl),
+          topEnd: Radius.circular(GridTokens.rXl),
         ),
       ),
       child: Row(
@@ -183,7 +182,7 @@ class _Title extends StatelessWidget {
           const SizedBox(width: 14),
           Expanded(
             child: Text(
-              'We\'ll delete it for you',
+              context.l10n.accountDeletionSupportTitle,
               style: TextStyle(
                 fontSize: 18,
                 fontWeight: FontWeight.w600,

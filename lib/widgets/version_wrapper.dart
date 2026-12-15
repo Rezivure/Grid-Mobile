@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:grid_frontend/l10n/l10n.dart';
+import 'package:grid_frontend/services/locale_controller.dart';
 import 'package:matrix/matrix.dart';
 import 'package:grid_frontend/widgets/version_checker.dart';
 import 'package:package_info_plus/package_info_plus.dart';
@@ -92,6 +94,10 @@ class _VersionWrapperState extends State<VersionWrapper> {
     if (_needsCriticalUpdate) {
       return MaterialApp(
         theme: Theme.of(context),
+        locale: LocaleController.instance.selected,
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        localeListResolutionCallback: LocaleController.resolve,
         home: Scaffold(
           backgroundColor: Theme.of(context).colorScheme.background,
           body: SafeArea(
@@ -121,7 +127,7 @@ class _VersionWrapperState extends State<VersionWrapper> {
                   ),
                   const SizedBox(height: 32),
                   Text(
-                    'Update Required',
+                    context.l10n.appUpdateRequired,
                     style: Theme.of(context).textTheme.headlineSmall?.copyWith(
                       fontWeight: FontWeight.w700,
                       color: Theme.of(context).colorScheme.onBackground,
@@ -129,7 +135,7 @@ class _VersionWrapperState extends State<VersionWrapper> {
                   ),
                   const SizedBox(height: 8),
                   Text(
-                    'Please update Grid to continue',
+                    context.l10n.appUpdatePleaseUpdate,
                     style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                       color: Theme.of(context).colorScheme.onBackground.withOpacity(0.7),
                     ),

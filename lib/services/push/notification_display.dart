@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
+import 'package:grid_frontend/l10n/l10n.dart';
 import 'package:matrix/matrix.dart' as matrix;
 import 'notification_channels.dart';
 
@@ -50,8 +51,11 @@ class NotificationDisplay {
   static Future<void> _showMemberNotification(
     Map<String, dynamic> data,
   ) async {
-    final sender = data['sender_display_name'] ?? data['sender'] ?? 'Someone';
-    final roomName = data['room_name'] ?? 'a grid';
+    final l10n = L10n.current;
+    final sender = (data['sender_display_name'] ?? data['sender'])?.toString() ??
+        l10n.notificationsSomeone;
+    final knownRoomName = data['room_name']?.toString();
+    final roomName = knownRoomName ?? l10n.notificationsFallbackRoomName;
     final membership = data['membership'] ?? 'join';
 
     String title;
@@ -60,23 +64,25 @@ class NotificationDisplay {
 
     switch (membership) {
       case 'invite':
-        title = 'New Invite';
-        body = '$sender invited you to $roomName';
+        title = l10n.notificationsNewInvite;
+        body = knownRoomName != null
+            ? l10n.notificationsInvitedYouTo(sender, knownRoomName)
+            : l10n.notificationsInvitedYou(sender);
         channelId = NotificationChannels.invitesId;
         break;
       case 'join':
         title = roomName;
-        body = '$sender joined';
+        body = l10n.notificationsMemberJoined(sender);
         channelId = NotificationChannels.membersId;
         break;
       case 'leave':
         title = roomName;
-        body = '$sender left';
+        body = l10n.notificationsMemberLeft(sender);
         channelId = NotificationChannels.membersId;
         break;
       default:
         title = roomName;
-        body = '$sender updated membership';
+        body = l10n.notificationsMemberUpdated(sender);
         channelId = NotificationChannels.generalId;
     }
 
@@ -136,8 +142,8 @@ class NotificationDisplay {
       final sender = event.senderFromMemoryOrFallback.displayName ??
           event.senderId;
       await _show(
-        title: '🆘 SOS Alert',
-        body: '$sender triggered an SOS in $roomName',
+        title: L10n.current.notificationsSosTitle,
+        body: L10n.current.notificationsSosBody(sender, roomName),
         channelId: NotificationChannels.alertsId,
         payload: jsonEncode({
           'room_id': room.id,
@@ -154,8 +160,8 @@ class NotificationDisplay {
       final sender = event.senderFromMemoryOrFallback.displayName ??
           event.senderId;
       await _show(
-        title: '📍 Geofence Alert',
-        body: '$sender triggered a geofence in $roomName',
+        title: L10n.current.notificationsGeofenceTitle,
+        body: L10n.current.notificationsGeofenceBody(sender, roomName),
         channelId: NotificationChannels.alertsId,
         payload: jsonEncode({
           'room_id': room.id,
@@ -169,7 +175,7 @@ class NotificationDisplay {
     // Any other non-silent encrypted message — show generic
     await _show(
       title: roomName,
-      body: 'New activity',
+      body: L10n.current.notificationsNewActivity,
       channelId: NotificationChannels.generalId,
       payload: jsonEncode({
         'room_id': room.id,
@@ -200,7 +206,7 @@ class NotificationDisplay {
   static Future<void> _showGenericNotification(String roomId) async {
     await _show(
       title: 'Grid',
-      body: 'New activity in Grid',
+      body: L10n.current.notificationsNewActivityInGrid,
       channelId: NotificationChannels.generalId,
       payload: jsonEncode({'room_id': roomId}),
     );
@@ -222,7 +228,7 @@ class NotificationDisplay {
       NotificationDetails(
         android: AndroidNotificationDetails(
           channelId,
-          channelId, // channel name — Android uses the one from createNotificationChannel
+          NotificationChannels.nameFor(channelId),
           priority: priority,
           styleInformation: BigTextStyleInformation(body),
         ),

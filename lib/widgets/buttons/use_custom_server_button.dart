@@ -1,5 +1,6 @@
 
 import 'package:flutter/material.dart';
+import 'package:grid_frontend/l10n/l10n.dart';
 import 'package:grid_frontend/styles/grid_colors.dart';
 
 class UseCustomServerButton extends StatelessWidget {
@@ -23,12 +24,14 @@ class UseCustomServerButton extends StatelessWidget {
         children: [
           Icon(Icons.link_rounded, size: 14, color: context.gridColors.mint),
           SizedBox(width: 4),
-          Text(
-            'Use a custom server',
-            style: TextStyle(
-              fontSize: 12.5,
-              color: context.gridColors.mint,
-              fontWeight: FontWeight.w500,
+          Flexible(
+            child: Text(
+              context.l10n.onboardingUseCustomServer,
+              style: TextStyle(
+                fontSize: 12.5,
+                color: context.gridColors.mint,
+                fontWeight: FontWeight.w500,
+              ),
             ),
           ),
         ],

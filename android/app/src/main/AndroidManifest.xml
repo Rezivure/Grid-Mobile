@@ -15,6 +15,7 @@
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher"
         android:roundIcon="@mipmap/ic_launcher"
+        android:localeConfig="@xml/locales_config"
         tools:replace="android:label">
 
         <!-- Background Location Permission Rationale -->

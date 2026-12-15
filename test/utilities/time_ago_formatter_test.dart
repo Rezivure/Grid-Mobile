@@ -76,45 +76,6 @@ void main() {
     });
   });
 
-  group('TimeAgoFormatter.getStatusColor', () {
-    final colorScheme = ColorScheme.fromSeed(seedColor: Colors.blue);
-
-    test('Off Grid returns dimmed color', () {
-      final color = TimeAgoFormatter.getStatusColor('Offline', colorScheme);
-      expect(color.opacity, lessThan(1.0));
-    });
-
-    test('Invitation Sent returns dimmed color', () {
-      final color = TimeAgoFormatter.getStatusColor('Invitation Sent', colorScheme);
-      expect(color.opacity, lessThan(1.0));
-    });
-
-    test('Just now returns primary', () {
-      final color = TimeAgoFormatter.getStatusColor('Just now', colorScheme);
-      expect(color, colorScheme.primary);
-    });
-
-    test('minutes ago returns primary', () {
-      final color = TimeAgoFormatter.getStatusColor('5m ago', colorScheme);
-      expect(color, colorScheme.primary);
-    });
-
-    test('seconds ago returns primary', () {
-      final color = TimeAgoFormatter.getStatusColor('30s ago', colorScheme);
-      expect(color, colorScheme.primary);
-    });
-
-    test('hours ago returns yellow', () {
-      final color = TimeAgoFormatter.getStatusColor('3h ago', colorScheme);
-      expect(color, Colors.yellow);
-    });
-
-    test('days ago returns red', () {
-      final color = TimeAgoFormatter.getStatusColor('2d ago', colorScheme);
-      expect(color, Colors.red);
-    });
-  });
-
   group('TimeAgoFormatter.bandFor', () {
     test('null is offline', () {
       expect(TimeAgoFormatter.bandFor(null), FreshnessBand.offline);

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:grid_frontend/l10n/l10n.dart';
 import 'package:grid_frontend/utilities/utils.dart' as utils;
 import 'package:qr_code_scanner_plus/qr_code_scanner_plus.dart';
 import 'package:grid_frontend/services/in_app_notifier.dart';
@@ -105,18 +106,20 @@ class _AddGroupMemberModalState extends State<AddGroupMemberModal>
 
   void _shareGroupInvite() async {
     try {
-      final groupName = widget.groupName ?? 'our group';
-      final message = 'Join me on Grid! Download it at https://mygrid.app and share your username to get invited to the $groupName group!';
+      final groupName = widget.groupName;
+      final message = groupName == null
+          ? context.l10n.groupsShareInviteMessageNoName
+          : context.l10n.groupsShareInviteMessage(groupName);
 
       await Share.share(
         message,
-        subject: 'Grid Group Invite',
+        subject: context.l10n.groupsShareInviteSubject,
       );
     } catch (e) {
       print('Error sharing group invite: $e');
       if (mounted) {
         InAppNotifier.instance.show(
-          title: 'Unable to share invite',
+          title: context.l10n.groupsShareInviteError,
           message: e.toString(),
           variant: InAppNotificationVariant.error,
         );
@@ -134,7 +137,7 @@ class _AddGroupMemberModalState extends State<AddGroupMemberModal>
     if (username.isEmpty) {
       if (mounted) {
         setState(() {
-          _contactError = 'Please enter a valid username';
+          _contactError = context.l10n.groupsErrorEnterUsername;
         });
       }
       return;
@@ -144,7 +147,7 @@ class _AddGroupMemberModalState extends State<AddGroupMemberModal>
       // For custom homeservers, expect full matrix ID without @ prefix
       if (!username.contains(':')) {
         setState(() {
-          _contactError = 'Please enter full Matrix ID (e.g., user:domain.com)';
+          _contactError = context.l10n.groupsErrorEnterMatrixId;
         });
         return;
       }
@@ -168,7 +171,7 @@ class _AddGroupMemberModalState extends State<AddGroupMemberModal>
       if (isSelf) {
         if (mounted) {
           setState(() {
-            _contactError = 'You cannot invite yourself to the group.';
+            _contactError = context.l10n.groupsErrorInviteSelf;
             _isProcessing = false;
           });
         }
@@ -185,8 +188,7 @@ class _AddGroupMemberModalState extends State<AddGroupMemberModal>
       if (!room.canInvite) {
         if (mounted) {
           setState(() {
-            _contactError =
-                'You do not have permission to invite members to this group.';
+            _contactError = context.l10n.groupsErrorNoInvitePermission;
             _isProcessing = false;
           });
         }
@@ -200,7 +202,7 @@ class _AddGroupMemberModalState extends State<AddGroupMemberModal>
       if (!await widget.userService.userExists(username)) {
         if (mounted) {
           setState(() {
-            _contactError = 'The user $username does not exist.';
+            _contactError = context.l10n.groupsErrorUserNotFound(username);
             _isProcessing = false;
           });
         }
@@ -211,7 +213,7 @@ class _AddGroupMemberModalState extends State<AddGroupMemberModal>
       if (await widget.roomService.isUserInRoom(widget.roomId, username)) {
         if (mounted) {
           setState(() {
-            _contactError = 'The user $username is already in the group.';
+            _contactError = context.l10n.groupsErrorUserAlreadyInGroup(username);
             _isProcessing = false;
           });
         }
@@ -234,8 +236,8 @@ class _AddGroupMemberModalState extends State<AddGroupMemberModal>
       if (mounted) {
         Navigator.pop(context);
         InAppNotifier.instance.show(
-          title: 'Invite sent',
-          message: 'Sent to @${utils.localpart(username)}',
+          title: context.l10n.groupsInviteSent,
+          message: context.l10n.groupsInviteSentTo(utils.localpart(username)),
           variant: InAppNotificationVariant.success,
         );
       }
@@ -245,7 +247,7 @@ class _AddGroupMemberModalState extends State<AddGroupMemberModal>
       print('Error adding member: $e');
       if (mounted) {
         setState(() {
-          _contactError = 'Failed to send invite. Do you have permissions?';
+          _contactError = context.l10n.groupsErrorInviteFailed;
           _isProcessing = false;
         });
       }
@@ -355,7 +357,7 @@ class _AddGroupMemberModalState extends State<AddGroupMemberModal>
                     else ...[
                       _buildPreview(),
                       const SizedBox(height: 20),
-                      GridMono('Username',
+                      GridMono(context.l10n.groupsUsernameLabel,
                           color: context.gridColors.text3,
                           size: 10,
                           letterSpacing: 0.12),
@@ -388,13 +390,13 @@ class _AddGroupMemberModalState extends State<AddGroupMemberModal>
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        GridMono('Add member',
+        GridMono(context.l10n.groupsAddMember,
             color: context.gridColors.text3, size: 10, letterSpacing: 0.14),
         const SizedBox(height: 6),
         Text(
           widget.groupName == null
-              ? 'Invite to group.'
-              : 'Invite to ${widget.groupName}.',
+              ? context.l10n.groupsInviteToGroup
+              : context.l10n.groupsInviteToNamedGroup(widget.groupName!),
           maxLines: 2,
           overflow: TextOverflow.ellipsis,
           style: GoogleFonts.getFont(
@@ -408,7 +410,7 @@ class _AddGroupMemberModalState extends State<AddGroupMemberModal>
         ),
         const SizedBox(height: 6),
         Text(
-          'Location sharing begins once they accept.',
+          context.l10n.groupsInviteSharingNote,
           style: GoogleFonts.getFont(
             'Geist',
             fontSize: 13,
@@ -445,7 +447,7 @@ class _AddGroupMemberModalState extends State<AddGroupMemberModal>
               mainAxisSize: MainAxisSize.min,
               children: [
                 Text(
-                  hasHandle ? '@$_handle' : 'New member',
+                  hasHandle ? '@$_handle' : context.l10n.groupsNewMember,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: GoogleFonts.getFont(
@@ -459,7 +461,7 @@ class _AddGroupMemberModalState extends State<AddGroupMemberModal>
                 if (hasHandle) ...[
                   const SizedBox(height: 4),
                   GridMono(
-                    'Pending invite',
+                    context.l10n.groupsPendingInvite,
                     color: context.gridColors.text3,
                     size: 10,
                     letterSpacing: 0.12,
@@ -540,7 +542,7 @@ class _AddGroupMemberModalState extends State<AddGroupMemberModal>
                     ? null
                     : (isCustomHomeserver()
                         ? 'john:homeserver.io'
-                        : 'username'),
+                        : context.l10n.groupsUsernameHint),
                 hintStyle: GoogleFonts.getFont(
                   'Geist',
                   fontSize: 18,
@@ -573,12 +575,12 @@ class _AddGroupMemberModalState extends State<AddGroupMemberModal>
     );
     if (isCustomHomeserver()) {
       return Text(
-        'Enter the full Matrix ID (user:domain).',
+        context.l10n.groupsHelperMatrixId,
         style: body,
       );
     }
     return Text(
-      'Enter your friend\'s handle.',
+      context.l10n.groupsHelperHandle,
       style: body,
     );
   }
@@ -620,7 +622,7 @@ class _AddGroupMemberModalState extends State<AddGroupMemberModal>
   Widget _buildSecondaryRow() {
     return _SecondaryAction(
       icon: Icons.qr_code_scanner_rounded,
-      label: 'Scan QR',
+      label: context.l10n.groupsScanQr,
       onTap: _scanQRCode,
     );
   }
@@ -666,7 +668,7 @@ class _AddGroupMemberModalState extends State<AddGroupMemberModal>
               ),
               const SizedBox(width: 12),
               Text(
-                'Scan QR code',
+                context.l10n.groupsScanQrTitle,
                 style: GoogleFonts.getFont(
                   'Geist',
                   fontSize: 18,
@@ -707,7 +709,7 @@ class _AddGroupMemberModalState extends State<AddGroupMemberModal>
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
-                  "Point your camera at a user's QR code to add them instantly.",
+                  context.l10n.groupsScanQrHint,
                   style: GoogleFonts.getFont(
                     'Geist',
                     fontSize: 12,
@@ -747,7 +749,7 @@ class _AddGroupMemberModalState extends State<AddGroupMemberModal>
         children: [
           Expanded(
             child: GridButton(
-              label: 'Cancel',
+              label: context.l10n.commonCancel,
               style: GridButtonStyle.secondary,
               onPressed: _isProcessing
                   ? null
@@ -759,7 +761,7 @@ class _AddGroupMemberModalState extends State<AddGroupMemberModal>
             child: _isProcessing
                 ? _buildLoadingButton()
                 : GridButton(
-                    label: 'Add to group',
+                    label: context.l10n.groupsAddToGroup,
                     onPressed: _addMember,
                   ),
           ),

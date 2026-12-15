@@ -1,4 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:grid_frontend/l10n/l10n.dart';
+import 'package:grid_frontend/l10n/language_names.dart';
+import 'package:grid_frontend/services/locale_controller.dart';
+import 'package:grid_frontend/screens/settings/language_settings_screen.dart';
 import 'package:latlong2/latlong.dart' as ll;
 import 'package:grid_frontend/services/room_service.dart';
 import 'package:provider/provider.dart';
@@ -181,15 +185,15 @@ class _SettingsPageState extends State<SettingsPage> {
       bool isCustomServer = isCustomHomeserver();
       setState(() {
         _userID = client.userID?.replaceAll('@', '');
-        _localpart = _userID?.split(':')[0].replaceAll('@', '') ?? 'Unknown User';
-        _username = isCustomServer ? _userID : _userID?.split(':')[0].replaceAll('@', '') ?? 'Unknown User';
+        _localpart = _userID?.split(':')[0].replaceAll('@', '') ?? L10n.current.settingsUnknownUser;
+        _username = isCustomServer ? _userID : _userID?.split(':')[0].replaceAll('@', '') ?? L10n.current.settingsUnknownUser;
         _displayName = prefs.getString('displayName') ?? _username;
       });
     } catch (e) {
       print('Error loading user: $e');
       setState(() {
-        _username = 'Unknown User';
-        _displayName = 'Unknown User';
+        _username = L10n.current.settingsUnknownUser;
+        _displayName = L10n.current.settingsUnknownUser;
       });
     }
   }
@@ -283,6 +287,8 @@ class _SettingsPageState extends State<SettingsPage> {
       _incognitoMode = value;
     });
 
+    // Read strings before the awaits; the page may be gone afterwards.
+    final l10n = context.l10n;
     await sharingState.setUserIncognito(value);
 
     // Re-sync the home geofence: removed while sharing is off (region
@@ -293,15 +299,15 @@ class _SettingsPageState extends State<SettingsPage> {
     if (value) {
       locationManager.stopTracking();
       InAppNotifier.instance.show(
-        title: 'Sharing paused',
-        message: 'Your location is no longer being shared.',
+        title: l10n.settingsSharingPausedTitle,
+        message: l10n.settingsSharingPausedBody,
         variant: InAppNotificationVariant.info,
       );
     } else {
       locationManager.startTracking();
       InAppNotifier.instance.show(
-        title: 'Sharing resumed',
-        message: 'Your location is being shared with trusted contacts.',
+        title: l10n.settingsSharingResumedTitle,
+        message: l10n.settingsSharingResumedBody,
         variant: InAppNotificationVariant.success,
       );
     }
@@ -390,8 +396,8 @@ class _SettingsPageState extends State<SettingsPage> {
     if (!mounted) return;
     setState(() => _homeLocationSet = true);
     InAppNotifier.instance.show(
-      title: 'Home location updated',
-      message: 'Auto-pause will use this location.',
+      title: context.l10n.settingsHomeUpdatedTitle,
+      message: context.l10n.settingsHomeUpdatedBody,
       variant: InAppNotificationVariant.success,
     );
   }
@@ -411,8 +417,8 @@ class _SettingsPageState extends State<SettingsPage> {
       _autoPauseAtHome = false;
     });
     InAppNotifier.instance.show(
-      title: 'Home location cleared',
-      message: 'Auto-pause at home has been turned off.',
+      title: context.l10n.settingsHomeClearedTitle,
+      message: context.l10n.settingsHomeClearedBody,
       variant: InAppNotificationVariant.info,
     );
   }
@@ -463,7 +469,7 @@ class _SettingsPageState extends State<SettingsPage> {
                     ),
                     const SizedBox(height: 16),
                     Text(
-                      'Set your home location',
+                      context.l10n.settingsHomeSheetTitle,
                       textAlign: TextAlign.center,
                       style: GoogleFonts.getFont(
                         'Geist',
@@ -475,8 +481,7 @@ class _SettingsPageState extends State<SettingsPage> {
                     ),
                     const SizedBox(height: 8),
                     Text(
-                      'Pick the spot on the map. We use it locally to '
-                      'pause location sharing when your phone is at home.',
+                      context.l10n.settingsHomeSheetBody,
                       textAlign: TextAlign.center,
                       style: GoogleFonts.getFont(
                         'Geist',
@@ -489,13 +494,13 @@ class _SettingsPageState extends State<SettingsPage> {
                     ),
                     const SizedBox(height: 20),
                     GridButton(
-                      label: 'Pick on map',
+                      label: context.l10n.settingsHomePickOnMap,
                       icon: Icons.map_outlined,
                       onPressed: () => Navigator.of(sheetContext).pop(true),
                     ),
                     const SizedBox(height: 8),
                     GridButton(
-                      label: 'Cancel',
+                      label: context.l10n.commonCancel,
                       style: GridButtonStyle.ghost,
                       onPressed: () => Navigator.of(sheetContext).pop(false),
                     ),
@@ -535,12 +540,12 @@ class _SettingsPageState extends State<SettingsPage> {
     final identityKey = client.identityKey; // Get identity key
 
     setState(() {
-      this.deviceID = deviceId ?? 'Device ID not available';
-      this.identityKey = identityKey.isNotEmpty ? identityKey : 'Identity Key not available';
+      this.deviceID = deviceId ?? L10n.current.settingsDeviceIdUnavailable;
+      this.identityKey = identityKey.isNotEmpty ? identityKey : L10n.current.settingsIdentityKeyUnavailable;
     });
   }
 
-  void _showInfoModal(String title, String content) {
+  void _showInfoModal(String title, String content, {required bool isDevice}) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
 
@@ -594,7 +599,7 @@ class _SettingsPageState extends State<SettingsPage> {
                           borderRadius: BorderRadius.circular(12),
                         ),
                         child: Icon(
-                          title.toLowerCase().contains('device') ? Icons.device_hub : Icons.key,
+                          isDevice ? Icons.device_hub : Icons.key,
                           color: colorScheme.primary,
                           size: 24,
                         ),
@@ -614,7 +619,7 @@ class _SettingsPageState extends State<SettingsPage> {
                             ),
                             SizedBox(height: 4),
                             Text(
-                              'Tap and hold to copy',
+                              context.l10n.settingsInfoTapHoldToCopy,
                               style: TextStyle(
                                 fontSize: 14,
                                 color: colorScheme.onBackground.withOpacity(0.6),
@@ -649,7 +654,7 @@ class _SettingsPageState extends State<SettingsPage> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'Value:',
+                          context.l10n.settingsInfoValue,
                           style: TextStyle(
                             fontSize: 14,
                             fontWeight: FontWeight.w600,
@@ -701,9 +706,9 @@ class _SettingsPageState extends State<SettingsPage> {
                               SizedBox(width: 12),
                               Expanded(
                                 child: Text(
-                                  title.toLowerCase().contains('device')
-                                      ? 'This unique identifier helps verify your device for secure communication.'
-                                      : 'This cryptographic key ensures end-to-end encryption for your messages.',
+                                  isDevice
+                                      ? context.l10n.settingsInfoDeviceExplainer
+                                      : context.l10n.settingsInfoKeyExplainer,
                                   style: TextStyle(
                                     fontSize: 13,
                                     color: colorScheme.primary,
@@ -747,8 +752,8 @@ class _SettingsPageState extends State<SettingsPage> {
                               // Copy to clipboard functionality would go here
                               Navigator.pop(context);
                               InAppNotifier.instance.show(
-                                title: '$title copied to clipboard',
-                                message: 'Paste it wherever you need.',
+                                title: context.l10n.settingsInfoCopiedTitle(title),
+                                message: context.l10n.settingsInfoCopiedBody,
                                 variant: InAppNotificationVariant.success,
                               );
                             },
@@ -758,7 +763,7 @@ class _SettingsPageState extends State<SettingsPage> {
                               size: 18,
                             ),
                             label: Text(
-                              'Copy',
+                              context.l10n.commonCopy,
                               style: TextStyle(
                                 color: colorScheme.onSurface,
                                 fontWeight: FontWeight.w600,
@@ -797,7 +802,7 @@ class _SettingsPageState extends State<SettingsPage> {
                               ),
                             ),
                             child: Text(
-                              'Close',
+                              context.l10n.commonClose,
                               style: TextStyle(
                                 color: Colors.white,
                                 fontWeight: FontWeight.w600,
@@ -895,7 +900,7 @@ class _SettingsPageState extends State<SettingsPage> {
 
         // 6. Clear shared preferences (but preserve some app settings if needed)
         print("[Logout] Clearing preferences...");
-        final preserveKeys = ['app_theme', 'onboarding_complete', 'speed_unit']; // Add keys you want to preserve
+        final preserveKeys = ['app_theme', 'onboarding_complete', 'speed_unit', LocaleController.prefsKey]; // Add keys you want to preserve
         final keysToRemove = sharedPreferences.getKeys().where((key) => !preserveKeys.contains(key)).toList();
         for (final key in keysToRemove) {
           await sharedPreferences.remove(key);
@@ -907,7 +912,7 @@ class _SettingsPageState extends State<SettingsPage> {
         Navigator.pushNamedAndRemoveUntil(context, '/welcome', (route) => false);
       } catch (e) {
         InAppNotifier.instance.show(
-          title: 'Failed to sign out',
+          title: context.l10n.settingsSignOutFailed,
           message: '$e',
           variant: InAppNotificationVariant.error,
         );
@@ -993,7 +998,7 @@ class _SettingsPageState extends State<SettingsPage> {
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Text(
-                                  'Edit display name',
+                                  context.l10n.settingsEditNameTitle,
                                   style: GoogleFonts.getFont(
                                     'Geist',
                                     fontSize: 18,
@@ -1004,7 +1009,7 @@ class _SettingsPageState extends State<SettingsPage> {
                                 ),
                                 const SizedBox(height: 2),
                                 Text(
-                                  'Choose how others see you',
+                                  context.l10n.settingsEditNameSubtitle,
                                   style: GoogleFonts.getFont(
                                     'Geist',
                                     fontSize: 13,
@@ -1037,7 +1042,7 @@ class _SettingsPageState extends State<SettingsPage> {
                               cursorColor: context.gridColors.mint,
                               maxLength: 14,
                               decoration: InputDecoration(
-                                hintText: 'Enter your display name',
+                                hintText: context.l10n.settingsEditNameHint,
                                 hintStyle: GoogleFonts.getFont(
                                   'Geist',
                                   color: context.gridColors.text3,
@@ -1050,7 +1055,7 @@ class _SettingsPageState extends State<SettingsPage> {
                                   color: context.gridColors.text3,
                                   size: 20,
                                 ),
-                                counterText: '${controller.text.trim().length}/14',
+                                counterText: context.l10n.settingsEditNameCounter(controller.text.trim().length, 14),
                                 counterStyle: GoogleFonts.getFont(
                                   'Geist',
                                   fontSize: 11,
@@ -1086,13 +1091,13 @@ class _SettingsPageState extends State<SettingsPage> {
                                   if (hasError) {
                                     final trimmed = value.trim();
                                     if (trimmed.isEmpty) {
-                                      errorText = 'Display name cannot be empty';
+                                      errorText = context.l10n.settingsEditNameEmpty;
                                     } else if (trimmed.length < 3) {
-                                      errorText = 'Must be at least 3 characters';
+                                      errorText = context.l10n.settingsEditNameTooShort(3);
                                     } else if (trimmed.length > 14) {
-                                      errorText = 'Must be 14 characters or less';
+                                      errorText = context.l10n.settingsEditNameTooLong(14);
                                     } else {
-                                      errorText = 'Contains invalid characters';
+                                      errorText = context.l10n.settingsEditNameInvalid;
                                     }
                                   } else {
                                     errorText = null;
@@ -1129,7 +1134,7 @@ class _SettingsPageState extends State<SettingsPage> {
                                   const SizedBox(width: 10),
                                   Expanded(
                                     child: Text(
-                                      'Display names are only visible to your contacts and group members.',
+                                      context.l10n.settingsEditNameVisibility,
                                       style: GoogleFonts.getFont(
                                         'Geist',
                                         fontSize: 13,
@@ -1154,7 +1159,7 @@ class _SettingsPageState extends State<SettingsPage> {
                         children: [
                           Expanded(
                             child: GridButton(
-                              label: 'Cancel',
+                              label: context.l10n.commonCancel,
                               style: GridButtonStyle.secondary,
                               onPressed: () => Navigator.pop(context),
                             ),
@@ -1162,7 +1167,7 @@ class _SettingsPageState extends State<SettingsPage> {
                           const SizedBox(width: 12),
                           Expanded(
                             child: GridButton(
-                              label: 'Save',
+                              label: context.l10n.commonSave,
                               style: GridButtonStyle.primary,
                               onPressed: hasError
                                   ? null
@@ -1204,13 +1209,13 @@ class _SettingsPageState extends State<SettingsPage> {
         });
 
         InAppNotifier.instance.show(
-          title: 'Display name updated',
-          message: 'Friends will see your new name on next sync.',
+          title: context.l10n.settingsNameUpdatedTitle,
+          message: context.l10n.settingsNameUpdatedBody,
           variant: InAppNotificationVariant.success,
         );
       } catch (e) {
         InAppNotifier.instance.show(
-          title: 'Failed to update display name',
+          title: context.l10n.settingsNameUpdateFailed,
           message: '$e',
           variant: InAppNotificationVariant.error,
         );
@@ -1273,7 +1278,7 @@ class _SettingsPageState extends State<SettingsPage> {
 
                       // Title
                       Text(
-                        'Update Profile Photo',
+                        context.l10n.settingsPhotoSheetTitle,
                         style: theme.textTheme.headlineSmall?.copyWith(
                           fontWeight: FontWeight.bold,
                           color: colorScheme.onSurface,
@@ -1312,7 +1317,7 @@ class _SettingsPageState extends State<SettingsPage> {
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
                                     Text(
-                                      'Take Photo',
+                                      context.l10n.settingsPhotoSheetTake,
                                       style: theme.textTheme.bodyLarge?.copyWith(
                                         fontWeight: FontWeight.w600,
                                         color: colorScheme.onSurface,
@@ -1320,7 +1325,7 @@ class _SettingsPageState extends State<SettingsPage> {
                                     ),
                                     SizedBox(height: 2),
                                     Text(
-                                      'Use your camera',
+                                      context.l10n.settingsPhotoTakeSubtitle,
                                       style: theme.textTheme.bodySmall?.copyWith(
                                         color: colorScheme.onSurfaceVariant,
                                       ),
@@ -1367,7 +1372,7 @@ class _SettingsPageState extends State<SettingsPage> {
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
                                     Text(
-                                      'Choose from Gallery',
+                                      context.l10n.settingsPhotoSheetChoose,
                                       style: theme.textTheme.bodyLarge?.copyWith(
                                         fontWeight: FontWeight.w600,
                                         color: colorScheme.onSurface,
@@ -1375,7 +1380,7 @@ class _SettingsPageState extends State<SettingsPage> {
                                     ),
                                     SizedBox(height: 2),
                                     Text(
-                                      'Select existing photo',
+                                      context.l10n.settingsPhotoSheetChooseSubtitle,
                                       style: theme.textTheme.bodySmall?.copyWith(
                                         color: colorScheme.onSurfaceVariant,
                                       ),
@@ -1410,7 +1415,7 @@ class _SettingsPageState extends State<SettingsPage> {
                             ),
                             SizedBox(width: 6),
                             Text(
-                              'End-to-end encrypted',
+                              context.l10n.settingsPhotoSheetEncrypted,
                               style: theme.textTheme.bodySmall?.copyWith(
                                 color: colorScheme.primary,
                                 fontWeight: FontWeight.w500,
@@ -1431,7 +1436,7 @@ class _SettingsPageState extends State<SettingsPage> {
                           ),
                         ),
                         child: Text(
-                          'Cancel',
+                          context.l10n.commonCancel,
                           style: TextStyle(
                             color: colorScheme.onSurfaceVariant,
                             fontWeight: FontWeight.w600,
@@ -1481,14 +1486,14 @@ class _SettingsPageState extends State<SettingsPage> {
             sourcePath: image.path,
             uiSettings: [
               IOSUiSettings(
-                title: 'Crop Avatar',
+                title: context.l10n.settingsCropAvatar,
                 aspectRatioLockEnabled: true,
                 resetAspectRatioEnabled: false,
                 aspectRatioPickerButtonHidden: true,
                 rotateButtonsHidden: false,
                 rotateClockwiseButtonHidden: false,
-                doneButtonTitle: 'Done',
-                cancelButtonTitle: 'Cancel',
+                doneButtonTitle: context.l10n.commonDone,
+                cancelButtonTitle: context.l10n.commonCancel,
                 aspectRatioPresets: [CropAspectRatioPreset.square],
                 cropStyle: CropStyle.circle,
               ),
@@ -1525,7 +1530,7 @@ class _SettingsPageState extends State<SettingsPage> {
       }
     } catch (e) {
       InAppNotifier.instance.show(
-        title: 'Failed to process image',
+        title: context.l10n.settingsImageProcessFailed,
         message: '$e',
         variant: InAppNotificationVariant.error,
       );
@@ -1572,7 +1577,7 @@ class _SettingsPageState extends State<SettingsPage> {
                   ),
                   SizedBox(height: 12),
                   Text(
-                    'Uploading',
+                    context.l10n.settingsUploading,
                     style: TextStyle(
                       color: colorScheme.onSurface,
                       fontSize: 14,
@@ -1603,7 +1608,7 @@ class _SettingsPageState extends State<SettingsPage> {
       final jwt = prefs.getString('loginToken');
 
       if (jwt == null) {
-        throw Exception('No authentication token found');
+        throw Exception(L10n.current.settingsNoAuthToken);
       }
 
       // Get middleware URL (GAUTH_URL)
@@ -1665,8 +1670,8 @@ class _SettingsPageState extends State<SettingsPage> {
         await prefs.setBool('avatar_is_matrix', false);
 
         InAppNotifier.instance.show(
-          title: 'Avatar updated',
-          message: 'Your new photo is visible to contacts.',
+          title: context.l10n.settingsAvatarUpdatedTitle,
+          message: context.l10n.settingsAvatarUpdatedBody,
           variant: InAppNotificationVariant.success,
         );
 
@@ -1697,7 +1702,7 @@ class _SettingsPageState extends State<SettingsPage> {
         final avatarService = AvatarAnnouncementService(client);
         await avatarService.broadcastProfPicToAllRooms();
       } else {
-        throw Exception('Upload failed: ${response.body}');
+        throw Exception(L10n.current.settingsUploadFailed(response.body));
       }
     } catch (e) {
       // Close loading dialog if still open
@@ -1706,7 +1711,7 @@ class _SettingsPageState extends State<SettingsPage> {
       }
 
       InAppNotifier.instance.show(
-        title: 'Failed to upload avatar',
+        title: context.l10n.settingsAvatarUploadFailed,
         message: '$e',
         variant: InAppNotificationVariant.error,
       );
@@ -1753,7 +1758,7 @@ class _SettingsPageState extends State<SettingsPage> {
                   ),
                   SizedBox(height: 12),
                   Text(
-                    'Uploading',
+                    context.l10n.settingsUploading,
                     style: TextStyle(
                       color: colorScheme.onSurface,
                       fontSize: 14,
@@ -1827,8 +1832,8 @@ class _SettingsPageState extends State<SettingsPage> {
         print('[Matrix Avatar] Stored in SharedPreferences');
 
         InAppNotifier.instance.show(
-          title: 'Avatar updated',
-          message: 'Your new photo is visible to contacts.',
+          title: context.l10n.settingsAvatarUpdatedTitle,
+          message: context.l10n.settingsAvatarUpdatedBody,
           variant: InAppNotificationVariant.success,
         );
 
@@ -1862,7 +1867,7 @@ class _SettingsPageState extends State<SettingsPage> {
         final avatarService = AvatarAnnouncementService(client);
         await avatarService.broadcastProfPicToAllRooms();
       } else {
-        throw Exception('Failed to upload avatar to Matrix');
+        throw Exception(L10n.current.settingsAvatarUploadMatrixFailed);
       }
     } catch (e) {
       // Close loading dialog if still open
@@ -1871,7 +1876,7 @@ class _SettingsPageState extends State<SettingsPage> {
       }
 
       InAppNotifier.instance.show(
-        title: 'Failed to upload avatar',
+        title: context.l10n.settingsAvatarUploadFailed,
         message: '$e',
         variant: InAppNotificationVariant.error,
       );
@@ -1912,8 +1917,8 @@ class _SettingsPageState extends State<SettingsPage> {
       });
 
       InAppNotifier.instance.show(
-        title: 'Profile photo removed',
-        message: 'Contacts will see your initial shortly.',
+        title: context.l10n.settingsPhotoRemovedTitle,
+        message: context.l10n.settingsPhotoRemovedBody,
         variant: InAppNotificationVariant.success,
       );
 
@@ -1923,7 +1928,7 @@ class _SettingsPageState extends State<SettingsPage> {
     } catch (e) {
       if (!mounted) return;
       InAppNotifier.instance.show(
-        title: 'Failed to remove avatar',
+        title: context.l10n.settingsAvatarRemoveFailed,
         message: '$e',
         variant: InAppNotificationVariant.error,
       );
@@ -2181,14 +2186,14 @@ class _SettingsPageState extends State<SettingsPage> {
       } else {
         print("Failed to delete account: ${response.body}");
         InAppNotifier.instance.show(
-          title: 'Failed to delete account',
+          title: context.l10n.settingsDeleteAccountFailed,
           message: response.body,
           variant: InAppNotificationVariant.error,
         );
       }
     } catch (e) {
       InAppNotifier.instance.show(
-        title: 'Error',
+        title: context.l10n.commonError,
         message: '$e',
         variant: InAppNotificationVariant.error,
       );
@@ -2203,9 +2208,9 @@ class _SettingsPageState extends State<SettingsPage> {
     }
   }
 
-  Widget _buildInfoBubble(String label, String value) {
+  Widget _buildInfoBubble(String label, String value, {bool isDevice = false}) {
     return GestureDetector(
-      onTap: () => _showInfoModal(label, value),
+      onTap: () => _showInfoModal(label, value, isDevice: isDevice),
       child: Container(
         width: double.infinity, // Ensures the bubble takes the full width
         padding: EdgeInsets.symmetric(vertical: 12, horizontal: 20),
@@ -2266,7 +2271,7 @@ class _SettingsPageState extends State<SettingsPage> {
           onPressed: () => Navigator.of(context).maybePop(),
         ),
         title: Text(
-          'Settings',
+          context.l10n.settingsTitle,
           style: GoogleFonts.getFont(
             'Geist',
             color: context.gridColors.text,
@@ -2286,7 +2291,7 @@ class _SettingsPageState extends State<SettingsPage> {
             _buildProfileSection(theme, colorScheme),
 
             // ── Appearance ──────────────────────────────────
-            const GridSectionHeader(text: 'Appearance'),
+            GridSectionHeader(text: context.l10n.settingsAppearance),
             _buildSectionCard(
               theme: theme,
               colorScheme: colorScheme,
@@ -2295,7 +2300,7 @@ class _SettingsPageState extends State<SettingsPage> {
                   animation: ThemeController.instance,
                   builder: (context, _) => _buildInfoRow(
                     icon: Icons.brightness_6_outlined,
-                    title: 'Appearance',
+                    title: context.l10n.settingsAppearance,
                     value: _themeModeLabel(ThemeController.instance.mode),
                     onTap: _openAppearance,
                     colorScheme: colorScheme,
@@ -2306,9 +2311,20 @@ class _SettingsPageState extends State<SettingsPage> {
                   animation: UnitsController.instance,
                   builder: (context, _) => _buildInfoRow(
                     icon: Icons.speed_rounded,
-                    title: 'Speed units',
+                    title: context.l10n.settingsSpeedUnits,
                     value: UnitsController.instance.speedUnit.label,
                     onTap: _openSpeedUnits,
+                    colorScheme: colorScheme,
+                  ),
+                ),
+                _buildSettingsDivider(),
+                AnimatedBuilder(
+                  animation: LocaleController.instance,
+                  builder: (context, _) => _buildInfoRow(
+                    icon: Icons.language_rounded,
+                    title: context.l10n.settingsLanguage,
+                    value: _languageLabel(LocaleController.instance.selected),
+                    onTap: _openLanguage,
                     colorScheme: colorScheme,
                   ),
                 ),
@@ -2316,14 +2332,14 @@ class _SettingsPageState extends State<SettingsPage> {
             ),
 
             // ── Sharing ─────────────────────────────────────
-            const GridSectionHeader(text: 'Sharing'),
+            GridSectionHeader(text: context.l10n.settingsSectionSharing),
             _buildSectionCard(
               theme: theme,
               colorScheme: colorScheme,
               children: [
                 _buildToggleOption(
                   icon: Icons.location_on_outlined,
-                  title: 'Sharing location',
+                  title: context.l10n.settingsSharingLocation,
                   // The screen historically called this "Incognito Mode"; the
                   // redesign inverts the framing so a green toggle == sharing.
                   value: !_incognitoMode,
@@ -2333,7 +2349,7 @@ class _SettingsPageState extends State<SettingsPage> {
                 _buildSettingsDivider(),
                 _buildInfoRow(
                   icon: Icons.tune_outlined,
-                  title: 'Sharing mode',
+                  title: context.l10n.settingsSharingMode,
                   value: _sharingModeLabel(_sharingMode),
                   onTap: _openSharingMode,
                   colorScheme: colorScheme,
@@ -2341,8 +2357,8 @@ class _SettingsPageState extends State<SettingsPage> {
                 _buildSettingsDivider(),
                 _buildToggleOption(
                   icon: Icons.home_outlined,
-                  title: 'Pause sharing at home',
-                  subtitle: 'Pauses automatically when you cross the geofence',
+                  title: context.l10n.settingsPauseAtHome,
+                  subtitle: context.l10n.settingsPauseAtHomeSubtitle,
                   value: _autoPauseAtHome,
                   onChanged: _onAutoPauseAtHomeToggled,
                   colorScheme: colorScheme,
@@ -2351,15 +2367,15 @@ class _SettingsPageState extends State<SettingsPage> {
                   _buildSettingsDivider(),
                   _buildMenuOption(
                     icon: Icons.edit_location_alt_outlined,
-                    title: 'Home location',
-                    trailing: 'Change',
+                    title: context.l10n.settingsHomeLocation,
+                    trailing: context.l10n.settingsChange,
                     onTap: _changeHomeLocation,
                     colorScheme: colorScheme,
                   ),
                   _buildSettingsDivider(),
                   _buildMenuOption(
                     icon: Icons.location_off_outlined,
-                    title: 'Clear home location',
+                    title: context.l10n.settingsClearHomeLocation,
                     onTap: _clearHomeLocation,
                     colorScheme: colorScheme,
                     isDestructive: true,
@@ -2369,14 +2385,14 @@ class _SettingsPageState extends State<SettingsPage> {
             ),
 
             // ── Privacy & security ──────────────────────────
-            const GridSectionHeader(text: 'Privacy & security'),
+            GridSectionHeader(text: context.l10n.settingsSectionPrivacy),
             _buildSectionCard(
               theme: theme,
               colorScheme: colorScheme,
               children: [
                 _buildMenuOption(
                   icon: Icons.smart_toy_outlined,
-                  title: 'Linked agents',
+                  title: context.l10n.settingsLinkedAgents,
                   onTap: () => Navigator.push(context, MaterialPageRoute(
                     builder: (_) => const LinkedAgentsScreen(),
                   )),
@@ -2386,7 +2402,7 @@ class _SettingsPageState extends State<SettingsPage> {
                 if (!isCustom) ...[
                   _buildMenuOption(
                     icon: Icons.key_outlined,
-                    title: 'Passkeys',
+                    title: context.l10n.settingsPasskeys,
                     onTap: () {
                       Navigator.push(
                         context,
@@ -2400,7 +2416,7 @@ class _SettingsPageState extends State<SettingsPage> {
                   _buildSettingsDivider(),
                   _buildMenuOption(
                     icon: Icons.password_outlined,
-                    title: _hasPassword ? 'Change password' : 'Set a password',
+                    title: _hasPassword ? context.l10n.settingsChangePassword : context.l10n.settingsSetPassword,
                     onTap: () async {
                       await Navigator.push(
                         context,
@@ -2417,8 +2433,8 @@ class _SettingsPageState extends State<SettingsPage> {
                 ],
                 _buildInfoRow(
                   icon: Icons.fingerprint_rounded,
-                  title: 'Device ID',
-                  value: deviceID ?? 'Loading…',
+                  title: context.l10n.settingsDeviceId,
+                  value: deviceID ?? context.l10n.commonLoading,
                   onTap: _openEncryptionKeys,
                   colorScheme: colorScheme,
                   mono: true,
@@ -2430,14 +2446,14 @@ class _SettingsPageState extends State<SettingsPage> {
             // Hidden while sat-map provider is offline; re-enable by removing
             // the `false &&` once subscriptions can deliver value again.
             if (false && !isCustom) ...[
-              const GridSectionHeader(text: 'Subscription'),
+              GridSectionHeader(text: context.l10n.settingsSectionSubscription),
               _buildSectionCard(
                 theme: theme,
                 colorScheme: colorScheme,
                 children: [
                   _buildMenuOption(
                     icon: Icons.credit_card,
-                    title: 'Manage subscription',
+                    title: context.l10n.settingsManageSubscription,
                     onTap: () {
                       Navigator.push(
                         context,
@@ -2453,14 +2469,14 @@ class _SettingsPageState extends State<SettingsPage> {
             ],
 
             // ── About ───────────────────────────────────────
-            const GridSectionHeader(text: 'About'),
+            GridSectionHeader(text: context.l10n.settingsSectionAbout),
             _buildSectionCard(
               theme: theme,
               colorScheme: colorScheme,
               children: [
                 _buildMenuOption(
                   icon: Icons.code_rounded,
-                  title: 'Open source',
+                  title: context.l10n.settingsOpenSource,
                   trailing: 'github.com/Rezivure',
                   onTap: () => _launchURL('https://github.com/Rezivure'),
                   colorScheme: colorScheme,
@@ -2468,21 +2484,21 @@ class _SettingsPageState extends State<SettingsPage> {
                 _buildSettingsDivider(),
                 _buildMenuOption(
                   icon: Icons.privacy_tip_outlined,
-                  title: 'Privacy policy',
+                  title: context.l10n.settingsPrivacyPolicy,
                   onTap: () => _launchURL('https://mygrid.app/privacy'),
                   colorScheme: colorScheme,
                 ),
                 _buildSettingsDivider(),
                 _buildMenuOption(
                   icon: FontAwesomeIcons.discord,
-                  title: 'Join our Discord',
+                  title: context.l10n.settingsJoinDiscord,
                   onTap: () => _launchURL('https://discord.gg/cJrQXMn6Hk'),
                   colorScheme: colorScheme,
                 ),
                 _buildSettingsDivider(),
                 _buildMenuOption(
                   icon: Icons.logout_rounded,
-                  title: 'Sign out',
+                  title: context.l10n.settingsSignOut,
                   onTap: _logout,
                   colorScheme: colorScheme,
                   isDestructive: true,
@@ -2490,7 +2506,7 @@ class _SettingsPageState extends State<SettingsPage> {
                 _buildSettingsDivider(),
                 _buildMenuOption(
                   icon: Icons.delete_forever_outlined,
-                  title: 'Delete account',
+                  title: context.l10n.settingsDeleteAccount,
                   onTap: _deleteAccount,
                   colorScheme: colorScheme,
                   isDestructive: true,
@@ -2567,6 +2583,13 @@ class _SettingsPageState extends State<SettingsPage> {
     );
   }
 
+  void _openLanguage() {
+    Navigator.push(
+      context,
+      MaterialPageRoute(builder: (_) => const LanguageSettingsScreen()),
+    );
+  }
+
   void _openSharingMode() {
     Navigator.push(
       context,
@@ -2580,16 +2603,19 @@ class _SettingsPageState extends State<SettingsPage> {
   }
 
   String _themeModeLabel(ThemeMode m) => switch (m) {
-        ThemeMode.system => 'System',
-        ThemeMode.light => 'Light',
-        ThemeMode.dark => 'Dark',
+        ThemeMode.system => context.l10n.settingsThemeSystem,
+        ThemeMode.light => context.l10n.settingsThemeLight,
+        ThemeMode.dark => context.l10n.settingsThemeDark,
       };
 
   String _sharingModeLabel(SharingMode m) => switch (m) {
-        SharingMode.light => 'Light',
-        SharingMode.balanced => 'Balanced',
-        SharingMode.live => 'Live',
+        SharingMode.light => context.l10n.settingsSharingModeLight,
+        SharingMode.balanced => context.l10n.settingsSharingModeBalanced,
+        SharingMode.live => context.l10n.settingsSharingModeLive,
       };
+
+  String _languageLabel(Locale? l) =>
+      l == null ? context.l10n.settingsLanguageSystem : languageName(l);
 
   void _openProfilePhoto() {
     final client = Provider.of<Client>(context, listen: false);
@@ -2610,17 +2636,17 @@ class _SettingsPageState extends State<SettingsPage> {
   /// Footer line, e.g. "Grid v3.2 · build 612".
   String _buildFooterText() {
     final version = _appVersion.isEmpty ? '' : _appVersion;
-    final build = _buildNumber.isEmpty ? '' : 'build $_buildNumber';
+    final build = _buildNumber;
     if (version.isEmpty && build.isEmpty) return 'Grid';
-    if (version.isEmpty) return 'Grid · $build';
+    if (version.isEmpty) return context.l10n.settingsFooterBuild(build);
     if (build.isEmpty) return 'Grid $version';
-    return 'Grid $version · $build';
+    return context.l10n.settingsFooterVersionBuild(version, build);
   }
 
   /// Hairline separator between rows inside a settings group.
   Widget _buildSettingsDivider() {
     return Padding(
-      padding: EdgeInsets.only(left: 56),
+      padding: const EdgeInsetsDirectional.only(start: 56),
       child: Divider(
         height: 1,
         thickness: 1,
@@ -2695,7 +2721,7 @@ class _SettingsPageState extends State<SettingsPage> {
                   children: [
                     Flexible(
                       child: Text(
-                        _displayName ?? 'Unknown User',
+                        _displayName ?? context.l10n.settingsUnknownUser,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: GoogleFonts.getFont(
@@ -3043,10 +3069,10 @@ class _SettingsPageState extends State<SettingsPage> {
   // Modern Delete Account Dialog Methods
   Widget _buildDeleteConfirmationDialog({bool isCustomServer = false}) {
     final bullets = <_DangerBullet>[
-      const _DangerBullet(Icons.delete_forever, 'Your account will be permanently deleted'),
-      const _DangerBullet(Icons.group_remove, 'You will be removed from all groups and contacts'),
-      if (isCustomServer) const _DangerBullet(Icons.storage, 'Old messages and shared media may remain'),
-      const _DangerBullet(Icons.receipt_long, 'Cancel store subscriptions separately'),
+      _DangerBullet(Icons.delete_forever, context.l10n.settingsDeleteBulletPermanent),
+      _DangerBullet(Icons.group_remove, context.l10n.settingsDeleteBulletRemoved),
+      if (isCustomServer) _DangerBullet(Icons.storage, context.l10n.settingsDeleteBulletMessagesRemain),
+      _DangerBullet(Icons.receipt_long, context.l10n.settingsDeleteBulletSubscriptions),
     ];
 
     return Dialog(
@@ -3103,7 +3129,7 @@ class _SettingsPageState extends State<SettingsPage> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'Delete account',
+                          context.l10n.settingsDeleteAccount,
                           style: GoogleFonts.getFont(
                             'Geist',
                             fontSize: 18,
@@ -3114,7 +3140,7 @@ class _SettingsPageState extends State<SettingsPage> {
                         ),
                         const SizedBox(height: 2),
                         Text(
-                          'This action cannot be undone.',
+                          context.l10n.settingsDeleteCannotUndo,
                           style: GoogleFonts.getFont(
                             'Geist',
                             fontSize: 13,
@@ -3137,7 +3163,7 @@ class _SettingsPageState extends State<SettingsPage> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Are you sure you want to delete your account?',
+                      context.l10n.settingsDeleteAreYouSure,
                       style: GoogleFonts.getFont(
                         'Geist',
                         fontSize: 14,
@@ -3198,7 +3224,7 @@ class _SettingsPageState extends State<SettingsPage> {
                 children: [
                   Expanded(
                     child: GridButton(
-                      label: 'Cancel',
+                      label: context.l10n.commonCancel,
                       style: GridButtonStyle.secondary,
                       onPressed: () => Navigator.pop(context, false),
                     ),
@@ -3206,7 +3232,7 @@ class _SettingsPageState extends State<SettingsPage> {
                   const SizedBox(width: 12),
                   Expanded(
                     child: GridButton(
-                      label: 'Delete',
+                      label: context.l10n.commonDelete,
                       style: GridButtonStyle.danger,
                       onPressed: () => Navigator.pop(context, true),
                     ),
@@ -3274,7 +3300,7 @@ class _SettingsPageState extends State<SettingsPage> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'Confirm deletion',
+                          context.l10n.settingsConfirmDeletion,
                           style: GoogleFonts.getFont(
                             'Geist',
                             fontSize: 18,
@@ -3285,7 +3311,7 @@ class _SettingsPageState extends State<SettingsPage> {
                         ),
                         const SizedBox(height: 2),
                         Text(
-                          'Enter your password to continue',
+                          context.l10n.settingsEnterPasswordToContinue,
                           style: GoogleFonts.getFont(
                             'Geist',
                             fontSize: 13,
@@ -3323,7 +3349,7 @@ class _SettingsPageState extends State<SettingsPage> {
                         const SizedBox(width: 10),
                         Expanded(
                           child: Text(
-                            'This removes account access. Old messages and shared media may remain.',
+                            context.l10n.settingsDeleteCustomServerNote,
                             style: GoogleFonts.getFont(
                               'Geist',
                               fontSize: 13,
@@ -3348,7 +3374,7 @@ class _SettingsPageState extends State<SettingsPage> {
                     ),
                     cursorColor: context.gridColors.mint,
                     decoration: InputDecoration(
-                      hintText: 'Enter your password',
+                      hintText: context.l10n.settingsEnterPassword,
                       hintStyle: GoogleFonts.getFont(
                         'Geist',
                         color: context.gridColors.text3,
@@ -3393,7 +3419,7 @@ class _SettingsPageState extends State<SettingsPage> {
                 children: [
                   Expanded(
                     child: GridButton(
-                      label: 'Cancel',
+                      label: context.l10n.commonCancel,
                       style: GridButtonStyle.secondary,
                       onPressed: () => Navigator.pop(context, null),
                     ),
@@ -3401,7 +3427,7 @@ class _SettingsPageState extends State<SettingsPage> {
                   const SizedBox(width: 12),
                   Expanded(
                     child: GridButton(
-                      label: 'Delete',
+                      label: context.l10n.commonDelete,
                       style: GridButtonStyle.danger,
                       onPressed: () => Navigator.pop(context, passwordController.text),
                     ),
@@ -3417,8 +3443,8 @@ class _SettingsPageState extends State<SettingsPage> {
 
   Widget _buildSignOutDialog() {
     final bullets = <_DangerBullet>[
-      const _DangerBullet(Icons.location_off, 'Location sharing will be stopped'),
-      const _DangerBullet(Icons.sync_disabled, "You'll need to sign in again to access your account"),
+      _DangerBullet(Icons.location_off, context.l10n.settingsSignOutBulletStopped),
+      _DangerBullet(Icons.sync_disabled, context.l10n.settingsSignOutBulletSignIn),
     ];
 
     return Dialog(
@@ -3474,7 +3500,7 @@ class _SettingsPageState extends State<SettingsPage> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'Sign out',
+                          context.l10n.settingsSignOut,
                           style: GoogleFonts.getFont(
                             'Geist',
                             fontSize: 18,
@@ -3485,7 +3511,7 @@ class _SettingsPageState extends State<SettingsPage> {
                         ),
                         const SizedBox(height: 2),
                         Text(
-                          'You can always sign back in',
+                          context.l10n.settingsSignOutSubtitle,
                           style: GoogleFonts.getFont(
                             'Geist',
                             fontSize: 13,
@@ -3507,7 +3533,7 @@ class _SettingsPageState extends State<SettingsPage> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    'Are you sure you want to sign out?',
+                    context.l10n.settingsSignOutAreYouSure,
                     style: GoogleFonts.getFont(
                       'Geist',
                       fontSize: 14,
@@ -3567,7 +3593,7 @@ class _SettingsPageState extends State<SettingsPage> {
                 children: [
                   Expanded(
                     child: GridButton(
-                      label: 'Cancel',
+                      label: context.l10n.commonCancel,
                       style: GridButtonStyle.secondary,
                       onPressed: () => Navigator.pop(context, false),
                     ),
@@ -3575,7 +3601,7 @@ class _SettingsPageState extends State<SettingsPage> {
                   const SizedBox(width: 12),
                   Expanded(
                     child: GridButton(
-                      label: 'Sign out',
+                      label: context.l10n.settingsSignOut,
                       icon: Icons.logout,
                       style: GridButtonStyle.danger,
                       onPressed: () => Navigator.pop(context, true),

@@ -2,15 +2,17 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 
+import '../l10n/l10n.dart';
 import '../utilities/time_ago_formatter.dart';
 
 class StatusIndicator extends StatelessWidget {
-  final String timeAgo;
+  /// Last-seen timestamp (ISO 8601), or null / 'Offline' when unknown.
+  final String? lastSeen;
   final String? membershipStatus;
 
   const StatusIndicator({
     Key? key,
-    required this.timeAgo,
+    required this.lastSeen,
     this.membershipStatus,
   }) : super(key: key);
 
@@ -41,7 +43,7 @@ class StatusIndicator extends StatelessWidget {
             ),
             const SizedBox(width: 4),
             Text(
-              'Invitation Sent',
+              context.l10n.invitesInvitationSent,
               style: theme.textTheme.bodySmall?.copyWith(
                 color: Colors.orange,
                 fontWeight: FontWeight.w500,
@@ -54,9 +56,10 @@ class StatusIndicator extends StatelessWidget {
     }
 
     // Get status color and text
-    Color statusColor = _getStatusColor(timeAgo, colorScheme);
-    IconData statusIcon = _getStatusIcon(timeAgo);
-    String enhancedText = _getEnhancedStatusText(timeAgo);
+    final age = _age();
+    Color statusColor = _getStatusColor(age, colorScheme);
+    IconData statusIcon = _getStatusIcon(age);
+    String enhancedText = _getEnhancedStatusText(context, age);
 
     // Handle regular time ago status with enhanced styling
     return Container(
@@ -91,53 +94,32 @@ class StatusIndicator extends StatelessWidget {
     );
   }
 
-  Color _getStatusColor(String timeAgo, ColorScheme colorScheme) {
-    if (timeAgo == 'Just now' || timeAgo.contains('s ago')) {
-      return colorScheme.primary; // Use primary green
-    } else if (timeAgo.contains('m ago') && !timeAgo.contains('h')) {
-      // Extract minutes to check if over 10 minutes
-      final minutesMatch = RegExp(r'(\d+)m ago').firstMatch(timeAgo);
-      if (minutesMatch != null) {
-        final minutes = int.parse(minutesMatch.group(1)!);
-        return minutes <= 10 ? colorScheme.primary : Colors.orange;
-      }
-      return colorScheme.primary;
-    } else if (timeAgo.contains('h ago')) {
-      return Colors.orange;
-    } else if (timeAgo.contains('d ago')) {
-      return Colors.red;
-    } else {
-      return colorScheme.onSurface.withOpacity(0.4);
-    }
+  /// Age of [lastSeen], or null when it counts as offline.
+  Duration? _age() {
+    if (TimeAgoFormatter.isOffline(lastSeen)) return null;
+    return DateTime.now().difference(DateTime.parse(lastSeen!).toLocal());
   }
 
-  IconData _getStatusIcon(String timeAgo) {
-    if (timeAgo == 'Just now' || timeAgo.contains('s ago')) {
-      return Icons.circle;
-    } else if (timeAgo.contains('m ago') && !timeAgo.contains('h')) {
-      return Icons.circle;
-    } else if (timeAgo.contains('h ago')) {
-      return Icons.schedule;
-    } else if (timeAgo.contains('d ago')) {
-      return Icons.access_time;
-    } else {
-      return Icons.circle_outlined;
+  Color _getStatusColor(Duration? age, ColorScheme colorScheme) {
+    if (age == null) return colorScheme.onSurface.withOpacity(0.4);
+    if (age.inMinutes < 1) return colorScheme.primary; // Use primary green
+    if (age.inHours < 1) {
+      return age.inMinutes <= 10 ? colorScheme.primary : Colors.orange;
     }
+    if (age.inHours < 24) return Colors.orange;
+    return Colors.red;
   }
 
-  String _getEnhancedStatusText(String timeAgo) {
-    if (timeAgo == 'Just now') {
-      return 'Active now';
-    } else if (timeAgo.contains('s ago')) {
-      return 'Active now';
-    } else if (timeAgo.contains('m ago') && !timeAgo.contains('h')) {
-      return timeAgo;
-    } else if (timeAgo.contains('h ago')) {
-      return timeAgo;
-    } else if (timeAgo.contains('d ago')) {
-      return timeAgo;
-    } else {
-      return 'Offline';
-    }
+  IconData _getStatusIcon(Duration? age) {
+    if (age == null) return Icons.circle_outlined;
+    if (age.inHours < 1) return Icons.circle;
+    if (age.inHours < 24) return Icons.schedule;
+    return Icons.access_time;
+  }
+
+  String _getEnhancedStatusText(BuildContext context, Duration? age) {
+    if (age == null) return context.l10n.commonOffline;
+    if (age.inMinutes < 1) return context.l10n.contactsActiveNow;
+    return TimeAgoFormatter.format(lastSeen);
   }
 }

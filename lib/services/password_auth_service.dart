@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
+import 'package:grid_frontend/l10n/l10n.dart';
 import 'package:http/http.dart' as http;
 
 /// Thrown when the auth server rejects a username/password pair.
@@ -10,8 +11,11 @@ import 'package:http/http.dart' as http;
 /// "wrong password" alike, so this exception carries no detail worth branching
 /// on — only that the credentials were wrong.
 class InvalidCredentialsException implements Exception {
-  const InvalidCredentialsException([this.message = 'Incorrect username or password.']);
-  final String message;
+  const InvalidCredentialsException([this._message]);
+  final String? _message;
+
+  /// The server's wording when it sent one, otherwise the localized default.
+  String get message => _message ?? L10n.current.accountInvalidCredentials;
 
   @override
   String toString() => message;
@@ -23,8 +27,11 @@ class InvalidCredentialsException implements Exception {
 /// Turnstile tokens are single-use with a short TTL, so the caller MUST remount
 /// the `TurnstileWidget` (it has no reset API) before letting the user retry.
 class TurnstileFailedException implements Exception {
-  const TurnstileFailedException([this.message = 'Verification failed. Please try again.']);
-  final String message;
+  const TurnstileFailedException([this._message]);
+  final String? _message;
+
+  /// The server's wording when it sent one, otherwise the localized default.
+  String get message => _message ?? L10n.current.accountVerificationFailed;
 
   @override
   String toString() => message;
@@ -184,9 +191,9 @@ class PasswordAuthService {
     final detail = _detail(response);
 
     if (response.statusCode == 401) {
-      throw InvalidCredentialsException(
-        detail ?? 'Incorrect username or password.',
-      );
+      // The server's 401 wording is one fixed generic sentence, so show the
+      // localized equivalent rather than its English.
+      throw const InvalidCredentialsException();
     }
 
     if (response.statusCode == 400) {
@@ -194,9 +201,10 @@ class PasswordAuthService {
       // password policy check, distinguished only by the message. Turnstile is
       // the one that needs a widget remount, so it must be told apart.
       if (_looksLikeTurnstileFailure(detail)) {
-        throw TurnstileFailedException(detail ?? 'Verification failed. Please try again.');
+        throw const TurnstileFailedException();
       }
-      throw WeakPasswordException(detail ?? 'That password is not allowed.');
+      throw WeakPasswordException(
+          detail ?? L10n.current.accountPasswordNotAllowed);
     }
 
     throw Exception(

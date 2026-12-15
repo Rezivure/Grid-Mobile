@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:grid_frontend/l10n/l10n.dart';
 
 class CustomSearchBar extends StatelessWidget {
   final TextEditingController controller;
-  final String hintText;
+  final String? hintText;
 
-  CustomSearchBar({required this.controller, this.hintText = 'Search'});
+  CustomSearchBar({required this.controller, this.hintText});
 
   @override
   Widget build(BuildContext context) {
@@ -15,7 +16,7 @@ class CustomSearchBar extends StatelessWidget {
         child: TextField(
           controller: controller,
           decoration: InputDecoration(
-            hintText: hintText,
+            hintText: hintText ?? context.l10n.contactsSearchHint,
             prefixIcon: Icon(Icons.search),
             border: OutlineInputBorder(
               borderRadius: BorderRadius.circular(8.0),
