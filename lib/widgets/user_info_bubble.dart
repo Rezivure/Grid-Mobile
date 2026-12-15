@@ -4,6 +4,7 @@ import 'dart:ui' show ImageFilter;
 import 'dart:io' show Platform;
 
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart' show NumberFormat;
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:latlong2/latlong.dart';
@@ -48,11 +49,15 @@ class UserInfoBubble extends StatelessWidget {
   String? _formatDistance(LatLng? from, LatLng to) {
     if (from == null) return null;
     final meters = const Distance().as(LengthUnit.Meter, from, to);
-    if (meters < 100) return '${meters.round()} m';
-    if (meters < 1000) return '${(meters / 10).round() * 10} m';
+    final l10n = L10n.current;
+    if (meters < 100) return l10n.unitsMeters(NumberFormat('0').format(meters));
+    if (meters < 1000) {
+      return l10n
+          .unitsMeters(NumberFormat('0').format((meters / 10).round() * 10));
+    }
     final km = meters / 1000;
-    if (km < 10) return '${km.toStringAsFixed(1)} km';
-    return '${km.round()} km';
+    if (km < 10) return l10n.unitsKilometers(NumberFormat('0.0').format(km));
+    return l10n.unitsKilometers(NumberFormat('0').format(km));
   }
 
   String? _formatBearing(BuildContext context, LatLng? from, LatLng to) {
@@ -162,8 +167,7 @@ class UserInfoBubble extends StatelessWidget {
                             foregroundColor: context.gridColors.text,
                             side: BorderSide(
                                 color: context.gridColors.hairlineStrong),
-                            padding:
-                                const EdgeInsets.symmetric(vertical: 16),
+                            padding: const EdgeInsets.symmetric(vertical: 16),
                             shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(12),
                             ),
@@ -178,8 +182,7 @@ class UserInfoBubble extends StatelessWidget {
                           style: ElevatedButton.styleFrom(
                             backgroundColor: context.gridColors.mint,
                             foregroundColor: const Color(0xFF04201A),
-                            padding:
-                                const EdgeInsets.symmetric(vertical: 16),
+                            padding: const EdgeInsets.symmetric(vertical: 16),
                             shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(12),
                             ),
@@ -296,8 +299,8 @@ class UserInfoBubble extends StatelessWidget {
       // Now open the selected maps app
       if (mapChoice == 'apple') {
         // Apple Maps URL scheme
-        final appleMapsUrl = Uri.parse(
-            'maps://?q=${position.latitude},${position.longitude}');
+        final appleMapsUrl =
+            Uri.parse('maps://?q=${position.latitude},${position.longitude}');
 
         if (await canLaunchUrl(appleMapsUrl)) {
           await launchUrl(appleMapsUrl);
@@ -379,8 +382,7 @@ class UserInfoBubble extends StatelessWidget {
     final media = MediaQuery.of(context);
     final screenWidth = media.size.width;
     // Width up to 340, with at least 16pt margin per side. Centered.
-    final bubbleWidth =
-        (screenWidth - 32).clamp(260.0, 340.0).toDouble();
+    final bubbleWidth = (screenWidth - 32).clamp(260.0, 340.0).toDouble();
     // Sit well below the top-of-map "SHARING WITH N" pill (which is at
     // SafeArea + 60 + ~30 tall). Push the bubble below that comfortably.
     final topOffset = media.padding.top + 96;
@@ -388,15 +390,13 @@ class UserInfoBubble extends StatelessWidget {
         Provider.of<LocationManager>(context, listen: false).currentLatLng;
     final distanceLabel = _formatDistance(myLocation, position);
     final bearingLabel = _formatBearing(context, myLocation, position);
-    final updatedLabel = lastUpdate == null
-        ? null
-        : TimeAgoFormatter.format(lastUpdate);
+    final updatedLabel =
+        lastUpdate == null ? null : TimeAgoFormatter.format(lastUpdate);
 
     // gridv 2: opportunistic speed + battery from the sender's last
     // m.location. context.watch so the bubble rebuilds as new fixes
     // arrive while it's open.
-    final status =
-        context.watch<UserDeviceStatusCache>().statusFor(userId);
+    final status = context.watch<UserDeviceStatusCache>().statusFor(userId);
     final motionLabel = _formatMotion(status?.speed);
     final speedLabel =
         formatSpeed(status?.speed, UnitsController.instance.speedUnit);
@@ -432,7 +432,8 @@ class UserInfoBubble extends StatelessWidget {
                     ],
                   ),
                   child: Padding(
-                    padding: const EdgeInsetsDirectional.fromSTEB(14, 12, 10, 12),
+                    padding:
+                        const EdgeInsetsDirectional.fromSTEB(14, 12, 10, 12),
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -440,7 +441,8 @@ class UserInfoBubble extends StatelessWidget {
                         _IdentityRow(
                           userId: userId,
                           userName: userName,
-                          coordinatesLabel: _formatCoordinates(context, position),
+                          coordinatesLabel:
+                              _formatCoordinates(context, position),
                           onCopyCoordinates: () =>
                               _copyCoordinates(context, position),
                           onClose: onClose,
@@ -547,7 +549,8 @@ class _IdentityRow extends StatelessWidget {
                   decoration: BoxDecoration(
                     color: context.gridColors.mint,
                     shape: BoxShape.circle,
-                    border: Border.all(color: context.gridColors.surface, width: 2),
+                    border:
+                        Border.all(color: context.gridColors.surface, width: 2),
                     boxShadow: [
                       BoxShadow(
                         color: context.gridColors.mint.withOpacity(0.6),
@@ -717,8 +720,10 @@ class _StatusCell extends StatelessWidget {
   Widget build(BuildContext context) {
     final muted = motion == null;
     final color = muted ? context.gridColors.text3 : context.gridColors.mint;
-    final bg = muted ? context.gridColors.surface2 : context.gridColors.mintFaint;
-    final border = muted ? context.gridColors.hairline : context.gridColors.mintSoft;
+    final bg =
+        muted ? context.gridColors.surface2 : context.gridColors.mintFaint;
+    final border =
+        muted ? context.gridColors.hairline : context.gridColors.mintSoft;
 
     final IconData icon;
     if (motion == _Motion.driving) {
@@ -1020,5 +1025,6 @@ class _BubbleTailPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant _BubbleTailPainter oldDelegate) =>
-      oldDelegate.fillColor != fillColor || oldDelegate.strokeColor != strokeColor;
+      oldDelegate.fillColor != fillColor ||
+      oldDelegate.strokeColor != strokeColor;
 }

@@ -43,7 +43,8 @@ class TimeAgoFormatter {
   /// Pure freshness classifier used to color the last-seen pill. Mirrors
   /// [format]'s thresholds: < 15m fresh, < 1h recent, < 24h stale, else offline.
   static FreshnessBand bandFor(String? timestamp) {
-    if (timestamp == null || timestamp == 'Offline') return FreshnessBand.offline;
+    if (timestamp == null || timestamp == 'Offline')
+      return FreshnessBand.offline;
     try {
       final lastSeen = DateTime.parse(timestamp).toLocal();
       final now = DateTime.now();
@@ -55,20 +56,6 @@ class TimeAgoFormatter {
       return FreshnessBand.offline;
     } catch (_) {
       return FreshnessBand.offline;
-    }
-  }
-
-  static Color getStatusColor(String timeAgoText, ColorScheme colorScheme) {
-    if (timeAgoText == 'Offline' || timeAgoText == 'Invitation Sent') {
-      return colorScheme.onSurface.withOpacity(0.5);
-    } else if (timeAgoText.contains('m ago') ||
-        timeAgoText.contains('s ago') ||
-        timeAgoText == 'Just now') {
-      return colorScheme.primary;
-    } else if (timeAgoText.contains('h ago')) {
-      return Colors.yellow;
-    } else {
-      return Colors.red;
     }
   }
 }

@@ -900,7 +900,7 @@ class _SettingsPageState extends State<SettingsPage> {
 
         // 6. Clear shared preferences (but preserve some app settings if needed)
         print("[Logout] Clearing preferences...");
-        final preserveKeys = ['app_theme', 'onboarding_complete', 'speed_unit']; // Add keys you want to preserve
+        final preserveKeys = ['app_theme', 'onboarding_complete', 'speed_unit', LocaleController.prefsKey]; // Add keys you want to preserve
         final keysToRemove = sharedPreferences.getKeys().where((key) => !preserveKeys.contains(key)).toList();
         for (final key in keysToRemove) {
           await sharedPreferences.remove(key);

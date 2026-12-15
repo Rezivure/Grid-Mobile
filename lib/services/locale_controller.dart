@@ -13,7 +13,9 @@ class LocaleController extends ChangeNotifier with WidgetsBindingObserver {
   LocaleController._();
   static final LocaleController instance = LocaleController._();
 
-  static const _prefsKey = 'app_locale';
+  /// Preference key; kept across sign-out like theme and units.
+  static const prefsKey = 'app_locale';
+  static const _prefsKey = prefsKey;
 
   Locale? _override;
 
@@ -38,6 +40,9 @@ class LocaleController extends ChangeNotifier with WidgetsBindingObserver {
   /// background isolates (push handlers) before building notification text.
   Future<void> loadSaved() async {
     final prefs = await SharedPreferences.getInstance();
+    // A long-lived background isolate caches prefs; pick up changes made
+    // by the app since.
+    await prefs.reload();
     _override = decode(prefs.getString(_prefsKey));
     await _applyIntlDefaults();
   }
