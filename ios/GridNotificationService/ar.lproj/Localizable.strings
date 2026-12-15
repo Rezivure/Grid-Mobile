@@ -1,0 +1,23 @@
+/* Grid Notification Service Extension strings. */
+
+/* Title of a critical SOS push notification. */
+"notification.sos.title" = "🆘 تنبيه طوارئ";
+
+/* Body of an SOS push notification when no summary is available. */
+"notification.sos.body" = "تنبيه استغاثة من أحد أعضاء Grid";
+
+/* Body of a geofence push notification when no summary is available. */
+"notification.geofence.body" = "حدث السياج الجغرافي";
+
+/* Notification title used when the sender's name is unknown. */
+"notification.sender.unknown" = "شخص ما";
+
+/* Notification body under the sender's name (the title), e.g. title 'Alex', body 'sent a message'. */
+"notification.message.sentBody" = "أرسل رسالة";
+
+/* Notification body for a text message whose content is unavailable. */
+"notification.message.fallbackBody" = "رسالة جديدة";
+
+/* Generic notification body when the event cannot be read. 'Grid' is the app name. */
+"notification.activity.fallbackBody" = "نشاط جديد في Grid";
+

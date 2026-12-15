@@ -1,4 +1,16 @@
+import Foundation
 import UserNotifications
+
+/// Localized user-visible strings for the extension (see <lang>.lproj/Localizable.strings).
+enum NSEStrings {
+    static let sosTitle = String(localized: "notification.sos.title", defaultValue: "🆘 Emergency Alert", comment: "Title of a critical SOS push notification.")
+    static let sosBody = String(localized: "notification.sos.body", defaultValue: "SOS alert from a Grid member", comment: "Body of an SOS push notification when no summary is available.")
+    static let geofenceBody = String(localized: "notification.geofence.body", defaultValue: "Geofence event", comment: "Body of a geofence push notification when no summary is available.")
+    static let unknownSender = String(localized: "notification.sender.unknown", defaultValue: "Someone", comment: "Notification title used when the sender's name is unknown.")
+    static let sentMessageBody = String(localized: "notification.message.sentBody", defaultValue: "sent a message", comment: "Notification body under the sender's name (the title).")
+    static let newMessageBody = String(localized: "notification.message.fallbackBody", defaultValue: "New message", comment: "Notification body for a text message whose content is unavailable.")
+    static let newActivityBody = String(localized: "notification.activity.fallbackBody", defaultValue: "New activity in Grid", comment: "Generic notification body when the event cannot be read. 'Grid' is the app name.")
+}
 
 /// Classifies Matrix events and decides how to format (or suppress) notifications.
 enum NotificationAction {
@@ -21,21 +33,21 @@ final class EventClassifier {
         
         // SOS / Emergency
         if type == "sos" || type == "m.sos.alert" {
-            let title = "🆘 Emergency Alert"
-            let body = hint.summary ?? "SOS alert from a Grid member"
+            let title = NSEStrings.sosTitle
+            let body = hint.summary ?? NSEStrings.sosBody
             return .showCritical(title: title, body: body)
         }
         
         // Geofence
         if type == "geofence" || type.hasPrefix("m.geofence") {
-            let body = hint.summary ?? "Geofence event"
+            let body = hint.summary ?? NSEStrings.geofenceBody
             return .showMessage(title: "Grid", body: body)
         }
         
         // Text message (future chat feature)
         if type == "m.text" || type == "m.room.message" {
-            let sender = hint.senderName ?? "Someone"
-            let body = hint.summary ?? "sent a message"
+            let sender = hint.senderName ?? NSEStrings.unknownSender
+            let body = hint.summary ?? NSEStrings.sentMessageBody
             return .showMessage(title: sender, body: body)
         }
         
@@ -59,7 +71,7 @@ final class EventClassifier {
             case _ where msgtype.hasPrefix("m.map.icon"):
                 return .suppress
             case "m.text":
-                let body = event.content?.body ?? "New message"
+                let body = event.content?.body ?? NSEStrings.newMessageBody
                 return .showMessage(title: "Grid", body: body)
             default:
                 return .showDefault
@@ -83,7 +95,7 @@ final class EventClassifier {
             
         case .showDefault:
             content.title = "Grid"
-            content.body = "New activity in Grid"
+            content.body = NSEStrings.newActivityBody
             content.sound = .default
             return true
             
