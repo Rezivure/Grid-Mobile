@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:grid_frontend/l10n/l10n.dart';
 import 'package:grid_frontend/providers/user_location_provider.dart';
 import 'package:grid_frontend/repositories/location_repository.dart';
 import 'package:grid_frontend/services/room_service.dart';
@@ -345,7 +346,7 @@ class GroupsBloc extends Bloc<GroupsEvent, GroupsState> {
       (u.displayName?.isEmpty ?? true)
           ? GridUser(
         userId: u.userId,
-        displayName: 'Deleted User',
+        displayName: L10n.current.contactsDeletedUser,
         avatarUrl: u.avatarUrl,
         lastSeen: u.lastSeen,
         profileStatus: u.profileStatus,

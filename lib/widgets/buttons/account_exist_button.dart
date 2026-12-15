@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:grid_frontend/l10n/l10n.dart';
 import 'package:grid_frontend/widgets/grid/grid_button.dart';
 
 class AccountExistButton extends StatelessWidget {
@@ -9,8 +10,7 @@ class AccountExistButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return GridButton(
-      // TODO(Yuki): localize
-      label: 'I already have an account',
+      label: context.l10n.onboardingIHaveAnAccount,
       style: GridButtonStyle.ghost,
       onPressed: onPressed,
     );

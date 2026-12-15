@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:grid_frontend/l10n/l10n.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:grid_frontend/services/in_app_notifier.dart';
@@ -81,7 +82,7 @@ class _PasswordSetupScreenState extends State<PasswordSetupScreen> {
       final jwt = await _getJwt();
       if (jwt == null) {
         setState(() {
-          _loadError = 'Not authenticated';
+          _loadError = L10n.current.accountNotAuthenticated;
           _isLoading = false;
         });
         return;
@@ -97,7 +98,7 @@ class _PasswordSetupScreenState extends State<PasswordSetupScreen> {
     } catch (e) {
       if (!mounted) return;
       setState(() {
-        _loadError = 'Failed to load password settings';
+        _loadError = L10n.current.accountPasswordLoadFailed;
         _isLoading = false;
       });
     }
@@ -117,7 +118,7 @@ class _PasswordSetupScreenState extends State<PasswordSetupScreen> {
       final jwt = await _getJwt();
       if (jwt == null) {
         setState(() {
-          _submitError = 'Not authenticated. Sign out and back in, then retry.';
+          _submitError = L10n.current.accountPasswordNotAuthenticated;
           _isSaving = false;
         });
         return;
@@ -131,15 +132,17 @@ class _PasswordSetupScreenState extends State<PasswordSetupScreen> {
 
       if (!mounted) return;
       InAppNotifier.instance.show(
-        title: _hasPassword ? 'Password changed' : 'Password set',
-        message: 'Save it in your password manager.',
+        title: _hasPassword
+            ? context.l10n.accountPasswordChanged
+            : context.l10n.accountPasswordSet,
+        message: context.l10n.accountPasswordSaveInManager,
         variant: InAppNotificationVariant.success,
       );
       Navigator.pop(context, true);
     } on InvalidCredentialsException {
       if (!mounted) return;
       setState(() {
-        _submitError = 'That current password is not right.';
+        _submitError = L10n.current.accountPasswordCurrentWrong;
         _isSaving = false;
       });
     } on WeakPasswordException catch (e) {
@@ -151,7 +154,7 @@ class _PasswordSetupScreenState extends State<PasswordSetupScreen> {
     } catch (e) {
       if (!mounted) return;
       setState(() {
-        _submitError = 'Could not save your password. Please try again.';
+        _submitError = L10n.current.accountPasswordSaveFailed;
         _isSaving = false;
       });
     }
@@ -167,7 +170,9 @@ class _PasswordSetupScreenState extends State<PasswordSetupScreen> {
         scrolledUnderElevation: 0,
         centerTitle: true,
         title: Text(
-          _hasPassword ? 'Change password' : 'Set a password',
+          _hasPassword
+              ? context.l10n.accountPasswordChangeTitle
+              : context.l10n.accountPasswordSetTitle,
           style: GoogleFonts.getFont(
             'Geist',
             fontSize: 17,
@@ -227,7 +232,7 @@ class _PasswordSetupScreenState extends State<PasswordSetupScreen> {
             ),
             const SizedBox(height: 20),
             GridButton(
-              label: 'Retry',
+              label: context.l10n.commonRetry,
               expand: false,
               onPressed: _loadStatus,
             ),
@@ -260,8 +265,8 @@ class _PasswordSetupScreenState extends State<PasswordSetupScreen> {
         children: [
           Text(
             _hasPassword
-                ? 'Your password is a second way into your account, alongside any passkeys you have.'
-                : 'Add a password so you can sign in even without a passkey.',
+                ? context.l10n.accountPasswordIntroChange
+                : context.l10n.accountPasswordIntroSet,
             style: GoogleFonts.getFont(
               'Geist',
               fontSize: 14,
@@ -274,7 +279,7 @@ class _PasswordSetupScreenState extends State<PasswordSetupScreen> {
           if (_hasPassword) ...[
             _buildField(
               controller: _currentPasswordController,
-              label: 'Current password',
+              label: context.l10n.accountPasswordCurrent,
               obscure: _obscureCurrent,
               onToggle: () => setState(() => _obscureCurrent = !_obscureCurrent),
             ),
@@ -283,8 +288,8 @@ class _PasswordSetupScreenState extends State<PasswordSetupScreen> {
 
           _buildField(
             controller: _newPasswordController,
-            label: 'New password',
-            hint: 'At least $kPasswordMinLength characters',
+            label: context.l10n.accountPasswordNew,
+            hint: context.l10n.accountPasswordMinLengthHint(kPasswordMinLength),
             obscure: _obscureNew,
             onToggle: () => setState(() => _obscureNew = !_obscureNew),
           ),
@@ -297,7 +302,7 @@ class _PasswordSetupScreenState extends State<PasswordSetupScreen> {
 
           _buildField(
             controller: _confirmPasswordController,
-            label: 'Confirm new password',
+            label: context.l10n.accountPasswordConfirm,
             obscure: _obscureConfirm,
             onToggle: () => setState(() => _obscureConfirm = !_obscureConfirm),
           ),
@@ -327,7 +332,7 @@ class _PasswordSetupScreenState extends State<PasswordSetupScreen> {
                 ),
                 Expanded(
                   child: Text(
-                    "I understand my password can't be recovered",
+                    context.l10n.accountPasswordAcknowledge,
                     style: GoogleFonts.getFont(
                       'Geist',
                       fontSize: 14,
@@ -359,7 +364,7 @@ class _PasswordSetupScreenState extends State<PasswordSetupScreen> {
                   const SizedBox(width: 10),
                   Expanded(
                     child: Text(
-                      'Tip: add a passkey too. If you lose one, the other still gets you in.',
+                      context.l10n.accountPasswordPasskeyTip,
                       style: GoogleFonts.getFont(
                         'Geist',
                         fontSize: 13,
@@ -381,7 +386,9 @@ class _PasswordSetupScreenState extends State<PasswordSetupScreen> {
           const SizedBox(height: 24),
 
           GridButton(
-            label: _hasPassword ? 'Change password' : 'Set password',
+            label: _hasPassword
+                ? context.l10n.accountPasswordChangeTitle
+                : context.l10n.accountPasswordSetButton,
             onPressed: canSubmit ? _submit : null,
           ),
         ],
@@ -501,7 +508,7 @@ class _PasswordSetupScreenState extends State<PasswordSetupScreen> {
               const SizedBox(width: 10),
               Expanded(
                 child: Text(
-                  'There is no password reset.',
+                  context.l10n.accountPasswordNoResetTitle,
                   style: GoogleFonts.getFont(
                     'Geist',
                     fontSize: 15,
@@ -514,10 +521,7 @@ class _PasswordSetupScreenState extends State<PasswordSetupScreen> {
           ),
           const SizedBox(height: 10),
           Text(
-            "Grid never collects your email or phone number, so we have no way "
-            "to verify it's you — and no way to reset this password. If you "
-            "forget it and you don't have a passkey, your account and "
-            "everything in it is gone for good.",
+            context.l10n.accountPasswordNoResetBody,
             style: GoogleFonts.getFont(
               'Geist',
               fontSize: 13,
@@ -527,7 +531,7 @@ class _PasswordSetupScreenState extends State<PasswordSetupScreen> {
           ),
           const SizedBox(height: 10),
           Text(
-            'Save it in your password manager before you continue.',
+            context.l10n.accountPasswordSaveBeforeContinue,
             style: GoogleFonts.getFont(
               'Geist',
               fontSize: 13,

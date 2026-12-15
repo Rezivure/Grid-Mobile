@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:grid_frontend/l10n/l10n.dart';
 import 'package:grid_frontend/styles/grid_colors.dart';
 import 'package:grid_frontend/widgets/layout/gap.dart';
 
@@ -33,7 +34,7 @@ class AddPasskeyNowButton extends StatelessWidget {
             Icon(Icons.fingerprint, color: context.gridColors.mint, size: 20),
             Gap.small,
             Text(
-              'Add Passkey Now',
+              context.l10n.passkeyAddNowButton,
               style: TextStyle(
                 color: context.gridColors.mint,
                 fontWeight: FontWeight.w600,

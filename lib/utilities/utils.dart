@@ -1,6 +1,7 @@
 import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
+import 'package:grid_frontend/l10n/l10n.dart';
 
 
 Color generateColorFromUsername(String username) {
@@ -54,13 +55,13 @@ String localpart(String userId) {
 String? usernameValidationError(String raw) {
   final username = raw.trim();
   if (username.length < 5) {
-    return 'Username must be at least 5 characters and no special characters or spaces.';
+    return L10n.current.onboardingUsernameTooShort;
   }
   if (username.length > 50) {
-    return 'Username must be 50 characters or fewer.';
+    return L10n.current.onboardingUsernameTooLong;
   }
   if (!RegExp(r'^[a-zA-Z0-9]+$').hasMatch(username)) {
-    return 'Username can only contain letters and numbers (no special characters or spaces).';
+    return L10n.current.onboardingUsernameInvalidChars;
   }
   return null;
 }
@@ -88,18 +89,18 @@ const int kPasswordMaxLength = 128;
 /// Validate and submit the exact same string the user typed.
 String? passwordValidationError(String password, {String? username}) {
   if (password.length < kPasswordMinLength) {
-    return 'Password must be at least $kPasswordMinLength characters.';
+    return L10n.current.onboardingPasswordTooShort(kPasswordMinLength);
   }
   if (password.length > kPasswordMaxLength) {
-    return 'Password must be $kPasswordMaxLength characters or fewer.';
+    return L10n.current.onboardingPasswordTooLong(kPasswordMaxLength);
   }
   if (password.trim().isEmpty) {
-    return 'Password cannot be only spaces.';
+    return L10n.current.onboardingPasswordOnlySpaces;
   }
   if (username != null &&
       username.trim().isNotEmpty &&
       password.toLowerCase() == username.trim().toLowerCase()) {
-    return 'Password cannot be the same as your username.';
+    return L10n.current.onboardingPasswordSameAsUsername;
   }
   return null;
 }
@@ -110,10 +111,10 @@ String? passwordValidationError(String password, {String? username}) {
 /// is not a match.
 String? passwordConfirmationError(String password, String confirmation) {
   if (confirmation.isEmpty) {
-    return 'Please re-enter your password.';
+    return L10n.current.onboardingPasswordConfirmEmpty;
   }
   if (password != confirmation) {
-    return 'Passwords do not match.';
+    return L10n.current.onboardingPasswordMismatch;
   }
   return null;
 }
@@ -124,13 +125,13 @@ String timeAgo(DateTime lastSeen) {
   final difference = now.difference(lastSeen);
 
   if (difference.inSeconds < 60) {
-    return '${difference.inSeconds}s ago';
+    return L10n.current.timeAgoSeconds(difference.inSeconds);
   } else if (difference.inMinutes < 60) {
-    return '${difference.inMinutes}m ago';
+    return L10n.current.timeAgoMinutes(difference.inMinutes);
   } else if (difference.inHours < 24) {
-    return '${difference.inHours}h ago';
+    return L10n.current.timeAgoHours(difference.inHours);
   } else {
-    return '${difference.inDays}d ago';
+    return L10n.current.timeAgoDays(difference.inDays);
   }
 }
 

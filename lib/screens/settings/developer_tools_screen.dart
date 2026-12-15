@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:grid_frontend/l10n/l10n.dart';
 
 import '../../styles/tokens.dart';
 import '../../styles/grid_colors.dart';
@@ -31,7 +32,7 @@ class DeveloperToolsScreen extends StatelessWidget {
           onPressed: () => Navigator.of(context).maybePop(),
         ),
         title: Text(
-          'Developer tools',
+          context.l10n.settingsDevToolsTitle,
           style: GoogleFonts.getFont(
             'Geist',
             color: context.gridColors.text,
@@ -47,7 +48,7 @@ class DeveloperToolsScreen extends StatelessWidget {
         child: ListView(
           padding: const EdgeInsets.fromLTRB(18, 8, 18, 32),
           children: [
-            const GridSectionHeader(text: 'Diagnostics'),
+            GridSectionHeader(text: context.l10n.settingsDevDiagnostics),
             Container(
               decoration: BoxDecoration(
                 color: context.gridColors.surface,
@@ -59,7 +60,7 @@ class DeveloperToolsScreen extends StatelessWidget {
                 children: [
                   _DevMenuOption(
                     icon: Icons.bug_report_outlined,
-                    title: 'Location Debugging',
+                    title: context.l10n.settingsDevLocationDebugging,
                     onTap: () {
                       Navigator.push(
                         context,
@@ -78,7 +79,7 @@ class DeveloperToolsScreen extends StatelessWidget {
                   ),
                   _DevMenuOption(
                     icon: Icons.terminal_rounded,
-                    title: 'Synapse Logs',
+                    title: context.l10n.settingsDevSynapseLogs,
                     onTap: () {
                       Navigator.push(
                         context,

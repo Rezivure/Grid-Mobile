@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:grid_frontend/l10n/l10n.dart';
 import 'package:grid_frontend/services/location/location_dispatch.dart';
 import 'package:grid_frontend/styles/grid_colors.dart';
 import 'package:grid_frontend/styles/tokens.dart';
@@ -22,32 +23,32 @@ class SharingModeScreen extends StatefulWidget {
 class _SharingModeScreenState extends State<SharingModeScreen> {
   late SharingMode _selected = widget.initial;
 
-  static const _modes = <_ModeInfo>[
-    _ModeInfo(
-      mode: SharingMode.light,
-      label: 'Light',
-      icon: Icons.bedtime_outlined,
-      tagline: 'Updates only when you change places.',
-      friendsSee: 'Friends see when you arrive somewhere new.',
-      battery: '~1% per day',
-    ),
-    _ModeInfo(
-      mode: SharingMode.balanced,
-      label: 'Balanced',
-      icon: Icons.balance_outlined,
-      tagline: 'Updates every ~60s while moving.',
-      friendsSee: 'Your dot lags real life by 1–2 minutes.',
-      battery: '~2–4% per day',
-    ),
-    _ModeInfo(
-      mode: SharingMode.live,
-      label: 'Live',
-      icon: Icons.gps_fixed_rounded,
-      tagline: 'Updates every ~30s while driving.',
-      friendsSee: 'Navigation-grade. For trips.',
-      battery: '~5–8% per day',
-    ),
-  ];
+  static List<_ModeInfo> _modes(AppLocalizations l10n) => <_ModeInfo>[
+        _ModeInfo(
+          mode: SharingMode.light,
+          label: l10n.settingsSharingModeLight,
+          icon: Icons.bedtime_outlined,
+          tagline: l10n.settingsSharingModeLightTagline,
+          friendsSee: l10n.settingsSharingModeLightFriendsSee,
+          battery: l10n.settingsSharingModeLightBattery,
+        ),
+        _ModeInfo(
+          mode: SharingMode.balanced,
+          label: l10n.settingsSharingModeBalanced,
+          icon: Icons.balance_outlined,
+          tagline: l10n.settingsSharingModeBalancedTagline,
+          friendsSee: l10n.settingsSharingModeBalancedFriendsSee,
+          battery: l10n.settingsSharingModeBalancedBattery,
+        ),
+        _ModeInfo(
+          mode: SharingMode.live,
+          label: l10n.settingsSharingModeLive,
+          icon: Icons.gps_fixed_rounded,
+          tagline: l10n.settingsSharingModeLiveTagline,
+          friendsSee: l10n.settingsSharingModeLiveFriendsSee,
+          battery: l10n.settingsSharingModeLiveBattery,
+        ),
+      ];
 
   void _pick(SharingMode m) {
     if (m == _selected) return;
@@ -57,7 +58,8 @@ class _SharingModeScreenState extends State<SharingModeScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final info = _modes.firstWhere((m) => m.mode == _selected);
+    final modes = _modes(context.l10n);
+    final info = modes.firstWhere((m) => m.mode == _selected);
     return Scaffold(
       backgroundColor: context.gridColors.bg,
       appBar: AppBar(
@@ -66,7 +68,7 @@ class _SharingModeScreenState extends State<SharingModeScreen> {
         scrolledUnderElevation: 0,
         centerTitle: true,
         title: Text(
-          'Sharing mode',
+          context.l10n.settingsSharingMode,
           style: GoogleFonts.getFont(
             'Geist',
             fontSize: 17,
@@ -111,7 +113,7 @@ class _SharingModeScreenState extends State<SharingModeScreen> {
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          for (final m in _modes)
+                          for (final m in modes)
                             Expanded(
                               child: _SharingModeChip(
                                 info: m,

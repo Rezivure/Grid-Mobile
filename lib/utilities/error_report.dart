@@ -12,6 +12,8 @@
 /// the caller stays in control of what gets disclosed.
 library;
 
+import 'package:grid_frontend/l10n/l10n.dart';
+
 /// Assembles a support-report string.
 ///
 /// [action] is what the user was doing in plain language ("Passkey signup").
@@ -60,9 +62,7 @@ String buildErrorReport({
 ///
 /// Deliberately does not name a recovery path the app cannot offer: there is
 /// no SMS fallback, so the honest next step is "send this to us".
-const String errorReportGuidance =
-    'Something went wrong. Copy the details below and post them in our Discord '
-    'and we\'ll help you get set up.';
+String get errorReportGuidance => L10n.current.appErrorReportGuidance;
 
 /// Where copied reports should be posted.
 const String gridDiscordInvite = 'https://discord.gg/cJrQXMn6Hk';

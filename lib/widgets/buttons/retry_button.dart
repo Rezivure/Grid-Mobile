@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:grid_frontend/l10n/l10n.dart';
 
 class RetryButton extends StatelessWidget {
   final void Function()? onPressed;
@@ -20,9 +21,9 @@ class RetryButton extends StatelessWidget {
           borderRadius: BorderRadius.circular(12),
         ),
       ),
-      child: const Text(
-        'Retry',
-        style: TextStyle(
+      child: Text(
+        context.l10n.commonRetry,
+        style: const TextStyle(
           fontWeight: FontWeight.w600,
           fontSize: 16,
         ),

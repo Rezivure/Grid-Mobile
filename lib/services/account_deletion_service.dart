@@ -1,3 +1,4 @@
+import 'package:grid_frontend/l10n/l10n.dart';
 import 'dart:async';
 import 'dart:convert';
 
@@ -41,9 +42,12 @@ class AccountDeletionException implements Exception {
 
 /// The server guarantees this grant expired before deletion began.
 class DeletionAuthorizationExpired extends AccountDeletionException {
-  const DeletionAuthorizationExpired()
-      : super(
-            'Verification expired before deletion started. Your account has not been deleted. Please verify again.');
+  const DeletionAuthorizationExpired() : super('');
+
+  // A getter keeps this constructor const while the text follows the app
+  // language at the moment it is shown.
+  @override
+  String get message => L10n.current.accountDeletionAuthorizationExpired;
 }
 
 class AccountDeletionOptions {
@@ -113,9 +117,8 @@ class AccountDeletionStore {
         deleted: data['deleted'] == true,
       );
     } catch (_) {
-      throw const AccountDeletionException(
-        'Could not read your saved deletion request. Please contact Grid support.',
-      );
+      throw AccountDeletionException(
+          L10n.current.accountDeletionSavedRequestUnreadable);
     }
   }
 
@@ -180,13 +183,14 @@ class AccountDeletionService {
   }) async {
     _checkActiveAccount();
     if (await store.load() != null) {
-      throw const AccountDeletionException(
-          'A saved deletion request must finish before you start another.');
+      throw AccountDeletionException(
+          L10n.current.accountDeletionPendingExists);
     }
     if (options.userId != userId ||
         !options.methods.contains(method) ||
         options.challengeId == null) {
-      throw const AccountDeletionException('Please verify your account again.');
+      throw AccountDeletionException(
+          L10n.current.accountDeletionVerifyAgain);
     }
     final body = <String, dynamic>{
       'challenge_id': options.challengeId,
@@ -194,19 +198,20 @@ class AccountDeletionService {
     };
     if (method == 'password') {
       if (password == null || password.isEmpty) {
-        throw const AccountDeletionException('Enter your password.');
+        throw AccountDeletionException(
+          L10n.current.accountDeletionEnterPassword);
       }
       body['password'] = password;
     } else if (method == 'passkey') {
       if (options.publicKey == null) {
-        throw const AccountDeletionException(
-            'Could not start passkey verification. Try again.');
+        throw AccountDeletionException(
+          L10n.current.accountDeletionPasskeyStartFailed);
       }
       try {
         body['credential'] = await _authenticate(options.publicKey!);
       } on PlatformException {
-        throw const AccountDeletionException(
-            'Passkey verification did not finish. Try again.');
+        throw AccountDeletionException(
+          L10n.current.accountDeletionPasskeyNotFinished);
       }
     }
     _checkActiveAccount();
@@ -230,16 +235,16 @@ class AccountDeletionService {
       PendingAccountDeletion pending) async {
     _checkActiveAccount(allowSignedOut: true);
     if (pending.userId != userId || pending.baseUrl != baseUrl) {
-      throw const AccountDeletionException(
-          'This deletion request belongs to a different account or server.');
+      throw AccountDeletionException(
+          L10n.current.accountDeletionRequestMismatch);
     }
     if (pending.deleted) return pending;
     final data = await _post('/account/deletion/complete', pending.token);
     _checkUser(data);
     if (data['status'] != 'deleted' ||
         data['operation_id'] != pending.operationId) {
-      throw const AccountDeletionException(
-          'Could not confirm deletion. Please try again.');
+      throw AccountDeletionException(
+          L10n.current.accountDeletionConfirmFailed);
     }
     final confirmed = pending.confirmed();
     await store.save(confirmed);
@@ -250,22 +255,22 @@ class AccountDeletionService {
     if (activeUserId == null) return;
     final active = activeUserId!();
     if (active != userId && !(allowSignedOut && active == null)) {
-      throw const AccountDeletionException(
-          'The signed-in account changed. No other account will be deleted.');
+      throw AccountDeletionException(
+          L10n.current.accountDeletionAccountChanged);
     }
   }
 
   void _checkUser(Map<String, dynamic> data) {
     if (data['user_id'] != userId) {
-      throw const AccountDeletionException(
-          'Account verification did not match. Please sign in again.');
+      throw AccountDeletionException(
+          L10n.current.accountDeletionVerificationMismatch);
     }
   }
 
   String _sessionToken() {
     if (matrixAccessToken == null || matrixAccessToken!.isEmpty) {
-      throw const AccountDeletionException(
-          'Please sign in again to delete your account.');
+      throw AccountDeletionException(
+          L10n.current.accountDeletionSignInToDelete);
     }
     return matrixAccessToken!;
   }
@@ -283,12 +288,12 @@ class AccountDeletionService {
       if (body != null) request.body = jsonEncode(body);
       response = await _send(request).timeout(const Duration(seconds: 30));
     } catch (_) {
-      throw const AccountDeletionException(
-          'Could not reach the server. Check your connection and try again.');
+      throw AccountDeletionException(
+          L10n.current.accountDeletionServerUnreachable);
     }
     if (response.statusCode == 404 || response.statusCode == 405) {
-      throw const AccountDeletionException(
-          'Account deletion is not available on this server yet. Please try again later.');
+      throw AccountDeletionException(
+          L10n.current.accountDeletionUnavailable);
     }
     if (path.endsWith('/complete') && response.statusCode == 401) {
       try {
@@ -307,22 +312,22 @@ class AccountDeletionService {
         response.statusCode == 401 ||
         response.statusCode == 403) {
       throw AccountDeletionException(path.endsWith('/complete')
-          ? 'Could not resume deletion. Please contact Grid support.'
-          : 'Verification failed. Please try again or sign in again.');
+          ? L10n.current.accountDeletionResumeFailed
+          : L10n.current.accountDeletionVerificationFailed);
     }
     if (response.statusCode == 429) {
-      throw const AccountDeletionException(
-          'Too many attempts. Please wait and try again.');
+      throw AccountDeletionException(
+          L10n.current.accountDeletionTooManyAttempts);
     }
     if (response.statusCode != 200) {
-      throw const AccountDeletionException(
-          'The server could not finish this request. Please try again.');
+      throw AccountDeletionException(
+          L10n.current.accountDeletionServerError);
     }
     try {
       return jsonDecode(response.body) as Map<String, dynamic>;
     } catch (_) {
-      throw const AccountDeletionException(
-          'Could not confirm the server response. Please try again.');
+      throw AccountDeletionException(
+          L10n.current.accountDeletionBadResponse);
     }
   }
 
@@ -355,8 +360,8 @@ class AccountDeletionService {
 String _requiredString(Map<String, dynamic> data, String key) {
   final value = data[key];
   if (value is! String || value.isEmpty) {
-    throw const AccountDeletionException(
-        'The server response was incomplete. Please try again.');
+    throw AccountDeletionException(
+          L10n.current.accountDeletionIncompleteResponse);
   }
   return value;
 }

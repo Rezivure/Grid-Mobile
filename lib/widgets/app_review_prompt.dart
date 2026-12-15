@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:grid_frontend/l10n/l10n.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'dart:io' show Platform;
@@ -71,7 +72,7 @@ class _AppReviewPromptState extends State<AppReviewPrompt> {
               const SizedBox(height: 20),
               
               Text(
-                'Enjoying Grid?',
+                context.l10n.appReviewEnjoyingGrid,
                 style: theme.textTheme.headlineSmall?.copyWith(
                   fontWeight: FontWeight.w700,
                   letterSpacing: -0.5,
@@ -79,7 +80,7 @@ class _AppReviewPromptState extends State<AppReviewPrompt> {
               ),
               const SizedBox(height: 10),
               Text(
-                'Your feedback helps us make Grid better for everyone',
+                context.l10n.appReviewFeedbackHelps,
                 style: theme.textTheme.bodyMedium?.copyWith(
                   color: colorScheme.onSurfaceVariant,
                   height: 1.3,
@@ -157,7 +158,7 @@ class _AppReviewPromptState extends State<AppReviewPrompt> {
                         ),
                       ),
                       child: Text(
-                        'Maybe Later',
+                        context.l10n.appReviewMaybeLater,
                         style: TextStyle(
                           color: colorScheme.onSurfaceVariant,
                           fontWeight: FontWeight.w600,
@@ -187,7 +188,7 @@ class _AppReviewPromptState extends State<AppReviewPrompt> {
                           elevation: _selectedRating > 0 ? 2 : 0,
                         ),
                         child: Text(
-                          'Submit',
+                          context.l10n.appReviewSubmit,
                           style: TextStyle(
                             fontWeight: FontWeight.w600,
                           ),
@@ -208,15 +209,15 @@ class _AppReviewPromptState extends State<AppReviewPrompt> {
   String _getRatingText() {
     switch (_selectedRating) {
       case 1:
-        return 'We\'ll do better 😔';
+        return context.l10n.appReviewRating1;
       case 2:
-        return 'Thanks for the feedback 🙏';
+        return context.l10n.appReviewRating2;
       case 3:
-        return 'We appreciate your honesty 👍';
+        return context.l10n.appReviewRating3;
       case 4:
-        return 'Glad you like it! 😊';
+        return context.l10n.appReviewRating4;
       case 5:
-        return 'You\'re amazing! 🎉';
+        return context.l10n.appReviewRating5;
       default:
         return '';
     }
@@ -316,7 +317,7 @@ class _AppReviewPromptState extends State<AppReviewPrompt> {
                   ),
                   const SizedBox(height: 24),
                   Text(
-                    'Help Us Improve',
+                    context.l10n.appReviewHelpUsImprove,
                     style: theme.textTheme.headlineSmall?.copyWith(
                       fontWeight: FontWeight.w700,
                       letterSpacing: -0.5,
@@ -324,7 +325,7 @@ class _AppReviewPromptState extends State<AppReviewPrompt> {
                   ),
                   const SizedBox(height: 12),
                   Text(
-                    'We appreciate your honesty! Would you like to share what we could do better?',
+                    context.l10n.appReviewShareWhatWeCouldDoBetter,
                     style: theme.textTheme.bodyMedium?.copyWith(
                       color: colorScheme.onSurfaceVariant,
                       height: 1.4,
@@ -350,7 +351,7 @@ class _AppReviewPromptState extends State<AppReviewPrompt> {
                             ),
                           ),
                           child: Text(
-                            'No Thanks',
+                            context.l10n.appReviewNoThanks,
                             style: TextStyle(
                               color: colorScheme.onSurfaceVariant,
                               fontWeight: FontWeight.w600,
@@ -378,9 +379,9 @@ class _AppReviewPromptState extends State<AppReviewPrompt> {
                             ),
                             elevation: 2,
                           ),
-                          child: const Text(
-                            'Send Feedback',
-                            style: TextStyle(
+                          child: Text(
+                            context.l10n.appReviewSendFeedback,
+                            style: const TextStyle(
                               fontWeight: FontWeight.w600,
                             ),
                           ),
@@ -439,8 +440,8 @@ class _AppReviewPromptState extends State<AppReviewPrompt> {
         // If we're in simulator/emulator, show a message
         if (mounted && context.mounted) {
           InAppNotifier.instance.show(
-            title: 'Thank you!',
-            message: 'App Store review will open on a real device.',
+            title: context.l10n.appReviewThankYou,
+            message: context.l10n.appReviewSimulatorNotice,
             variant: InAppNotificationVariant.success,
             duration: const Duration(seconds: 3),
           );

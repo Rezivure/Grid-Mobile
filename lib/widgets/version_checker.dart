@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:io' show Platform;
 import 'package:flutter/material.dart';
+import 'package:grid_frontend/l10n/l10n.dart';
 import 'package:http/http.dart' as http;
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
@@ -123,7 +124,7 @@ class VersionChecker {
                     ),
                     const SizedBox(height: 24),
                     Text(
-                      'Update Required',
+                      context.l10n.appUpdateRequired,
                       style: theme.textTheme.headlineSmall?.copyWith(
                         fontWeight: FontWeight.w700,
                         color: colorScheme.onSurface,
@@ -131,7 +132,7 @@ class VersionChecker {
                     ),
                     const SizedBox(height: 12),
                     Text(
-                      'A new version of Grid is required to continue using the app. Please update from the app store.',
+                      context.l10n.appUpdateRequiredMessage,
                       style: theme.textTheme.bodyMedium?.copyWith(
                         color: colorScheme.onSurface.withOpacity(0.7),
                         height: 1.5,
@@ -155,7 +156,7 @@ class VersionChecker {
                           const SizedBox(width: 12),
                           Expanded(
                             child: Text(
-                              'This update includes important security and stability improvements.',
+                              context.l10n.appUpdateSecurityNote,
                               style: TextStyle(
                                 fontSize: 13,
                                 color: colorScheme.primary,
@@ -189,7 +190,7 @@ class VersionChecker {
                             ),
                             const SizedBox(width: 8),
                             Text(
-                              'Update Now',
+                              context.l10n.appUpdateNow,
                               style: TextStyle(
                                 fontSize: 16,
                                 fontWeight: FontWeight.w600,
@@ -254,7 +255,7 @@ class VersionChecker {
                   ),
                   const SizedBox(height: 24),
                   Text(
-                    'Update Available',
+                    context.l10n.appUpdateAvailable,
                     style: theme.textTheme.headlineSmall?.copyWith(
                       fontWeight: FontWeight.w700,
                       color: colorScheme.onSurface,
@@ -262,7 +263,7 @@ class VersionChecker {
                   ),
                   const SizedBox(height: 12),
                   Text(
-                    'A new version of Grid is available with exciting new features and improvements!',
+                    context.l10n.appUpdateAvailableMessage,
                     style: theme.textTheme.bodyMedium?.copyWith(
                       color: colorScheme.onSurface.withOpacity(0.7),
                       height: 1.5,
@@ -298,7 +299,7 @@ class VersionChecker {
                             ),
                             const SizedBox(width: 8),
                             Text(
-                              "What's New",
+                              context.l10n.appUpdateWhatsNew,
                               style: TextStyle(
                                 fontSize: 14,
                                 fontWeight: FontWeight.w600,
@@ -320,7 +321,7 @@ class VersionChecker {
                             ),
                             Expanded(
                               child: Text(
-                                'Performance improvements and bug fixes',
+                                context.l10n.appUpdatePerformanceFixes,
                                 style: TextStyle(
                                   fontSize: 13,
                                   color: colorScheme.onSurface.withOpacity(0.7),
@@ -348,7 +349,7 @@ class VersionChecker {
                               ),
                             ),
                             child: Text(
-                              'Later',
+                              context.l10n.appUpdateLater,
                               style: TextStyle(
                                 fontSize: 15,
                                 fontWeight: FontWeight.w500,
@@ -384,7 +385,7 @@ class VersionChecker {
                                 ),
                                 const SizedBox(width: 6),
                                 Text(
-                                  'Update',
+                                  context.l10n.appUpdate,
                                   style: TextStyle(
                                     fontSize: 15,
                                     fontWeight: FontWeight.w600,

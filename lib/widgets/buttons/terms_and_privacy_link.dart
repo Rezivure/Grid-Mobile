@@ -1,5 +1,6 @@
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
+import 'package:grid_frontend/l10n/l10n.dart';
 import 'package:grid_frontend/styles/grid_colors.dart';
 
 /// The "Terms & Privacy" link that sits inline in the consent sentence.
@@ -13,15 +14,12 @@ import 'package:grid_frontend/styles/grid_colors.dart';
 class TermsAndPrivacyLink {
   const TermsAndPrivacyLink._();
 
-  // TODO(Yuki): localize
-  static const String label = 'Terms & Privacy';
-
   static InlineSpan span({
     required BuildContext context,
     required TapGestureRecognizer recognizer,
   }) {
     return TextSpan(
-      text: label,
+      text: context.l10n.onboardingTermsAndPrivacy,
       style: TextStyle(
         color: context.gridColors.text2,
         decoration: TextDecoration.underline,

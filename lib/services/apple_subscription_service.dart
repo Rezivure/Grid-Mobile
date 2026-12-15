@@ -7,6 +7,7 @@ import 'package:in_app_purchase_storekit/store_kit_wrappers.dart';
 import 'package:provider/provider.dart';
 import 'package:matrix/matrix.dart';
 import 'package:flutter/material.dart';
+import 'package:grid_frontend/l10n/l10n.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:http/http.dart' as http;
@@ -84,8 +85,8 @@ class AppleSubscriptionService {
       if (_products.isEmpty) {
         print('[IAP] Still no products after loading attempt');
         InAppNotifier.instance.show(
-          title: 'Subscription not available',
-          message: 'Please check your connection and try again.',
+          title: L10n.current.subscriptionNotAvailable,
+          message: L10n.current.subscriptionCheckConnection,
           variant: InAppNotificationVariant.error,
           duration: const Duration(seconds: 2),
         );
@@ -125,8 +126,8 @@ class AppleSubscriptionService {
     } catch (e) {
       print('[IAP] Error getting UUID: $e');
       InAppNotifier.instance.show(
-        title: 'Failed to initialize purchase',
-        message: 'Please check your connection and try again.',
+        title: L10n.current.subscriptionInitFailed,
+        message: L10n.current.subscriptionCheckConnection,
         variant: InAppNotificationVariant.error,
         duration: const Duration(seconds: 2),
       );
@@ -144,7 +145,8 @@ class AppleSubscriptionService {
       print('[IAP] buyNonConsumable returned: $result');
     } catch (e) {
       print('[IAP] Purchase error: $e');
-      _showErrorSnackBar(context, 'Unable to complete purchase', subtext: 'Please try again or contact support.');
+      _showErrorSnackBar(context, L10n.current.subscriptionPurchaseFailed,
+          subtext: L10n.current.subscriptionTryAgainOrSupport);
     }
   }
   

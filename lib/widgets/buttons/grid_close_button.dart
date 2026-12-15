@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:grid_frontend/l10n/l10n.dart';
 import 'package:grid_frontend/styles/grid_colors.dart';
 
 class GridCloseButton extends StatelessWidget {
@@ -13,7 +14,7 @@ class GridCloseButton extends StatelessWidget {
       style: TextButton.styleFrom(
         foregroundColor: context.gridColors.text2,
       ),
-      child: const Text('Close'),
+      child: Text(context.l10n.commonClose),
     );
   }
 }

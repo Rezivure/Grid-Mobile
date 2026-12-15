@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:grid_frontend/l10n/l10n.dart';
 import 'package:grid_frontend/screens/settings/account_deletion_screen.dart';
 import 'package:grid_frontend/services/account_deletion_service.dart';
 import 'package:grid_frontend/styles/grid_colors.dart';
@@ -86,6 +87,8 @@ void main() {
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
     await tester.pumpWidget(MaterialApp(
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
       theme: ThemeData.light().copyWith(extensions: [GridColors.light()]),
       home: AccountDeletionScreen(
         service: service,

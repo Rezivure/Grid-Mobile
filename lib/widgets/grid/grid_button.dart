@@ -149,9 +149,9 @@ class GridNavIconButton extends StatelessWidget {
       clipBehavior: Clip.none,
       children: [
         btn,
-        Positioned(
+        PositionedDirectional(
           top: -4,
-          right: -4,
+          end: -4,
           child: Container(
             constraints: const BoxConstraints(minWidth: 18, minHeight: 18),
             padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),

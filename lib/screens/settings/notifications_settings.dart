@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:intl/intl.dart';
+import 'package:grid_frontend/l10n/l10n.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../styles/tokens.dart';
@@ -25,9 +27,9 @@ class _NotificationSettingsPageState extends State<NotificationSettingsPage> {
   // these can be added once backend / platform plumbing is wired up.
   bool _quietHours = true;
   bool _vibrate = true;
-  final String _quietStart = '9:00 PM';
-  final String _quietEnd = '7:00 AM';
-  final String _soundName = 'Soft chime';
+  // Placeholder quiet-hours window (9 PM – 7 AM) until it's configurable.
+  static final DateTime _quietStart = DateTime(2000, 1, 1, 21);
+  static final DateTime _quietEnd = DateTime(2000, 1, 1, 7);
 
   @override
   void initState() {
@@ -65,7 +67,7 @@ class _NotificationSettingsPageState extends State<NotificationSettingsPage> {
           onPressed: () => Navigator.of(context).maybePop(),
         ),
         title: Text(
-          'Notifications',
+          context.l10n.settingsNotifications,
           style: GoogleFonts.getFont(
             'Geist',
             color: context.gridColors.text,
@@ -82,17 +84,16 @@ class _NotificationSettingsPageState extends State<NotificationSettingsPage> {
           padding: const EdgeInsets.fromLTRB(18, 8, 18, 32),
           children: [
             _InfoCard(
-              text:
-                  'Notifications go through your server first — push tokens never reach Apple unencrypted.',
+              text: context.l10n.settingsNotifInfo,
             ),
             const SizedBox(height: 4),
 
             // ── People ─────────────────────────────────────
-            const GridSectionHeader(text: 'People'),
+            GridSectionHeader(text: context.l10n.settingsNotifPeople),
             _SettingsGroup(
               children: [
                 _ToggleRow(
-                  label: 'When someone shares with me',
+                  label: context.l10n.settingsNotifSomeoneShares,
                   value: _showName,
                   onChanged: (bool? value) {
                     setState(() {
@@ -104,7 +105,7 @@ class _NotificationSettingsPageState extends State<NotificationSettingsPage> {
                 _Divider(),
                 // TODO: needs server-side support
                 _ToggleRow(
-                  label: 'When a friend arrives at a place',
+                  label: context.l10n.settingsNotifFriendArrives,
                   value: _showAlerts,
                   enabled: false,
                   onChanged: (bool? value) {
@@ -117,7 +118,7 @@ class _NotificationSettingsPageState extends State<NotificationSettingsPage> {
                 _Divider(),
                 // TODO: needs server-side support
                 _ToggleRow(
-                  label: 'When someone stops sharing',
+                  label: context.l10n.settingsNotifSomeoneStops,
                   value: _showActions,
                   enabled: false,
                   onChanged: (bool? value) {
@@ -131,11 +132,11 @@ class _NotificationSettingsPageState extends State<NotificationSettingsPage> {
             ),
 
             // ── Quiet hours ────────────────────────────────
-            const GridSectionHeader(text: 'Quiet hours'),
+            GridSectionHeader(text: context.l10n.settingsNotifQuietHours),
             _SettingsGroup(
               children: [
                 _ToggleRow(
-                  label: 'Quiet hours',
+                  label: context.l10n.settingsNotifQuietHours,
                   value: _quietHours,
                   onChanged: (bool? value) {
                     setState(() {
@@ -145,32 +146,32 @@ class _NotificationSettingsPageState extends State<NotificationSettingsPage> {
                 ),
                 _Divider(),
                 _TimeRow(
-                  shortLabel: '9p',
-                  label: 'Start',
-                  time: _quietStart,
+                  shortLabel: context.l10n.settingsNotifQuietStartShort,
+                  label: context.l10n.settingsNotifStart,
+                  time: DateFormat.jm().format(_quietStart),
                   enabled: _quietHours,
                 ),
                 _Divider(),
                 _TimeRow(
-                  shortLabel: '7a',
-                  label: 'End',
-                  time: _quietEnd,
+                  shortLabel: context.l10n.settingsNotifQuietEndShort,
+                  label: context.l10n.settingsNotifEnd,
+                  time: DateFormat.jm().format(_quietEnd),
                   enabled: _quietHours,
                 ),
               ],
             ),
 
             // ── Sound & vibration ──────────────────────────
-            const GridSectionHeader(text: 'Sound & vibration'),
+            GridSectionHeader(text: context.l10n.settingsNotifSoundVibration),
             _SettingsGroup(
               children: [
                 _ValueRow(
-                  label: 'Sound',
-                  value: _soundName,
+                  label: context.l10n.settingsNotifSound,
+                  value: context.l10n.settingsNotifSoftChime,
                 ),
                 _Divider(),
                 _ToggleRow(
-                  label: 'Vibrate',
+                  label: context.l10n.settingsNotifVibrate,
                   value: _vibrate,
                   onChanged: (bool? value) {
                     setState(() {
@@ -257,7 +258,7 @@ class _Divider extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: EdgeInsets.only(left: 16),
+      padding: const EdgeInsetsDirectional.only(start: 16),
       child: Divider(height: 1, thickness: 1, color: context.gridColors.hairline),
     );
   }

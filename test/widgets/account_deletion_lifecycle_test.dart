@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:grid_frontend/l10n/l10n.dart';
 import 'package:matrix/matrix.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:provider/provider.dart';
@@ -109,19 +110,23 @@ void main() {
   testWidgets('stale default preference cannot route a custom bearer to Grid',
       (tester) async {
     when(() => client.userID).thenReturn('@alice:custom.example');
-    when(() => client.homeserver).thenReturn(Uri.parse('https://custom.example'));
+    when(() => client.homeserver)
+        .thenReturn(Uri.parse('https://custom.example'));
     when(() => client.accessToken).thenReturn('custom-server-token');
     Object? error;
     await tester.pumpWidget(Provider<Client>.value(
       value: client,
-      child: MaterialApp(home: Builder(builder: (context) {
-        try {
-          buildAccountDeletionScreen(context);
-        } catch (caught) {
-          error = caught;
-        }
-        return const SizedBox();
-      })),
+      child: MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: Builder(builder: (context) {
+            try {
+              buildAccountDeletionScreen(context);
+            } catch (caught) {
+              error = caught;
+            }
+            return const SizedBox();
+          })),
     ));
     expect((await SharedPreferences.getInstance()).getString('serverType'),
         'default');
@@ -157,6 +162,8 @@ void main() {
         Provider<MapBloc>.value(value: MockMapBloc()),
       ],
       child: MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
         theme: ThemeData.light().copyWith(extensions: [GridColors.light()]),
         home: AppInitializer(client: client),
       ),
@@ -182,6 +189,8 @@ void main() {
         sync.navigateAfterAuthenticationFailure(() => redirects++);
     sync.addListener(authListener);
     await tester.pumpWidget(MaterialApp(
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
       theme: ThemeData.light().copyWith(extensions: [GridColors.light()]),
       home: AccountDeletionScreen(
           service: service,

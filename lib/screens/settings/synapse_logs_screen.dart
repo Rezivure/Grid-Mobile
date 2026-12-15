@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:share_plus/share_plus.dart';
+import 'package:grid_frontend/l10n/l10n.dart';
 
 import '../../services/in_app_notifier.dart';
 import '../../services/log_stream_service.dart';
@@ -82,8 +83,8 @@ class _SynapseLogsScreenState extends State<SynapseLogsScreen> {
     await Clipboard.setData(ClipboardData(text: buffer.toString()));
     if (!mounted) return;
     InAppNotifier.instance.show(
-      title: 'Copied ${entries.length} lines',
-      message: 'Logs are on your clipboard.',
+      title: context.l10n.settingsLogsCopiedLines(entries.length),
+      message: context.l10n.settingsLogsOnClipboard,
       variant: InAppNotificationVariant.success,
       duration: const Duration(seconds: 2),
     );
@@ -95,7 +96,7 @@ class _SynapseLogsScreenState extends State<SynapseLogsScreen> {
     for (final e in entries) {
       buffer.writeln(_formatLine(e));
     }
-    await Share.share(buffer.toString(), subject: 'Grid logs');
+    await Share.share(buffer.toString(), subject: context.l10n.settingsLogsShareSubject);
   }
 
   String _formatLine(LogStreamEntry e) {
@@ -158,7 +159,7 @@ class _SynapseLogsScreenState extends State<SynapseLogsScreen> {
         ),
         centerTitle: true,
         title: Text(
-          'Synapse Logs',
+          context.l10n.settingsDevSynapseLogs,
           style: GoogleFonts.getFont(
             'Geist',
             color: context.gridColors.text,
@@ -169,7 +170,9 @@ class _SynapseLogsScreenState extends State<SynapseLogsScreen> {
         ),
         actions: [
           IconButton(
-            tooltip: paused ? 'Resume' : 'Pause',
+            tooltip: paused
+                ? context.l10n.settingsLogsResume
+                : context.l10n.settingsLogsPause,
             icon: Icon(
               paused ? Icons.play_arrow_rounded : Icons.pause_rounded,
               color: paused ? context.gridColors.mint : context.gridColors.text2,
@@ -195,10 +198,13 @@ class _SynapseLogsScreenState extends State<SynapseLogsScreen> {
                   break;
               }
             },
-            itemBuilder: (_) => const [
-              PopupMenuItem(value: 'copy', child: Text('Copy all')),
-              PopupMenuItem(value: 'share', child: Text('Share')),
-              PopupMenuItem(value: 'clear', child: Text('Clear')),
+            itemBuilder: (_) => [
+              PopupMenuItem(
+                  value: 'copy', child: Text(context.l10n.settingsLogsCopyAll)),
+              PopupMenuItem(
+                  value: 'share', child: Text(context.l10n.commonShare)),
+              PopupMenuItem(
+                  value: 'clear', child: Text(context.l10n.settingsLogsClear)),
             ],
           ),
         ],
@@ -277,9 +283,9 @@ class _SynapseLogsScreenState extends State<SynapseLogsScreen> {
             ),
             if (!_autoScroll && entries.isNotEmpty)
               Padding(
-                padding: const EdgeInsets.fromLTRB(0, 0, 12, 12),
+                padding: const EdgeInsetsDirectional.fromSTEB(0, 0, 12, 12),
                 child: Align(
-                  alignment: Alignment.centerRight,
+                  alignment: AlignmentDirectional.centerEnd,
                   child: Material(
                     color: context.gridColors.mint,
                     shape: RoundedRectangleBorder(
@@ -293,23 +299,23 @@ class _SynapseLogsScreenState extends State<SynapseLogsScreen> {
                         );
                         setState(() => _autoScroll = true);
                       },
-                      child: const Padding(
-                        padding: EdgeInsets.symmetric(
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(
                           horizontal: 14,
                           vertical: 10,
                         ),
                         child: Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            Icon(
+                            const Icon(
                               Icons.arrow_downward_rounded,
                               size: 14,
                               color: Color(0xFF04201A),
                             ),
-                            SizedBox(width: 6),
+                            const SizedBox(width: 6),
                             Text(
-                              'Jump to latest',
-                              style: TextStyle(
+                              context.l10n.settingsLogsJumpToLatest,
+                              style: const TextStyle(
                                 color: Color(0xFF04201A),
                                 fontWeight: FontWeight.w600,
                                 fontSize: 12,
@@ -344,7 +350,9 @@ class _SynapseLogsScreenState extends State<SynapseLogsScreen> {
             ),
             const SizedBox(height: 12),
             Text(
-              paused ? 'Capture paused' : 'Waiting for logs…',
+              paused
+                  ? context.l10n.settingsLogsCapturePaused
+                  : context.l10n.settingsLogsWaiting,
               style: GoogleFonts.getFont(
                 'Geist',
                 color: context.gridColors.text2,
@@ -355,8 +363,8 @@ class _SynapseLogsScreenState extends State<SynapseLogsScreen> {
             const SizedBox(height: 4),
             Text(
               paused
-                  ? 'Tap the play button to resume.'
-                  : 'Trigger sync / decryption activity to see lines stream in.',
+                  ? context.l10n.settingsLogsTapPlayToResume
+                  : context.l10n.settingsLogsTriggerActivity,
               textAlign: TextAlign.center,
               style: GoogleFonts.getFont(
                 'Geist',

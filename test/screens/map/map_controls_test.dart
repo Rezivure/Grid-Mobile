@@ -3,12 +3,15 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:grid_frontend/dialogs/map_error_dialog.dart';
+import 'package:grid_frontend/l10n/l10n.dart';
 import 'package:grid_frontend/dialogs/passkey_warning_dialog.dart';
 import 'package:grid_frontend/styles/grid_colors.dart';
 import 'package:grid_frontend/widgets/buttons/compass_button.dart';
 import 'package:grid_frontend/widgets/buttons/map_overlay_icon_button.dart';
 
 Widget app(Widget child) => MaterialApp(
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
       theme: ThemeData.light().copyWith(extensions: [GridColors.light()]),
       home: Scaffold(body: child),
     );

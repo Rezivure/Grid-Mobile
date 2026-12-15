@@ -3,6 +3,7 @@ import 'package:google_fonts/google_fonts.dart';
 
 import '../../styles/tokens.dart';
 import '../../styles/grid_colors.dart';
+import 'package:grid_frontend/l10n/l10n.dart';
 
 /// Outer chrome for a Grid bottom sheet — top-rounded `bg` container with
 /// hairline border on top/left/right and a `SafeArea(top: false)` body.
@@ -68,7 +69,7 @@ class GridSheetHeader extends StatelessWidget {
           ),
         ),
         Padding(
-          padding: const EdgeInsets.fromLTRB(20, 12, 12, 8),
+          padding: const EdgeInsetsDirectional.fromSTEB(20, 12, 12, 8),
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
@@ -116,7 +117,7 @@ class GridSheetHeader extends StatelessWidget {
                   color: context.gridColors.text2,
                   size: 22,
                 ),
-                tooltip: 'Close',
+                tooltip: context.l10n.commonClose,
                 onPressed:
                     onClose ?? () => Navigator.of(context).maybePop(),
               ),

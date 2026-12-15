@@ -1,3 +1,4 @@
+import 'package:grid_frontend/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:matrix/matrix.dart';
@@ -14,8 +15,8 @@ Widget buildAccountDeletionScreen(BuildContext context,
   if (client.userID != null &&
       !usesGridDeletionServer(
           client.homeserver, dotenv.env['MATRIX_SERVER_URL'])) {
-    throw const AccountDeletionException(
-        'This account uses a different server. Sign out before resuming the saved deletion.');
+    throw AccountDeletionException(
+        context.l10n.accountDeletionDifferentServer);
   }
   final userId = pending?.userId ?? client.userID!;
   final cleanup = AccountDeletionCleanup.fromContext(context, userId);
@@ -85,8 +86,8 @@ class _AccountDeletionScreenState extends State<AccountDeletionScreen> {
       if (pending != null) {
         if (pending.userId != widget.service.userId ||
             pending.baseUrl != widget.service.baseUrl) {
-          throw const AccountDeletionException(
-            'A saved deletion request belongs to another account or server. Please contact Grid support.',
+          throw AccountDeletionException(
+            L10n.current.accountDeletionSavedRequestMismatch,
           );
         }
         if (mounted) setState(() => _pending = pending);
@@ -159,8 +160,7 @@ class _AccountDeletionScreenState extends State<AccountDeletionScreen> {
         if (mounted) {
           setState(() {
             _options = null;
-            _error =
-                'Verification expired before deletion started. Sign in again to continue.';
+            _error = context.l10n.accountDeletionExpiredSignInAgain;
           });
         }
       }
@@ -184,7 +184,7 @@ class _AccountDeletionScreenState extends State<AccountDeletionScreen> {
 
   String _message(Object error) => error is AccountDeletionException
       ? error.message
-      : 'Could not finish this step. Please try again.';
+      : L10n.current.accountDeletionStepFailed;
 
   @override
   Widget build(BuildContext context) {
@@ -197,7 +197,9 @@ class _AccountDeletionScreenState extends State<AccountDeletionScreen> {
         backgroundColor: colors.bg,
         appBar: AppBar(
           title: Text(
-              pending?.deleted == true ? 'Account deleted' : 'Delete account'),
+              pending?.deleted == true
+                  ? context.l10n.accountDeletionDeletedTitle
+                  : context.l10n.accountDeletionTitle),
           automaticallyImplyLeading: !_busy && pending == null,
         ),
         body: SafeArea(
@@ -211,28 +213,25 @@ class _AccountDeletionScreenState extends State<AccountDeletionScreen> {
                     const SizedBox(height: 20),
                     if (pending != null) ...[
                       Text(pending.deleted
-                          ? 'Your account is deleted. Finish clearing its data from this device.'
-                          : 'Your deletion request is saved. Continue to finish it and clear this device.'),
+                          ? context.l10n.accountDeletionDeletedFinishClearing
+                          : context.l10n.accountDeletionRequestSaved),
                     ] else ...[
-                      const Text(
-                          'This removes account access and signs out your devices. You cannot undo it.'),
+                      Text(context.l10n.accountDeletionWarning),
                       const SizedBox(height: 12),
-                      const Text(
-                          'Old messages and shared media may remain. App Store and Google Play subscriptions must be canceled separately.'),
+                      Text(context.l10n.accountDeletionRetentionNotice),
                       const SizedBox(height: 24),
                       if (methods.isEmpty && _options != null)
-                        const Text(
-                            'Add a passkey or password in Settings, then return here to delete your account.'),
+                        Text(context.l10n.accountDeletionNoMethods),
                       if (methods.length > 1) ...[
-                        const Text('Verify with'),
+                        Text(context.l10n.accountDeletionVerifyWith),
                         DropdownButtonFormField<String>(
                           initialValue: _method,
                           items: methods
                               .map((method) => DropdownMenuItem(
                                     value: method,
                                     child: Text(method == 'passkey'
-                                        ? 'Passkey'
-                                        : 'Password'),
+                                        ? context.l10n.accountDeletionMethodPasskey
+                                        : context.l10n.accountDeletionMethodPassword),
                                   ))
                               .toList(),
                           onChanged: _busy
@@ -251,14 +250,14 @@ class _AccountDeletionScreenState extends State<AccountDeletionScreen> {
                           obscureText: true,
                           autocorrect: false,
                           enableSuggestions: false,
-                          decoration: const InputDecoration(
-                              labelText: 'Current password'),
+                          decoration: InputDecoration(
+                              labelText:
+                                  context.l10n.accountDeletionCurrentPassword),
                         ),
                       ],
                       if (_method == 'passkey') ...[
                         const SizedBox(height: 16),
-                        const Text(
-                            'Your device will ask you to verify your passkey.'),
+                        Text(context.l10n.accountDeletionPasskeyPrompt),
                       ],
                       if (methods.isNotEmpty) ...[
                         const SizedBox(height: 16),
@@ -269,7 +268,7 @@ class _AccountDeletionScreenState extends State<AccountDeletionScreen> {
                               ? null
                               : (value) =>
                                   setState(() => _confirmed = value ?? false),
-                          title: const Text('I want to delete this account.'),
+                          title: Text(context.l10n.accountDeletionConfirmCheckbox),
                           controlAffinity: ListTileControlAffinity.leading,
                         ),
                       ],
@@ -295,8 +294,8 @@ class _AccountDeletionScreenState extends State<AccountDeletionScreen> {
                                 child:
                                     CircularProgressIndicator(strokeWidth: 2))
                             : Text(pending != null
-                                ? 'Finish deletion'
-                                : 'Delete account'),
+                                ? context.l10n.accountDeletionFinishButton
+                                : context.l10n.accountDeletionTitle),
                       ),
                     if (_options == null && pending == null)
                       TextButton(
@@ -305,12 +304,12 @@ class _AccountDeletionScreenState extends State<AccountDeletionScreen> {
                             : () => Navigator.of(context)
                                 .pushNamedAndRemoveUntil(
                                     '/welcome', (_) => false),
-                        child: const Text('Sign in again'),
+                        child: Text(context.l10n.accountDeletionSignInAgain),
                       ),
                     if (_options == null && pending == null)
                       TextButton(
                           onPressed: _busy ? null : _load,
-                          child: const Text('Try again')),
+                          child: Text(context.l10n.commonTryAgain)),
                   ],
                 ),
         ),

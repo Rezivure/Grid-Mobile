@@ -1,3 +1,4 @@
+import 'package:grid_frontend/l10n/l10n.dart';
 import 'dart:convert';
 
 import 'package:http/http.dart' as http;
@@ -57,7 +58,7 @@ class LinkedAgentService {
         server.userInfo.isNotEmpty ||
         server.hasQuery ||
         server.hasFragment) {
-      throw StateError('Agent linking requires an HTTPS homeserver.');
+      throw StateError(L10n.current.agentsHttpsRequired);
     }
     return '${server.origin}/_grid/v1';
   }
@@ -85,7 +86,7 @@ class LinkedAgentService {
       [Map<String, dynamic>? body]) async {
     final token = client.accessToken;
     if (token == null || client.userID == null) {
-      throw StateError('Sign in to your Matrix account to manage agents.');
+      throw StateError(L10n.current.agentsSignInRequired);
     }
     final baseUrl = _baseUrl;
     if (_checkedServer != baseUrl) {
@@ -105,8 +106,7 @@ class LinkedAgentService {
           capabilities?['version'] != 1 ||
           agents is! Map ||
           agents['version'] != 1) {
-        throw StateError(
-            'This homeserver does not support Grid agent linking. Ask its operator to install Grid Backend.');
+        throw StateError(L10n.current.agentsServerUnsupported);
       }
       _checkedServer = baseUrl;
     }
@@ -123,7 +123,7 @@ class LinkedAgentService {
     if (response.statusCode < 200 || response.statusCode >= 300) {
       throw StateError(decoded is Map && decoded['detail'] is String
           ? decoded['detail'] as String
-          : 'Could not update linked agents. Please retry.');
+          : L10n.current.agentsUpdateFailed);
     }
     return Map<String, dynamic>.from(decoded as Map);
   }

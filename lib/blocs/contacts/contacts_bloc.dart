@@ -5,6 +5,7 @@ import 'package:grid_frontend/services/room_service.dart';
 import 'package:grid_frontend/repositories/user_repository.dart';
 import 'package:grid_frontend/blocs/contacts/contacts_event.dart';
 import 'package:grid_frontend/blocs/contacts/contacts_state.dart';
+import 'package:grid_frontend/l10n/l10n.dart';
 import 'package:grid_frontend/models/contact_display.dart';
 import 'package:grid_frontend/blocs/map/map_bloc.dart';
 import 'package:grid_frontend/models/grid_user.dart';
@@ -176,7 +177,7 @@ class ContactsBloc extends Bloc<ContactsEvent, ContactsState> {
       
       contactDisplays.add(ContactDisplay(
         userId: contact.userId,
-        displayName: contact.displayName ?? 'Deleted User',
+        displayName: contact.displayName ?? L10n.current.contactsDeletedUser,
         avatarUrl: contact.avatarUrl,
         lastSeen: 'Offline',
         membershipStatus: membershipStatus,

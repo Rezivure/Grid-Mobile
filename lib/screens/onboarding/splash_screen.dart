@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:grid_frontend/l10n/l10n.dart';
 import 'package:provider/provider.dart';
 import 'package:matrix/matrix.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -232,7 +233,7 @@ class _SplashScreenState extends State<SplashScreen> with TickerProviderStateMix
           ),
           const SizedBox(height: 12),
           Text(
-            'Initializing...',
+            context.l10n.appInitializing,
             style: TextStyle(
               fontSize: 13,
               fontWeight: FontWeight.w400,
@@ -310,7 +311,7 @@ class _SplashScreenState extends State<SplashScreen> with TickerProviderStateMix
                 child: Padding(
                   padding: const EdgeInsets.only(bottom: 16),
                   child: Text(
-                    'Powered by Matrix Protocol',
+                    context.l10n.appPoweredByMatrix,
                     style: TextStyle(
                       fontSize: 10,
                       color: colorScheme.onSurface.withOpacity(0.4),

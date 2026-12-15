@@ -1,3 +1,4 @@
+import 'package:grid_frontend/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:matrix/matrix.dart';
@@ -6,6 +7,7 @@ import 'dart:convert';
 import 'dart:io';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
+import 'package:intl/intl.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../../services/apple_subscription_service.dart';
 import '../../services/in_app_notifier.dart';
@@ -51,7 +53,7 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
       
       if (jwt == null) {
         setState(() {
-          _error = 'Not authenticated';
+          _error = L10n.current.accountNotAuthenticated;
           _isLoading = false;
         });
         return;
@@ -72,13 +74,13 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
         });
       } else {
         setState(() {
-          _error = 'Failed to load subscription status';
+          _error = L10n.current.subscriptionLoadFailed;
           _isLoading = false;
         });
       }
     } catch (e) {
       setState(() {
-        _error = 'Error: $e';
+        _error = L10n.current.subscriptionErrorDetails(e.toString());
         _isLoading = false;
       });
     }
@@ -109,9 +111,13 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
       } else if (_appleService.lastError != null) {
         // Check if user canceled (error code 2 is user canceled)
         if (_appleService.lastError!.code == 'storekit_cancelled_payment') {
-          _showFloatingSnackBar('Purchase canceled', isError: false, subtext: 'No charges were made.');
+          _showFloatingSnackBar(L10n.current.subscriptionPurchaseCanceled,
+              isError: false,
+              subtext: L10n.current.subscriptionNoCharges);
         } else {
-          _showFloatingSnackBar('Unable to complete purchase', isError: true, subtext: 'Please try again or contact support.');
+          _showFloatingSnackBar(L10n.current.subscriptionPurchaseFailed,
+              isError: true,
+              subtext: L10n.current.subscriptionTryAgainOrSupport);
         }
       }
     } else {
@@ -126,8 +132,8 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
         await launch(checkoutUrl);
       } else {
         InAppNotifier.instance.show(
-          title: 'Could not open checkout',
-          message: 'Check your internet and try again.',
+          title: L10n.current.subscriptionCheckoutOpenFailed,
+          message: L10n.current.subscriptionCheckInternet,
           variant: InAppNotificationVariant.error,
         );
       }
@@ -162,8 +168,8 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
         await launch(manageUrl);
       } else {
         InAppNotifier.instance.show(
-          title: 'Could not open subscription management',
-          message: 'Check your internet and try again.',
+          title: L10n.current.subscriptionManageOpenFailed,
+          message: L10n.current.subscriptionCheckInternet,
           variant: InAppNotificationVariant.error,
         );
       }
@@ -224,7 +230,7 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
                     ),
                     SizedBox(height: 20),
                     Text(
-                      'Thank You!',
+                      context.l10n.subscriptionThankYouTitle,
                       style: TextStyle(
                         fontSize: 24,
                         fontWeight: FontWeight.bold,
@@ -233,7 +239,7 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
                     ),
                     SizedBox(height: 16),
                     Text(
-                      'Your subscription greatly helps keep Grid running and independent.',
+                      context.l10n.subscriptionThankYouBody,
                       textAlign: TextAlign.center,
                       style: TextStyle(
                         fontSize: 16,
@@ -262,7 +268,7 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
                           SizedBox(width: 10),
                           Expanded(
                             child: Text(
-                              'Satellite maps are privately routed through Cloudflare for enhanced privacy.',
+                              context.l10n.subscriptionSatellitePrivacy,
                               style: TextStyle(
                                 fontSize: 14,
                                 color: colorScheme.onSurface.withOpacity(0.7),
@@ -297,7 +303,10 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
                           if (mounted) {
                             Navigator.of(context).pop();
                             if (!subscriptionActive) {
-                              _showFloatingSnackBar('Subscription is being processed...', isError: false, subtext: 'This may take a moment.');
+                              _showFloatingSnackBar(
+                                  L10n.current.subscriptionProcessing,
+                                  isError: false,
+                                  subtext: L10n.current.subscriptionProcessingSubtext);
                             }
                           }
                         },
@@ -320,7 +329,7 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
                               ),
                             )
                           : Text(
-                              'Continue',
+                              context.l10n.commonContinue,
                               style: TextStyle(
                                 fontSize: 16,
                                 fontWeight: FontWeight.bold,
@@ -347,7 +356,7 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
       backgroundColor: colorScheme.background,
       appBar: AppBar(
         title: Text(
-          'Subscriptions',
+          context.l10n.subscriptionTitle,
           style: TextStyle(
             fontWeight: FontWeight.bold,
             color: colorScheme.onBackground,
@@ -417,7 +426,7 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
                 ),
               ),
               child: Text(
-                'Retry',
+                context.l10n.commonRetry,
                 style: TextStyle(color: Colors.white),
               ),
             ),
@@ -462,7 +471,7 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
                 SizedBox(width: 12),
                 Expanded(
                   child: Text(
-                    'Grid will never paywall core features. We believe privacy is a fundamental right. Optional subscriptions for cosmetic features like satellite maps help sustain development.',
+                    context.l10n.subscriptionPromise,
                     style: TextStyle(
                       fontSize: 14,
                       color: colorScheme.onSurface.withOpacity(0.8),
@@ -491,7 +500,7 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Current Subscriptions',
+                  context.l10n.subscriptionCurrent,
                   style: TextStyle(
                     fontSize: 14,
                     fontWeight: FontWeight.w600,
@@ -501,7 +510,9 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
                 ),
                 SizedBox(height: 8),
                 Text(
-                  hasSubscription && isActive ? 'Satellite Maps' : 'None',
+                  hasSubscription && isActive
+                      ? context.l10n.subscriptionSatelliteMaps
+                      : context.l10n.subscriptionNone,
                   style: TextStyle(
                     fontSize: 16,
                     fontWeight: FontWeight.w500,
@@ -517,7 +528,7 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
           
           // Available Subscriptions Label
           Text(
-            'Available Subscriptions',
+            context.l10n.subscriptionAvailable,
             style: TextStyle(
               fontSize: 18,
               fontWeight: FontWeight.bold,
@@ -591,7 +602,7 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            'Satellite Maps',
+                            context.l10n.subscriptionSatelliteMaps,
                             style: TextStyle(
                               fontSize: 18,
                               fontWeight: FontWeight.bold,
@@ -600,7 +611,7 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
                           ),
                           SizedBox(height: 2),
                           Text(
-                            'High-resolution satellite imagery',
+                            context.l10n.subscriptionSatelliteDescription,
                             style: TextStyle(
                               fontSize: 14,
                               color: hasSubscription && isActive
@@ -619,7 +630,7 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
                           borderRadius: BorderRadius.circular(20),
                         ),
                         child: Text(
-                          'ACTIVE',
+                          context.l10n.subscriptionActiveBadge,
                           style: TextStyle(
                             fontSize: 12,
                             fontWeight: FontWeight.bold,
@@ -650,14 +661,14 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
                             Text(
-                              'Monthly Subscription',
+                              context.l10n.subscriptionMonthly,
                               style: TextStyle(
                                 fontSize: 14,
                                 color: colorScheme.onSurface.withOpacity(0.7),
                               ),
                             ),
                             Text(
-                              '\$4.99/month',
+                              context.l10n.subscriptionPricePerMonth(_monthlyPrice),
                               style: TextStyle(
                                 fontSize: 16,
                                 fontWeight: FontWeight.bold,
@@ -668,7 +679,7 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
                         ),
                         SizedBox(height: 8),
                         Text(
-                          'Auto-renews monthly. Cancel anytime.',
+                          context.l10n.subscriptionAutoRenewNotice,
                           style: TextStyle(
                             fontSize: 12,
                             color: colorScheme.onSurface.withOpacity(0.5),
@@ -718,7 +729,7 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
                               ),
                             )
                           : Text(
-                              'Subscribe',
+                              context.l10n.subscriptionSubscribe,
                               style: TextStyle(
                                 fontSize: 16,
                                 fontWeight: FontWeight.bold,
@@ -735,7 +746,7 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
                       GestureDetector(
                         onTap: _openTermsOfUse,
                         child: Text(
-                          'Terms of Use',
+                          context.l10n.subscriptionTermsOfUse,
                           style: TextStyle(
                             fontSize: 12,
                             color: colorScheme.primary,
@@ -753,7 +764,7 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
                       GestureDetector(
                         onTap: _openPrivacyPolicy,
                         child: Text(
-                          'Privacy Policy',
+                          context.l10n.subscriptionPrivacyPolicy,
                           style: TextStyle(
                             fontSize: 12,
                             color: colorScheme.primary,
@@ -787,8 +798,10 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
                               Flexible(
                                 child: Text(
                                   autoRenew 
-                                      ? 'Auto-renews: ${_formatDate(expiresAt)}'
-                                      : 'Expires: ${_formatDate(expiresAt)}',
+                                      ? context.l10n
+                                          .subscriptionAutoRenewsOn(_formatDate(expiresAt))
+                                      : context.l10n
+                                          .subscriptionExpiresOn(_formatDate(expiresAt)),
                                   style: TextStyle(
                                     fontSize: 14,
                                     color: Colors.white.withOpacity(0.9),
@@ -817,7 +830,7 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
                             ),
                           ),
                           child: Text(
-                            'Manage',
+                            context.l10n.subscriptionManage,
                             style: TextStyle(
                               fontSize: 15,
                               fontWeight: FontWeight.bold,
@@ -967,11 +980,17 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
   String _formatDate(String dateString) {
     try {
       final date = DateTime.parse(dateString);
-      final months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-      return '${months[date.month - 1]} ${date.day}, ${date.year}';
+      return DateFormat.yMMMd().format(date);
     } catch (e) {
       return dateString;
     }
+  }
+
+  /// The App Store's price string is already localized (currency, digits,
+  /// separators); the fallback is the USD web-checkout price.
+  String get _monthlyPrice {
+    final products = _appleService.products;
+    return products.isNotEmpty ? products.first.price : '\$4.99';
   }
 
   Future<void> _openTermsOfUse() async {

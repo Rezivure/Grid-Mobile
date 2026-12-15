@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:grid_frontend/l10n/l10n.dart';
 import 'package:random_avatar/random_avatar.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:grid_frontend/models/room.dart';
@@ -312,21 +313,23 @@ class _GroupProfileModalState extends State<GroupProfileModal> with TickerProvid
     final now = DateTime.now().millisecondsSinceEpoch ~/ 1000;
 
     if (expirationTimestamp == 0) {
-      return "Permanent Group";
+      return context.l10n.groupsPermanentGroup;
     }
     final remainingSeconds = expirationTimestamp - now;
 
     if (remainingSeconds <= 0) {
-      return 'Expired';
+      return context.l10n.groupsExpired;
     }
 
     final duration = Duration(seconds: remainingSeconds);
     if (duration.inDays > 0) {
-      return 'Expires in: ${duration.inDays}d ${duration.inHours % 24}h';
+      return context.l10n
+          .groupsExpiresInDaysHours(duration.inDays, duration.inHours % 24);
     } else if (duration.inHours > 0) {
-      return 'Expires in: ${duration.inHours}h ${duration.inMinutes % 60}m';
+      return context.l10n.groupsExpiresInHoursMinutes(
+          duration.inHours, duration.inMinutes % 60);
     } else {
-      return 'Expires in: ${duration.inMinutes}m';
+      return context.l10n.groupsExpiresInMinutes(duration.inMinutes);
     }
   }
 
@@ -386,7 +389,7 @@ class _GroupProfileModalState extends State<GroupProfileModal> with TickerProvid
   }
 
   String _getGroupName() {
-    if (widget.room.name == null) return 'Unnamed Group';
+    if (widget.room.name == null) return context.l10n.groupsUnnamedGroup;
     final parts = widget.room.name!.split(':');
     if (parts.length >= 5) {
       return parts[3];
@@ -466,7 +469,7 @@ class _GroupProfileModalState extends State<GroupProfileModal> with TickerProvid
                       ),
                       SizedBox(height: 16),
                       Text(
-                        'Uploading',
+                        context.l10n.groupsUploading,
                         style: TextStyle(
                           color: colorScheme.onSurface,
                           fontSize: 14,
@@ -493,14 +496,14 @@ class _GroupProfileModalState extends State<GroupProfileModal> with TickerProvid
             sourcePath: image.path,
             uiSettings: [
               IOSUiSettings(
-                title: 'Crop Group Photo',
+                title: context.l10n.groupsCropPhotoTitle,
                 aspectRatioLockEnabled: true,
                 resetAspectRatioEnabled: false,
                 aspectRatioPickerButtonHidden: true,
                 rotateButtonsHidden: false,
                 rotateClockwiseButtonHidden: false,
-                doneButtonTitle: 'Done',
-                cancelButtonTitle: 'Cancel',
+                doneButtonTitle: context.l10n.commonDone,
+                cancelButtonTitle: context.l10n.commonCancel,
                 aspectRatioPresets: [CropAspectRatioPreset.square],
                 cropStyle: CropStyle.circle,
               ),
@@ -546,7 +549,7 @@ class _GroupProfileModalState extends State<GroupProfileModal> with TickerProvid
       if (mounted) {
         Navigator.of(context).pop();
         InAppNotifier.instance.show(
-          title: 'Failed to upload group avatar',
+          title: context.l10n.groupsAvatarUploadError,
           message: '$e',
           variant: InAppNotificationVariant.error,
         );
@@ -828,7 +831,7 @@ class _GroupProfileModalState extends State<GroupProfileModal> with TickerProvid
                 ),
                 const SizedBox(height: 8),
                 Text(
-                  '${widget.room.members.length} members',
+                  context.l10n.groupsMemberCount(widget.room.members.length),
                   style: theme.textTheme.bodyMedium?.copyWith(
                     color: colorScheme.onSurface.withOpacity(0.7),
                     fontWeight: FontWeight.w500,
@@ -870,14 +873,16 @@ class _GroupProfileModalState extends State<GroupProfileModal> with TickerProvid
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Location Sharing',
+                      context.l10n.groupsLocationSharingTitle,
                       style: theme.textTheme.titleMedium?.copyWith(
                         fontWeight: FontWeight.w600,
                         color: colorScheme.onSurface,
                       ),
                     ),
                     Text(
-                      _alwaysShare ? 'Always sharing' : 'Custom schedule',
+                      _alwaysShare
+                          ? context.l10n.groupsAlwaysSharing
+                          : context.l10n.groupsCustomSchedule,
                       style: theme.textTheme.bodySmall?.copyWith(
                         color: colorScheme.onSurface.withOpacity(0.6),
                       ),
@@ -922,7 +927,7 @@ class _GroupProfileModalState extends State<GroupProfileModal> with TickerProvid
                   const SizedBox(width: 12),
                   Expanded(
                     child: Text(
-                      'Your location is shared with this group at all times',
+                      context.l10n.groupsAlwaysSharingBody,
                       style: theme.textTheme.bodySmall?.copyWith(
                         color: colorScheme.onPrimaryContainer,
                         fontWeight: FontWeight.w500,
@@ -940,7 +945,7 @@ class _GroupProfileModalState extends State<GroupProfileModal> with TickerProvid
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Text(
-                  'Sharing Windows',
+                  context.l10n.groupsSharingWindowsTitle,
                   style: theme.textTheme.titleSmall?.copyWith(
                     fontWeight: FontWeight.w600,
                     color: colorScheme.onSurface,
@@ -956,7 +961,9 @@ class _GroupProfileModalState extends State<GroupProfileModal> with TickerProvid
                     _isEditingPreferences ? Icons.check : Icons.edit,
                     size: 16,
                   ),
-                  label: Text(_isEditingPreferences ? 'Done' : 'Edit'),
+                  label: Text(_isEditingPreferences
+                      ? context.l10n.commonDone
+                      : context.l10n.commonEdit),
                   style: TextButton.styleFrom(
                     foregroundColor: colorScheme.primary,
                     padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
@@ -1006,7 +1013,7 @@ class _GroupProfileModalState extends State<GroupProfileModal> with TickerProvid
                 const SizedBox(width: 16),
                 Expanded(
                   child: Text(
-                    'Group Members',
+                    context.l10n.groupsGroupMembersTitle,
                     style: theme.textTheme.titleMedium?.copyWith(
                       fontWeight: FontWeight.w600,
                       color: colorScheme.onSurface,
@@ -1150,7 +1157,7 @@ class _GroupProfileModalState extends State<GroupProfileModal> with TickerProvid
                       ),
                     ),
                     child: Text(
-                      'Admin',
+                      context.l10n.groupsRoleAdmin,
                       style: theme.textTheme.labelSmall?.copyWith(
                         color: colorScheme.primary,
                         fontWeight: FontWeight.w600,
@@ -1227,9 +1234,9 @@ class _GroupProfileModalState extends State<GroupProfileModal> with TickerProvid
           ),
         ),
         if (_isEditingPreferences)
-          Positioned(
+          PositionedDirectional(
             top: -8,
-            right: -8,
+            end: -8,
             child: GestureDetector(
               onTap: () async {
                 setState(() {
@@ -1292,7 +1299,7 @@ class _GroupProfileModalState extends State<GroupProfileModal> with TickerProvid
             ),
             const SizedBox(width: 8),
             Text(
-              'Add Window',
+              context.l10n.groupsAddWindowTitleCase,
               style: theme.textTheme.bodyMedium?.copyWith(
                 color: colorScheme.primary,
                 fontWeight: FontWeight.w600,
@@ -1338,7 +1345,7 @@ class _GroupProfileModalState extends State<GroupProfileModal> with TickerProvid
                 children: [
                   const Icon(Icons.person_add, size: 20),
                   const SizedBox(width: 8),
-                  const Text('Add Member'),
+                  Text(context.l10n.groupsAddMemberTitleCase),
                 ],
               ),
             ),
@@ -1355,7 +1362,7 @@ class _GroupProfileModalState extends State<GroupProfileModal> with TickerProvid
                   borderRadius: BorderRadius.circular(12),
                 ),
               ),
-              child: const Text('Close'),
+              child: Text(context.l10n.commonClose),
             ),
           ),
         ],

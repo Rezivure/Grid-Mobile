@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 import 'package:matrix/matrix.dart';
 import 'package:flutter/services.dart';
+import 'package:grid_frontend/l10n/l10n.dart';
 import 'package:grid_frontend/services/user_service.dart';
 import 'package:grid_frontend/widgets/user_avatar_bloc.dart';
 
@@ -161,7 +162,7 @@ class _ProfileModalState extends State<ProfileModal> {
                   children: [
                     // Header Section
                     Text(
-                      'My Profile',
+                      context.l10n.contactsMyProfile,
                       style: TextStyle(
                         fontSize: 24,
                         fontWeight: FontWeight.bold,
@@ -170,7 +171,7 @@ class _ProfileModalState extends State<ProfileModal> {
                     ),
                     SizedBox(height: 8),
                     Text(
-                      'Share this QR code with friends to connect',
+                      context.l10n.contactsProfileQrSubtitle,
                       style: TextStyle(
                         fontSize: 16,
                         color: colorScheme.onBackground.withOpacity(0.7),
@@ -221,7 +222,7 @@ class _ProfileModalState extends State<ProfileModal> {
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Text(
-                                  'Username',
+                                  context.l10n.contactsUsername,
                                   style: TextStyle(
                                     fontSize: 12,
                                     fontWeight: FontWeight.w600,
@@ -257,8 +258,8 @@ class _ProfileModalState extends State<ProfileModal> {
                                   _copied = true;
                                 });
                                 InAppNotifier.instance.show(
-                                  title: 'Username copied',
-                                  message: 'Share it so friends can add you.',
+                                  title: context.l10n.contactsUsernameCopied,
+                                  message: context.l10n.contactsShareHandleHint,
                                   variant: InAppNotificationVariant.success,
                                   duration: const Duration(seconds: 2),
                                 );
@@ -347,7 +348,7 @@ class _ProfileModalState extends State<ProfileModal> {
                                 SizedBox(width: 8),
                                 Expanded(
                                   child: Text(
-                                    'Friends can scan this code to add you instantly',
+                                    context.l10n.contactsProfileQrHint,
                                     style: TextStyle(
                                       fontSize: 13,
                                       color: colorScheme.primary,
@@ -409,7 +410,7 @@ class _ProfileModalState extends State<ProfileModal> {
                       ),
                       SizedBox(width: 8),
                       Text(
-                        'Close',
+                        context.l10n.commonClose,
                         style: TextStyle(
                           color: Colors.white,
                           fontSize: 16,

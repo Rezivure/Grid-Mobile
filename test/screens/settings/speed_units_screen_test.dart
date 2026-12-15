@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:grid_frontend/l10n/l10n.dart';
 import 'package:grid_frontend/screens/settings/speed_units_screen.dart';
 import 'package:grid_frontend/services/units_controller.dart';
 import 'package:grid_frontend/styles/grid_colors.dart';
@@ -10,7 +11,12 @@ void main() {
     final theme = ThemeData.light(useMaterial3: true).copyWith(
       extensions: <ThemeExtension<dynamic>>[GridColors.light()],
     );
-    return MaterialApp(theme: theme, home: const SpeedUnitsScreen());
+    return MaterialApp(
+      theme: theme,
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
+      home: const SpeedUnitsScreen(),
+    );
   }
 
   setUp(() async {

@@ -1,4 +1,5 @@
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
+import 'package:grid_frontend/l10n/l10n.dart';
 
 /// Android notification channel definitions for Grid.
 class NotificationChannels {
@@ -11,6 +12,38 @@ class NotificationChannels {
       FlutterLocalNotificationsPlugin();
 
   static FlutterLocalNotificationsPlugin get plugin => _plugin;
+
+  /// User-visible channel name (shown in Android notification settings), in
+  /// the current app language.
+  static String nameFor(String channelId) {
+    final l10n = L10n.current;
+    switch (channelId) {
+      case invitesId:
+        return l10n.notificationsChannelInvites;
+      case membersId:
+        return l10n.notificationsChannelMembers;
+      case alertsId:
+        return l10n.notificationsChannelAlerts;
+      case generalId:
+        return l10n.notificationsChannelGeneral;
+      default:
+        return channelId;
+    }
+  }
+
+  static String _descriptionFor(String channelId) {
+    final l10n = L10n.current;
+    switch (channelId) {
+      case invitesId:
+        return l10n.notificationsChannelInvitesDescription;
+      case membersId:
+        return l10n.notificationsChannelMembersDescription;
+      case alertsId:
+        return l10n.notificationsChannelAlertsDescription;
+      default:
+        return l10n.notificationsChannelGeneralDescription;
+    }
+  }
 
   /// Create all notification channels. Call once at app startup.
   static Future<void> createAll() async {
@@ -33,37 +66,37 @@ class NotificationChannels {
     if (androidPlugin == null) return;
 
     await androidPlugin.createNotificationChannel(
-      const AndroidNotificationChannel(
+      AndroidNotificationChannel(
         invitesId,
-        'Invites',
-        description: 'Group invites and share requests',
+        nameFor(invitesId),
+        description: _descriptionFor(invitesId),
         importance: Importance.high,
       ),
     );
 
     await androidPlugin.createNotificationChannel(
-      const AndroidNotificationChannel(
+      AndroidNotificationChannel(
         membersId,
-        'Members',
-        description: 'Member joins and leaves',
+        nameFor(membersId),
+        description: _descriptionFor(membersId),
         importance: Importance.defaultImportance,
       ),
     );
 
     await androidPlugin.createNotificationChannel(
-      const AndroidNotificationChannel(
+      AndroidNotificationChannel(
         alertsId,
-        'Alerts',
-        description: 'SOS and geofence alerts',
+        nameFor(alertsId),
+        description: _descriptionFor(alertsId),
         importance: Importance.max,
       ),
     );
 
     await androidPlugin.createNotificationChannel(
-      const AndroidNotificationChannel(
+      AndroidNotificationChannel(
         generalId,
-        'General',
-        description: 'Other notifications',
+        nameFor(generalId),
+        description: _descriptionFor(generalId),
         importance: Importance.defaultImportance,
       ),
     );

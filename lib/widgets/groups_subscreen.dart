@@ -5,6 +5,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:grid_frontend/l10n/l10n.dart';
 import 'package:provider/provider.dart';
 
 import 'package:grid_frontend/blocs/groups/groups_bloc.dart';
@@ -141,20 +142,22 @@ class _GroupsSubscreenState extends State<GroupsSubscreen> {
     return room.name;
   }
 
-  String _placeFor(gr.Room room) => '${room.members.length} members';
+  String _placeFor(gr.Room room) =>
+      context.l10n.groupsMemberCount(room.members.length);
 
   /// Returns a non-null timer label only when the group has an expiry.
   String? _timerFor(gr.Room room) {
     if (room.expirationTimestamp == 0) return null;
     final now = DateTime.now().millisecondsSinceEpoch ~/ 1000;
     final remaining = room.expirationTimestamp - now;
-    if (remaining <= 0) return 'expired';
+    final l10n = context.l10n;
+    if (remaining <= 0) return l10n.groupsEndsExpired;
     final hours = remaining ~/ 3600;
     final minutes = (remaining % 3600) ~/ 60;
     final days = hours ~/ 24;
-    if (days > 0) return 'ends in ${days}d ${hours % 24}h';
-    if (hours > 0) return 'ends in ${hours}h ${minutes}m';
-    return 'ends in ${minutes}m';
+    if (days > 0) return l10n.groupsEndsInDaysHours(days, hours % 24);
+    if (hours > 0) return l10n.groupsEndsInHoursMinutes(hours, minutes);
+    return l10n.groupsEndsInMinutes(minutes);
   }
 
   /// Crude "is this a trip" heuristic — long-running, named like a trip.
@@ -197,7 +200,7 @@ class _GroupsSubscreenState extends State<GroupsSubscreen> {
               itemBuilder: (context, index) {
                 if (index == 0) {
                   return GridSectionHeader(
-                    text: 'MY GROUPS',
+                    text: context.l10n.groupsMyGroupsSection,
                     trailing: GridMono(
                       '${groups.length}',
                       color: context.gridColors.text3,
@@ -264,7 +267,7 @@ class _GroupsSubscreenState extends State<GroupsSubscreen> {
             ),
             const SizedBox(height: 18),
             Text(
-              'No groups yet.',
+              context.l10n.groupsEmptyListTitle,
               style: GoogleFonts.getFont(
                 'Geist',
                 fontSize: 20,
@@ -275,7 +278,7 @@ class _GroupsSubscreenState extends State<GroupsSubscreen> {
             ),
             const SizedBox(height: 6),
             Text(
-              'Create a group to share location with several people at once — perfect for trips, families, or close friends.',
+              context.l10n.groupsEmptyListBody,
               textAlign: TextAlign.center,
               style: GoogleFonts.getFont(
                 'Geist',
@@ -307,7 +310,7 @@ class _GroupsSubscreenState extends State<GroupsSubscreen> {
             ),
             const SizedBox(height: 12),
             Text(
-              'Couldn\'t load groups.',
+              context.l10n.groupsLoadError,
               style: GoogleFonts.getFont(
                 'Geist',
                 fontSize: 16,
@@ -328,7 +331,7 @@ class _GroupsSubscreenState extends State<GroupsSubscreen> {
             ),
             const SizedBox(height: 14),
             GridButton(
-              label: 'Try again',
+              label: context.l10n.commonTryAgain,
               expand: false,
               style: GridButtonStyle.secondary,
               onPressed: () => context.read<GroupsBloc>().add(LoadGroups()),
@@ -439,8 +442,8 @@ class _GroupCard extends StatelessWidget {
                               ],
                               if (isTrip) ...[
                                 const SizedBox(width: 8),
-                                const GridStatusPill(
-                                  label: 'TRIP',
+                                GridStatusPill(
+                                  label: context.l10n.groupsTripTag,
                                   kind: GridStatusKind.trip,
                                 ),
                               ],
@@ -448,7 +451,7 @@ class _GroupCard extends StatelessWidget {
                           ),
                           const SizedBox(height: 4),
                           Text(
-                            '$memberCount members  ·  $place',
+                            context.l10n.groupsCardSubtitle(memberCount, place),
                             maxLines: 2,
                             overflow: TextOverflow.ellipsis,
                             style: GoogleFonts.getFont(
@@ -534,8 +537,8 @@ class _StackedAvatars extends StatelessWidget {
         clipBehavior: Clip.none,
         children: [
           for (int i = 0; i < visible.length; i++)
-            Positioned(
-              left: i * (tile - _overlap),
+            PositionedDirectional(
+              start: i * (tile - _overlap),
               top: 0,
               child: GridAvatar(
                 name: visible[i],

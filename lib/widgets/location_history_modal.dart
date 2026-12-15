@@ -22,6 +22,7 @@ import 'package:grid_frontend/widgets/grid/grid_sheet.dart';
 import 'package:matrix/matrix.dart';
 import 'package:grid_frontend/utilities/lat_lng_validation.dart';
 import 'package:grid_frontend/screens/map/marker_projection.dart';
+import 'package:grid_frontend/l10n/l10n.dart';
 
 class LocationHistoryModal extends StatefulWidget {
   final String userId;  // For individual history, this is userId. For groups, this is roomId
@@ -237,7 +238,7 @@ class _LocationHistoryModalState extends State<LocationHistoryModal> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              'Clear location history',
+                              context.l10n.historyClearTitle,
                               style: GoogleFonts.getFont(
                                 'Geist',
                                 fontSize: 18,
@@ -248,7 +249,7 @@ class _LocationHistoryModalState extends State<LocationHistoryModal> {
                             ),
                             const SizedBox(height: 2),
                             Text(
-                              "This action cannot be undone.",
+                              context.l10n.mapActionCannotUndo,
                               style: GoogleFonts.getFont(
                                 'Geist',
                                 fontSize: 13,
@@ -265,7 +266,7 @@ class _LocationHistoryModalState extends State<LocationHistoryModal> {
                 Padding(
                   padding: const EdgeInsets.fromLTRB(20, 18, 20, 0),
                   child: Text(
-                    'Are you sure you want to clear all location history for this group?',
+                    context.l10n.historyClearConfirm,
                     style: GoogleFonts.getFont(
                       'Geist',
                       fontSize: 14,
@@ -281,7 +282,7 @@ class _LocationHistoryModalState extends State<LocationHistoryModal> {
                     children: [
                       Expanded(
                         child: GridButton(
-                          label: 'Cancel',
+                          label: context.l10n.commonCancel,
                           style: GridButtonStyle.secondary,
                           onPressed: () => Navigator.of(context).pop(false),
                         ),
@@ -289,7 +290,7 @@ class _LocationHistoryModalState extends State<LocationHistoryModal> {
                       const SizedBox(width: 12),
                       Expanded(
                         child: GridButton(
-                          label: 'Clear',
+                          label: context.l10n.historyClearButton,
                           style: GridButtonStyle.danger,
                           onPressed: () => Navigator.of(context).pop(true),
                         ),
@@ -321,8 +322,8 @@ class _LocationHistoryModalState extends State<LocationHistoryModal> {
         // Show success message
         if (mounted) {
           InAppNotifier.instance.show(
-            title: 'Location history cleared',
-            message: 'Past locations are no longer stored on this device.',
+            title: context.l10n.historyClearedTitle,
+            message: context.l10n.historyClearedMessage,
             variant: InAppNotificationVariant.success,
           );
         }
@@ -334,7 +335,7 @@ class _LocationHistoryModalState extends State<LocationHistoryModal> {
 
         if (mounted) {
           InAppNotifier.instance.show(
-            title: 'Failed to clear history',
+            title: context.l10n.historyClearFailedTitle,
             message: '$e',
             variant: InAppNotificationVariant.error,
           );
@@ -671,29 +672,32 @@ class _LocationHistoryModalState extends State<LocationHistoryModal> {
     final now = DateTime.now();
     final start = _earliestTime!;
     final dayDiff = now.difference(start).inDays;
+    final l10n = context.l10n;
     String dayLabel;
     if (dayDiff == 0 && now.day == start.day) {
-      dayLabel = 'Today';
+      dayLabel = l10n.commonToday;
     } else if (dayDiff == 1 ||
         (dayDiff == 0 && now.day != start.day)) {
-      dayLabel = 'Yesterday';
+      dayLabel = l10n.commonYesterday;
     } else if (dayDiff < 7) {
-      dayLabel = DateFormat('EEEE').format(start);
+      dayLabel = DateFormat.EEEE().format(start);
     } else {
-      dayLabel = DateFormat('MMM d').format(start);
+      dayLabel = DateFormat.MMMd().format(start);
     }
     final duration = _latestTime!.difference(start);
     String durLabel;
     if (duration.inMinutes < 60) {
-      durLabel = '${duration.inMinutes}m';
+      durLabel = l10n.mapDurationMinutes(duration.inMinutes);
     } else if (duration.inHours < 24) {
       final h = duration.inHours;
       final m = duration.inMinutes % 60;
-      durLabel = m > 0 ? '${h}h ${m}m' : '${h}h';
+      durLabel = m > 0
+          ? l10n.mapDurationHoursMinutes(h, m)
+          : l10n.mapDurationHours(h);
     } else {
-      durLabel = '${duration.inDays}d ago';
+      durLabel = l10n.timeAgoDays(duration.inDays);
     }
-    return '$dayLabel  ·  $durLabel';
+    return l10n.historyHeaderSubtitle(dayLabel, durLabel);
   }
 
   /// Whether the loaded history spans more than one calendar day.
@@ -707,19 +711,30 @@ class _LocationHistoryModalState extends State<LocationHistoryModal> {
   /// Short absolute day context for [t] — "Today", "Yesterday", a weekday,
   /// or a calendar date. Used so multi-day history reads clearly.
   String _dayContextLabel(DateTime t) {
+    final diff = _daysAgo(t);
+    if (diff == 0) return context.l10n.commonToday;
+    if (diff == 1) return context.l10n.commonYesterday;
+    if (diff > 1 && diff < 7) return DateFormat.E().format(t);
+    return DateFormat.MMMd().format(t);
+  }
+
+  /// Calendar days between [t] and today (0 = today, 1 = yesterday).
+  int _daysAgo(DateTime t) {
     final now = DateTime.now();
     final today = DateTime(now.year, now.month, now.day);
     final day = DateTime(t.year, t.month, t.day);
-    final diff = today.difference(day).inDays;
-    if (diff == 0) return 'Today';
-    if (diff == 1) return 'Yesterday';
-    if (diff > 1 && diff < 7) return DateFormat('EEE').format(t);
-    return DateFormat('MMM d').format(t);
+    return today.difference(day).inDays;
   }
 
   /// Absolute date + time for the current handle, e.g. "Today 3:40 PM".
-  String _absoluteHandleLabel(DateTime t) =>
-      '${_dayContextLabel(t)} ${DateFormat('h:mm a').format(t)}';
+  String _absoluteHandleLabel(DateTime t) {
+    final l10n = context.l10n;
+    final time = DateFormat.jm().format(t);
+    final diff = _daysAgo(t);
+    if (diff == 0) return l10n.historyTodayAt(time);
+    if (diff == 1) return l10n.historyYesterdayAt(time);
+    return l10n.historyDayAt(_dayContextLabel(t), time);
+  }
 
   /// Midnight day-boundary positions (0..1) across the loaded range, used to
   /// draw day tick marks along the scrubber track.
@@ -738,47 +753,6 @@ class _LocationHistoryModalState extends State<LocationHistoryModal> {
     return ticks;
   }
 
-  String _formatDateTime(DateTime dateTime) {
-    final now = DateTime.now();
-    final difference = now.difference(dateTime);
-    
-    if (difference.inDays == 0) {
-      return 'Today ${DateFormat('h:mm a').format(dateTime)}';
-    } else if (difference.inDays == 1) {
-      return 'Yesterday ${DateFormat('h:mm a').format(dateTime)}';
-    } else if (difference.inDays < 7) {
-      return DateFormat('EEEE h:mm a').format(dateTime);
-    } else {
-      return DateFormat('MMM d, h:mm a').format(dateTime);
-    }
-  }
-  
-  String _formatTimeRange(DateTime? start, DateTime? end) {
-    if (start == null || end == null) return '';
-    
-    final duration = end.difference(start);
-    
-    if (duration.inMinutes < 60) {
-      return '${duration.inMinutes} minutes';
-    } else if (duration.inHours < 24) {
-      final hours = duration.inHours;
-      final minutes = duration.inMinutes % 60;
-      if (minutes > 0) {
-        return '$hours hour${hours > 1 ? 's' : ''} $minutes min';
-      } else {
-        return '$hours hour${hours > 1 ? 's' : ''}';
-      }
-    } else {
-      final days = duration.inDays;
-      final hours = duration.inHours % 24;
-      if (hours > 0) {
-        return '$days day${days > 1 ? 's' : ''} $hours hour${hours > 1 ? 's' : ''}';
-      } else {
-        return '$days day${days > 1 ? 's' : ''}';
-      }
-    }
-  }
-
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -795,12 +769,12 @@ class _LocationHistoryModalState extends State<LocationHistoryModal> {
 
     final isGroup = widget.memberIds != null;
     final headerTitle = isGroup
-        ? '${widget.userName} · history'
-        : '${widget.userName}’s history';
+        ? context.l10n.historyGroupTitle(widget.userName)
+        : context.l10n.historyTitleUser(widget.userName);
 
     final subtitleText = (_earliestTime != null && _latestTime != null)
         ? _formatHeaderSubtitle()
-        : 'Loading';
+        : context.l10n.historySubtitleLoading;
 
     return GridSheetContainer(
       child: Column(
@@ -816,7 +790,7 @@ class _LocationHistoryModalState extends State<LocationHistoryModal> {
                       color: context.gridColors.danger,
                       size: 22,
                     ),
-                    tooltip: 'Clear history',
+                    tooltip: context.l10n.historyClearTooltip,
                     onPressed: _showClearHistoryDialog,
                   )
                 : null,
@@ -839,7 +813,7 @@ class _LocationHistoryModalState extends State<LocationHistoryModal> {
                     return _MemberTile(
                       active: active,
                       underlineColor: context.gridColors.mint,
-                      label: 'All',
+                      label: context.l10n.historyAllMembers,
                       labelColor: active ? context.gridColors.mint : context.gridColors.text2,
                       onTap: () {
                         _pausePlayback();
@@ -895,8 +869,8 @@ class _LocationHistoryModalState extends State<LocationHistoryModal> {
                           ),
                         ),
                         if (!hasHistory)
-                          Positioned(
-                            right: 0,
+                          PositionedDirectional(
+                            end: 0,
                             bottom: 0,
                             child: Container(
                               padding: const EdgeInsets.all(2),
@@ -940,7 +914,7 @@ class _LocationHistoryModalState extends State<LocationHistoryModal> {
                         ),
                         const SizedBox(height: 16),
                         GridMono(
-                          'Loading history',
+                          context.l10n.historyLoading,
                           color: context.gridColors.text3,
                           size: 11,
                           letterSpacing: 0.08,
@@ -962,7 +936,7 @@ class _LocationHistoryModalState extends State<LocationHistoryModal> {
                         ),
                         const SizedBox(height: 12),
                         Text(
-                          'No location history available',
+                          context.l10n.historyEmpty,
                           style: theme.textTheme.bodyMedium?.copyWith(
                             color: context.gridColors.text2,
                           ),
@@ -1098,7 +1072,7 @@ class _LocationHistoryModalState extends State<LocationHistoryModal> {
                         children: [
                           Flexible(
                             child: Container(
-                              padding: const EdgeInsets.fromLTRB(6, 4, 12, 4),
+                              padding: const EdgeInsetsDirectional.fromSTEB(6, 4, 12, 4),
                               decoration: BoxDecoration(
                                 color: context.gridColors.surface2,
                                 borderRadius: BorderRadius.circular(999),
@@ -1203,7 +1177,7 @@ class _LocationHistoryModalState extends State<LocationHistoryModal> {
                                 ? _dayContextLabel(_earliestTime!)
                                 : '',
                             time: _earliestTime != null
-                                ? DateFormat('h:mm a').format(_earliestTime!)
+                                ? DateFormat.jm().format(_earliestTime!)
                                 : '--:--',
                             color: context.gridColors.text3,
                             align: CrossAxisAlignment.start,
@@ -1213,7 +1187,7 @@ class _LocationHistoryModalState extends State<LocationHistoryModal> {
                                 ? _dayContextLabel(_latestTime!)
                                 : '',
                             time: _latestTime != null
-                                ? DateFormat('h:mm a').format(_latestTime!)
+                                ? DateFormat.jm().format(_latestTime!)
                                 : '--:--',
                             color: context.gridColors.text3,
                             align: CrossAxisAlignment.end,
@@ -1461,7 +1435,7 @@ class _MemberTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.only(right: 14),
+      padding: const EdgeInsetsDirectional.only(end: 14),
       child: GestureDetector(
         onTap: onTap,
         behavior: HitTestBehavior.opaque,
@@ -1524,7 +1498,7 @@ class _AllTileContent extends StatelessWidget {
       ),
       alignment: Alignment.center,
       child: Text(
-        'ALL',
+        context.l10n.historyAllTile,
         style: TextStyle(
           fontFamily: 'GeistMono',
           color: context.gridColors.mint,
@@ -1567,7 +1541,7 @@ class _SpeedPill extends StatelessWidget {
             ),
           ),
           child: GridMono(
-            '${speed}x',
+            context.l10n.historySpeed(speed),
             color: active ? context.gridColors.mint : context.gridColors.text2,
             size: 10.5,
             letterSpacing: 0.04,

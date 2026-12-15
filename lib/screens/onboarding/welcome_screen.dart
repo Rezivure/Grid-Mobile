@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/gestures.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:grid_frontend/l10n/l10n.dart';
 import 'package:grid_frontend/widgets/assets/grid_image.dart';
 import 'package:grid_frontend/widgets/assets/grid_word_image.dart';
 import 'package:grid_frontend/widgets/buttons/account_exist_button.dart';
@@ -278,7 +279,7 @@ class _WelcomeScreenState extends State<WelcomeScreen> with TickerProviderStateM
                       ),
                       Gap.smaller,
                       GridMono(
-                        'E2E ENCRYPTED · OPEN SOURCE',
+                        context.l10n.onboardingE2eBadge,
                         color: context.gridColors.mint,
                         size: 10,
                         letterSpacing: 0.08,
@@ -291,7 +292,7 @@ class _WelcomeScreenState extends State<WelcomeScreen> with TickerProviderStateM
               FadeTransition(
                 opacity: _fadeAnimation,
                 child: Text(
-                  'Be hard to track.',
+                  context.l10n.onboardingWelcomeHeadline,
                   style: GoogleFonts.getFont(
                     'Geist',
                     fontSize: 36,
@@ -309,7 +310,7 @@ class _WelcomeScreenState extends State<WelcomeScreen> with TickerProviderStateM
                 child: SizedBox(
                   width: 300,
                   child: Text(
-                    'Share your location only with the people you choose. End-to-end encrypted by default.',
+                    context.l10n.onboardingWelcomeSubtitle,
                     style: GoogleFonts.getFont(
                       'Geist',
                       fontSize: 15,
@@ -351,16 +352,7 @@ class _WelcomeScreenState extends State<WelcomeScreen> with TickerProviderStateM
                         color: context.gridColors.text3,
                       ),
                       child: Text.rich(
-                        TextSpan(
-                          text: 'By continuing you agree to our ',
-                          children: [
-                            TermsAndPrivacyLink.span(
-                              context: context,
-                              recognizer: _termsRecognizer,
-                            ),
-                            const TextSpan(text: '.'),
-                          ],
-                        ),
+                        _termsSentence(context),
                         textAlign: TextAlign.center,
                       ),
                     ),
@@ -376,6 +368,23 @@ class _WelcomeScreenState extends State<WelcomeScreen> with TickerProviderStateM
           ),
         ),
       ),
+    );
+  }
+
+  /// "By continuing you agree to our Terms & Privacy." translated as one
+  /// sentence, split around the inline link so translators control order.
+  TextSpan _termsSentence(BuildContext context) {
+    const marker = '\u0001';
+    final parts = context.l10n.onboardingAgreeToTerms(marker).split(marker);
+    return TextSpan(
+      text: parts.first,
+      children: [
+        TermsAndPrivacyLink.span(
+          context: context,
+          recognizer: _termsRecognizer,
+        ),
+        if (parts.length > 1) TextSpan(text: parts.sublist(1).join()),
+      ],
     );
   }
 

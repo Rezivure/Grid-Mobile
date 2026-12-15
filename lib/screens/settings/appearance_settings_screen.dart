@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:grid_frontend/l10n/l10n.dart';
 import 'package:grid_frontend/services/theme_controller.dart';
 import 'package:grid_frontend/styles/grid_colors.dart';
 import 'package:grid_frontend/styles/tokens.dart';
@@ -17,7 +18,7 @@ class AppearanceSettingsScreen extends StatelessWidget {
         scrolledUnderElevation: 0,
         centerTitle: true,
         title: Text(
-          'Appearance',
+          context.l10n.settingsAppearance,
           style: GoogleFonts.getFont(
             'Geist',
             fontSize: 17,
@@ -53,7 +54,7 @@ class AppearanceSettingsScreen extends StatelessWidget {
                   children: [
                     ThemeModeRow(
                       icon: Icons.brightness_auto_outlined,
-                      title: 'System',
+                      title: context.l10n.settingsThemeSystem,
                       selected:
                           ThemeController.instance.mode == ThemeMode.system,
                       onTap: () => ThemeController.instance
@@ -62,7 +63,7 @@ class AppearanceSettingsScreen extends StatelessWidget {
                     _divider(context),
                     ThemeModeRow(
                       icon: Icons.light_mode_outlined,
-                      title: 'Light',
+                      title: context.l10n.settingsThemeLight,
                       selected:
                           ThemeController.instance.mode == ThemeMode.light,
                       onTap: () => ThemeController.instance
@@ -71,7 +72,7 @@ class AppearanceSettingsScreen extends StatelessWidget {
                     _divider(context),
                     ThemeModeRow(
                       icon: Icons.dark_mode_outlined,
-                      title: 'Dark',
+                      title: context.l10n.settingsThemeDark,
                       selected:
                           ThemeController.instance.mode == ThemeMode.dark,
                       onTap: () => ThemeController.instance
@@ -88,7 +89,7 @@ class AppearanceSettingsScreen extends StatelessWidget {
   }
 
   Widget _divider(BuildContext context) => Padding(
-        padding: const EdgeInsets.only(left: 56),
+        padding: const EdgeInsetsDirectional.only(start: 56),
         child: Divider(
           height: 1,
           thickness: 1,
@@ -104,10 +105,12 @@ class ThemeModeRow extends StatelessWidget {
     required this.title,
     required this.selected,
     required this.onTap,
+    this.subtitle,
   });
 
   final IconData icon;
   final String title;
+  final String? subtitle;
   final bool selected;
   final VoidCallback onTap;
 
@@ -128,15 +131,32 @@ class ThemeModeRow extends StatelessWidget {
               Icon(icon, size: 20, color: iconColor),
               const SizedBox(width: 16),
               Expanded(
-                child: Text(
-                  title,
-                  style: GoogleFonts.getFont(
-                    'Geist',
-                    color: titleColor,
-                    fontSize: 15,
-                    fontWeight: FontWeight.w500,
-                    letterSpacing: -0.01,
-                  ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      title,
+                      style: GoogleFonts.getFont(
+                        'Geist',
+                        color: titleColor,
+                        fontSize: 15,
+                        fontWeight: FontWeight.w500,
+                        letterSpacing: -0.01,
+                      ),
+                    ),
+                    if (subtitle != null) ...[
+                      const SizedBox(height: 2),
+                      Text(
+                        subtitle!,
+                        style: GoogleFonts.getFont(
+                          'Geist',
+                          color: context.gridColors.text2,
+                          fontSize: 13,
+                          letterSpacing: -0.01,
+                        ),
+                      ),
+                    ],
+                  ],
                 ),
               ),
               if (selected)

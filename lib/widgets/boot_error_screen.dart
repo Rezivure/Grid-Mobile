@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:grid_frontend/l10n/l10n.dart';
 import 'package:grid_frontend/widgets/grid/grid_button.dart';
 
 /// Shown when a fatal boot step failed or timed out. Offers a retry, which
@@ -32,7 +33,7 @@ class BootErrorScreen extends StatelessWidget {
                 ),
                 const SizedBox(height: 24),
                 Text(
-                  'Grid couldn\'t start',
+                  context.l10n.appBootErrorTitle,
                   textAlign: TextAlign.center,
                   style: Theme.of(context).textTheme.headlineSmall?.copyWith(
                         fontWeight: FontWeight.w600,
@@ -40,8 +41,7 @@ class BootErrorScreen extends StatelessWidget {
                 ),
                 const SizedBox(height: 12),
                 Text(
-                  'Something went wrong while starting up. This is usually '
-                  'temporary — retrying normally fixes it.',
+                  context.l10n.appBootErrorBody,
                   textAlign: TextAlign.center,
                   style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                         color: colorScheme.onSurfaceVariant,
@@ -60,7 +60,7 @@ class BootErrorScreen extends StatelessWidget {
                 ),
                 const SizedBox(height: 32),
                 GridButton(
-                  label: 'Retry',
+                  label: context.l10n.commonRetry,
                   onPressed: onRetry,
                 ),
               ],

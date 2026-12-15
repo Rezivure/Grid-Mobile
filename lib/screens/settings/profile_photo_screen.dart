@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:grid_frontend/l10n/l10n.dart';
 
 import 'package:grid_frontend/styles/tokens.dart';
 import 'package:grid_frontend/styles/grid_colors.dart';
@@ -91,7 +92,7 @@ class ProfilePhotoScreen extends StatelessWidget {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              'Remove photo',
+                              context.l10n.settingsPhotoRemoveTitle,
                               style: GoogleFonts.getFont(
                                 'Geist',
                                 fontSize: 17,
@@ -101,7 +102,7 @@ class ProfilePhotoScreen extends StatelessWidget {
                             ),
                             const SizedBox(height: 2),
                             Text(
-                              'Your contacts will see your initial instead.',
+                              context.l10n.settingsPhotoRemoveBody,
                               style: GoogleFonts.getFont(
                                 'Geist',
                                 fontSize: 13,
@@ -120,7 +121,7 @@ class ProfilePhotoScreen extends StatelessWidget {
                     children: [
                       Expanded(
                         child: GridButton(
-                          label: 'Cancel',
+                          label: context.l10n.commonCancel,
                           style: GridButtonStyle.secondary,
                           onPressed: () => Navigator.pop(context, false),
                         ),
@@ -128,7 +129,7 @@ class ProfilePhotoScreen extends StatelessWidget {
                       const SizedBox(width: 12),
                       Expanded(
                         child: GridButton(
-                          label: 'Remove',
+                          label: context.l10n.commonRemove,
                           style: GridButtonStyle.danger,
                           onPressed: () => Navigator.pop(context, true),
                         ),
@@ -158,7 +159,7 @@ class ProfilePhotoScreen extends StatelessWidget {
         scrolledUnderElevation: 0,
         centerTitle: true,
         title: Text(
-          'Profile photo',
+          context.l10n.settingsPhotoTitle,
           style: GoogleFonts.getFont(
             'Geist',
             fontSize: 17,
@@ -180,7 +181,7 @@ class ProfilePhotoScreen extends StatelessWidget {
             _buildInfoCard(context),
             const SizedBox(height: 24),
             _buildAvatar(),
-            const GridSectionHeader(text: 'PROFILE PHOTO'),
+            GridSectionHeader(text: context.l10n.settingsPhotoSectionHeader),
             Container(
               decoration: BoxDecoration(
                 color: context.gridColors.surface,
@@ -192,8 +193,8 @@ class ProfilePhotoScreen extends StatelessWidget {
                 children: [
                   _ActionRow(
                     icon: Icons.camera_alt_outlined,
-                    label: 'Take a photo',
-                    subtitle: 'Use your camera',
+                    label: context.l10n.settingsPhotoTake,
+                    subtitle: context.l10n.settingsPhotoTakeSubtitle,
                     onTap: () => _run(context, onTakePhoto),
                   ),
                   Divider(
@@ -204,8 +205,8 @@ class ProfilePhotoScreen extends StatelessWidget {
                   ),
                   _ActionRow(
                     icon: Icons.photo_library_outlined,
-                    label: 'Choose from gallery',
-                    subtitle: 'Select an existing photo',
+                    label: context.l10n.settingsPhotoChoose,
+                    subtitle: context.l10n.settingsPhotoChooseSubtitle,
                     onTap: () => _run(context, onChooseFromGallery),
                   ),
                   Divider(
@@ -216,8 +217,8 @@ class ProfilePhotoScreen extends StatelessWidget {
                   ),
                   _ActionRow(
                     icon: Icons.delete_outline_rounded,
-                    label: 'Remove photo',
-                    subtitle: 'Revert to your initial',
+                    label: context.l10n.settingsPhotoRemoveTitle,
+                    subtitle: context.l10n.settingsPhotoRemoveSubtitle,
                     danger: true,
                     onTap: () => _confirmRemove(context),
                   ),
@@ -249,7 +250,7 @@ class ProfilePhotoScreen extends StatelessWidget {
           const SizedBox(width: 12),
           Expanded(
             child: Text(
-              'Your photo is end-to-end encrypted before it leaves the device.',
+              context.l10n.settingsPhotoEncrypted,
               style: GoogleFonts.getFont(
                 'Geist',
                 fontSize: 13,

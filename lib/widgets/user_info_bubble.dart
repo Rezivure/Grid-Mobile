@@ -11,6 +11,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 import 'package:provider/provider.dart';
 
+import 'package:grid_frontend/l10n/l10n.dart';
 import 'package:grid_frontend/services/in_app_notifier.dart';
 import 'package:grid_frontend/services/location_manager.dart';
 import 'package:grid_frontend/services/units_controller.dart';
@@ -54,7 +55,7 @@ class UserInfoBubble extends StatelessWidget {
     return '${km.round()} km';
   }
 
-  String? _formatBearing(LatLng? from, LatLng to) {
+  String? _formatBearing(BuildContext context, LatLng? from, LatLng to) {
     if (from == null) return null;
     final dLon = (to.longitude - from.longitude) * (math.pi / 180);
     final fromLat = from.latitude * (math.pi / 180);
@@ -64,7 +65,17 @@ class UserInfoBubble extends StatelessWidget {
         math.sin(fromLat) * math.cos(toLat) * math.cos(dLon);
     var bearing = math.atan2(y, x) * (180 / math.pi);
     bearing = (bearing + 360) % 360;
-    const dirs = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'];
+    final l10n = context.l10n;
+    final dirs = [
+      l10n.contactsCompassN,
+      l10n.contactsCompassNE,
+      l10n.contactsCompassE,
+      l10n.contactsCompassSE,
+      l10n.contactsCompassS,
+      l10n.contactsCompassSW,
+      l10n.contactsCompassW,
+      l10n.contactsCompassNW,
+    ];
     return dirs[((bearing + 22.5) ~/ 45) % 8];
   }
 
@@ -74,8 +85,8 @@ class UserInfoBubble extends StatelessWidget {
     Clipboard.setData(ClipboardData(text: coordinates));
 
     InAppNotifier.instance.show(
-      title: 'Coordinates copied',
-      message: 'Paste them into your maps app to navigate.',
+      title: context.l10n.contactsCoordinatesCopied,
+      message: context.l10n.contactsCoordinatesCopiedMessage,
       variant: InAppNotificationVariant.success,
       duration: const Duration(seconds: 2),
     );
@@ -121,7 +132,7 @@ class UserInfoBubble extends StatelessWidget {
                   ),
                   const SizedBox(height: 16),
                   Text(
-                    'Privacy Warning',
+                    context.l10n.contactsPrivacyWarning,
                     style: GoogleFonts.getFont(
                       'Geist',
                       fontSize: 22,
@@ -132,7 +143,7 @@ class UserInfoBubble extends StatelessWidget {
                   ),
                   const SizedBox(height: 12),
                   Text(
-                    'You are about to leave Grid and open this location in your maps application.\n\nThe location data will be shared with the external maps provider. Grid cannot ensure the privacy of this information once it leaves the app.',
+                    context.l10n.contactsLeaveGridWarning,
                     style: GoogleFonts.getFont(
                       'Geist',
                       fontSize: 14,
@@ -157,7 +168,7 @@ class UserInfoBubble extends StatelessWidget {
                               borderRadius: BorderRadius.circular(12),
                             ),
                           ),
-                          child: const Text('Cancel'),
+                          child: Text(context.l10n.commonCancel),
                         ),
                       ),
                       const SizedBox(width: 12),
@@ -174,9 +185,9 @@ class UserInfoBubble extends StatelessWidget {
                             ),
                             elevation: 0,
                           ),
-                          child: const Text(
-                            'Continue',
-                            style: TextStyle(fontWeight: FontWeight.w600),
+                          child: Text(
+                            context.l10n.commonContinue,
+                            style: const TextStyle(fontWeight: FontWeight.w600),
                           ),
                         ),
                       ),
@@ -224,7 +235,7 @@ class UserInfoBubble extends StatelessWidget {
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       Text(
-                        'Open in',
+                        context.l10n.contactsOpenIn,
                         style: GoogleFonts.getFont(
                           'Geist',
                           fontSize: 16,
@@ -254,7 +265,7 @@ class UserInfoBubble extends StatelessWidget {
                               horizontal: 16, vertical: 8),
                         ),
                         child: Text(
-                          'Cancel',
+                          context.l10n.commonCancel,
                           style: GoogleFonts.getFont(
                             'Geist',
                             color: context.gridColors.text3,
@@ -332,8 +343,8 @@ class UserInfoBubble extends StatelessWidget {
     } catch (e) {
       if (context.mounted) {
         InAppNotifier.instance.show(
-          title: 'Could not open maps application',
-          message: 'Install a maps app, or copy coordinates instead.',
+          title: context.l10n.contactsMapsOpenFailed,
+          message: context.l10n.contactsMapsOpenFailedMessage,
           variant: InAppNotificationVariant.error,
           duration: const Duration(seconds: 2),
         );
@@ -346,17 +357,20 @@ class UserInfoBubble extends StatelessWidget {
   ///   <1.4 m/s (~3 mph) → not moving, suppress
   ///   1.4–5 m/s         → WALKING
   ///   ≥5 m/s (~11 mph)  → DRIVING
-  String? _formatMotion(double? speedMps) {
+  _Motion? _formatMotion(double? speedMps) {
     if (speedMps == null || speedMps < 1.4) return null;
-    if (speedMps < 5) return 'WALKING';
-    return 'DRIVING';
+    if (speedMps < 5) return _Motion.walking;
+    return _Motion.driving;
   }
 
-  String _formatCoordinates(LatLng p) {
+  String _formatCoordinates(BuildContext context, LatLng p) {
+    final l10n = context.l10n;
     final lat = p.latitude;
     final lng = p.longitude;
-    final latStr = '${lat.abs().toStringAsFixed(4)}° ${lat >= 0 ? 'N' : 'S'}';
-    final lngStr = '${lng.abs().toStringAsFixed(4)}° ${lng >= 0 ? 'E' : 'W'}';
+    final latStr =
+        '${lat.abs().toStringAsFixed(4)}° ${lat >= 0 ? l10n.contactsCompassN : l10n.contactsCompassS}';
+    final lngStr =
+        '${lng.abs().toStringAsFixed(4)}° ${lng >= 0 ? l10n.contactsCompassE : l10n.contactsCompassW}';
     return '$latStr  $lngStr';
   }
 
@@ -373,7 +387,7 @@ class UserInfoBubble extends StatelessWidget {
     final myLocation =
         Provider.of<LocationManager>(context, listen: false).currentLatLng;
     final distanceLabel = _formatDistance(myLocation, position);
-    final bearingLabel = _formatBearing(myLocation, position);
+    final bearingLabel = _formatBearing(context, myLocation, position);
     final updatedLabel = lastUpdate == null
         ? null
         : TimeAgoFormatter.format(lastUpdate);
@@ -418,7 +432,7 @@ class UserInfoBubble extends StatelessWidget {
                     ],
                   ),
                   child: Padding(
-                    padding: const EdgeInsets.fromLTRB(14, 12, 10, 12),
+                    padding: const EdgeInsetsDirectional.fromSTEB(14, 12, 10, 12),
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -426,7 +440,7 @@ class UserInfoBubble extends StatelessWidget {
                         _IdentityRow(
                           userId: userId,
                           userName: userName,
-                          coordinatesLabel: _formatCoordinates(position),
+                          coordinatesLabel: _formatCoordinates(context, position),
                           onCopyCoordinates: () =>
                               _copyCoordinates(context, position),
                           onClose: onClose,
@@ -456,7 +470,7 @@ class UserInfoBubble extends StatelessWidget {
                             Expanded(
                               child: _MiniBtn(
                                 icon: Icons.near_me_rounded,
-                                label: 'Route',
+                                label: context.l10n.contactsActionRoute,
                                 onTap: () => _openInMaps(context, position),
                               ),
                             ),
@@ -671,7 +685,7 @@ class _StatusRow extends StatelessWidget {
     if (updated != null) {
       cells.add(
         _MonoCell(
-          primary: 'updated',
+          primary: context.l10n.contactsUpdatedLabel,
           secondary: updated!,
         ),
       );
@@ -691,10 +705,12 @@ class _StatusRow extends StatelessWidget {
 /// Action-row status display occupying what used to be the (always
 /// disabled) Chat slot. Matches _MiniBtn's height and chrome but
 /// renders motion + speed instead of being a tap target.
+enum _Motion { walking, driving }
+
 class _StatusCell extends StatelessWidget {
   const _StatusCell({required this.motion, this.speed});
 
-  final String? motion;
+  final _Motion? motion;
   final String? speed;
 
   @override
@@ -705,9 +721,9 @@ class _StatusCell extends StatelessWidget {
     final border = muted ? context.gridColors.hairline : context.gridColors.mintSoft;
 
     final IconData icon;
-    if (motion == 'DRIVING') {
+    if (motion == _Motion.driving) {
       icon = Icons.directions_car_filled_rounded;
-    } else if (motion == 'WALKING') {
+    } else if (motion == _Motion.walking) {
       icon = Icons.directions_walk_rounded;
     } else {
       icon = Icons.do_not_disturb_on_total_silence_rounded;
@@ -729,7 +745,11 @@ class _StatusCell extends StatelessWidget {
           const SizedBox(width: 6),
           Flexible(
             child: GridMono(
-              motion ?? 'STILL',
+              switch (motion) {
+                _Motion.driving => context.l10n.contactsMotionDriving,
+                _Motion.walking => context.l10n.contactsMotionWalking,
+                null => context.l10n.contactsMotionStill,
+              },
               size: 10.5,
               letterSpacing: 0.1,
               color: color,

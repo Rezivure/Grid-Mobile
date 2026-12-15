@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart' show defaultTargetPlatform;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import 'package:grid_frontend/l10n/l10n.dart';
 import 'package:grid_frontend/utilities/error_report.dart';
 
 /// Error dialog for failures the user cannot recover from on their own.
@@ -72,7 +73,7 @@ class _ErrorReportDialogState extends State<ErrorReportDialog> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    errorReportGuidance,
+                    context.l10n.appErrorReportGuidance,
                     style: TextStyle(
                       fontSize: 14,
                       height: 1.45,
@@ -126,7 +127,7 @@ class _ErrorReportDialogState extends State<ErrorReportDialog> {
           const SizedBox(width: 16),
           Expanded(
             child: Text(
-              'Something went wrong',
+              context.l10n.commonSomethingWentWrong,
               style: TextStyle(
                 fontSize: 20,
                 fontWeight: FontWeight.bold,
@@ -187,7 +188,7 @@ class _ErrorReportDialogState extends State<ErrorReportDialog> {
             color: colorScheme.onPrimary,
           ),
           label: Text(
-            _copied ? 'Copied' : 'Copy error details',
+            _copied ? context.l10n.appErrorReportCopied : context.l10n.appErrorReportCopy,
             style: TextStyle(
               color: colorScheme.onPrimary,
               fontWeight: FontWeight.w600,
@@ -208,8 +209,8 @@ class _ErrorReportDialogState extends State<ErrorReportDialog> {
           padding: const EdgeInsets.symmetric(vertical: 14),
           foregroundColor: colorScheme.onSurfaceVariant,
         ),
-        child: const Text(
-          'Close',
+        child: Text(
+          context.l10n.commonClose,
           style: TextStyle(fontWeight: FontWeight.w500, fontSize: 15),
         ),
       ),

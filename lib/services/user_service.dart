@@ -7,6 +7,7 @@ import 'package:collection/collection.dart';
 import 'package:grid_frontend/repositories/location_repository.dart';
 import 'package:grid_frontend/models/grid_user.dart';
 import 'package:grid_frontend/utilities/utils.dart';
+import 'package:grid_frontend/l10n/l10n.dart';
 import 'package:grid_frontend/repositories/sharing_preferences_repository.dart';
 import 'package:http/http.dart' as http;
 
@@ -73,14 +74,14 @@ class UserService {
   Future<String> getLastSeenTime(String userId) async {
     try {
       final location = await locationRepository.getLatestLocationFromHistory(userId);
-      if (location == null) return 'Offline';
+      if (location == null) return L10n.current.commonOffline;
       final lastTimestamp = location.timestamp;
-      if (lastTimestamp == "null") return 'Offline';
+      if (lastTimestamp == "null") return L10n.current.commonOffline;
       final lastSeen = DateTime.parse(lastTimestamp);
       return timeAgo(lastSeen); // Use the utility function
     } catch (e) {
       print("Error fetching last seen time for user $userId: $e");
-      return 'Offline';
+      return L10n.current.commonOffline;
     }
   }
 

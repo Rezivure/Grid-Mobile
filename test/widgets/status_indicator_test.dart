@@ -1,14 +1,19 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:grid_frontend/l10n/l10n.dart';
 import 'package:grid_frontend/widgets/status_indictator.dart';
+
+String ago(Duration d) => DateTime.now().subtract(d).toIso8601String();
 
 void main() {
   group('StatusIndicator Widget Tests', () {
-    Widget createWidget({required String timeAgo, String? membershipStatus}) {
+    Widget createWidget({required String? lastSeen, String? membershipStatus}) {
       return MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
         home: Scaffold(
           body: StatusIndicator(
-            timeAgo: timeAgo,
+            lastSeen: lastSeen,
             membershipStatus: membershipStatus,
           ),
         ),
@@ -19,7 +24,7 @@ void main() {
       testWidgets('should display invitation sent when membershipStatus is invite', (WidgetTester tester) async {
         // Arrange & Act
         await tester.pumpWidget(
-          createWidget(timeAgo: '1m ago', membershipStatus: 'invite'),
+          createWidget(lastSeen: ago(const Duration(minutes: 1)), membershipStatus: 'invite'),
         );
 
         // Assert
@@ -30,7 +35,7 @@ void main() {
       testWidgets('should use orange styling for invitation status', (WidgetTester tester) async {
         // Arrange & Act
         await tester.pumpWidget(
-          createWidget(timeAgo: '1m ago', membershipStatus: 'invite'),
+          createWidget(lastSeen: ago(const Duration(minutes: 1)), membershipStatus: 'invite'),
         );
 
         // Assert
@@ -46,7 +51,7 @@ void main() {
       testWidgets('should display "Active now" for "Just now"', (WidgetTester tester) async {
         // Arrange & Act
         await tester.pumpWidget(
-          createWidget(timeAgo: 'Just now'),
+          createWidget(lastSeen: ago(Duration.zero)),
         );
 
         // Assert
@@ -57,7 +62,7 @@ void main() {
       testWidgets('should display "Active now" for seconds ago', (WidgetTester tester) async {
         // Arrange & Act
         await tester.pumpWidget(
-          createWidget(timeAgo: '30s ago'),
+          createWidget(lastSeen: ago(const Duration(seconds: 40))),
         );
 
         // Assert
@@ -68,7 +73,7 @@ void main() {
       testWidgets('should display time ago for minutes', (WidgetTester tester) async {
         // Arrange & Act
         await tester.pumpWidget(
-          createWidget(timeAgo: '5m ago'),
+          createWidget(lastSeen: ago(const Duration(minutes: 5, seconds: 10))),
         );
 
         // Assert
@@ -79,7 +84,7 @@ void main() {
       testWidgets('should display time ago for hours', (WidgetTester tester) async {
         // Arrange & Act
         await tester.pumpWidget(
-          createWidget(timeAgo: '2h ago'),
+          createWidget(lastSeen: ago(const Duration(hours: 2, minutes: 5))),
         );
 
         // Assert
@@ -90,7 +95,7 @@ void main() {
       testWidgets('should display time ago for days', (WidgetTester tester) async {
         // Arrange & Act
         await tester.pumpWidget(
-          createWidget(timeAgo: '3d ago'),
+          createWidget(lastSeen: ago(const Duration(days: 3, hours: 1))),
         );
 
         // Assert
@@ -101,7 +106,7 @@ void main() {
       testWidgets('should display "Offline" for unknown status', (WidgetTester tester) async {
         // Arrange & Act
         await tester.pumpWidget(
-          createWidget(timeAgo: 'unknown'),
+          createWidget(lastSeen: 'unknown'),
         );
 
         // Assert
@@ -114,7 +119,7 @@ void main() {
       testWidgets('should have proper container styling', (WidgetTester tester) async {
         // Arrange & Act
         await tester.pumpWidget(
-          createWidget(timeAgo: 'Just now'),
+          createWidget(lastSeen: ago(Duration.zero)),
         );
 
         // Assert - Check that container exists
@@ -128,7 +133,7 @@ void main() {
       testWidgets('should have proper row layout', (WidgetTester tester) async {
         // Arrange & Act
         await tester.pumpWidget(
-          createWidget(timeAgo: 'Just now'),
+          createWidget(lastSeen: ago(Duration.zero)),
         );
 
         // Assert - Check that Row widget exists with icon and text
@@ -142,10 +147,10 @@ void main() {
     });
 
     group('Edge Cases', () {
-      testWidgets('should handle empty timeAgo string', (WidgetTester tester) async {
+      testWidgets('should handle empty lastSeen string', (WidgetTester tester) async {
         // Arrange & Act
         await tester.pumpWidget(
-          createWidget(timeAgo: ''),
+          createWidget(lastSeen: ''),
         );
 
         // Assert - Should fall back to "Offline"
@@ -153,10 +158,10 @@ void main() {
         expect(find.byIcon(Icons.circle_outlined), findsOneWidget);
       });
 
-      testWidgets('should prioritize membershipStatus over timeAgo', (WidgetTester tester) async {
+      testWidgets('should prioritize membershipStatus over lastSeen', (WidgetTester tester) async {
         // Arrange & Act
         await tester.pumpWidget(
-          createWidget(timeAgo: 'Just now', membershipStatus: 'invite'),
+          createWidget(lastSeen: ago(Duration.zero), membershipStatus: 'invite'),
         );
 
         // Assert - Should show invitation, not time status
@@ -167,7 +172,7 @@ void main() {
       testWidgets('should handle minutes over 10', (WidgetTester tester) async {
         // Arrange & Act
         await tester.pumpWidget(
-          createWidget(timeAgo: '15m ago'),
+          createWidget(lastSeen: ago(const Duration(minutes: 15, seconds: 10))),
         );
 
         // Assert - Should still display the time

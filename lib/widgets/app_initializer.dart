@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
+import 'package:grid_frontend/l10n/l10n.dart';
 import 'package:matrix/matrix.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import '../screens/onboarding/welcome_screen.dart';
@@ -73,8 +74,8 @@ class _AppInitializerState extends State<AppInitializer>
       }
     } catch (_) {
       if (mounted) {
-        setState(() => _deletionLoadError =
-            'Could not check your saved deletion request. Unlock your device and try again.');
+        setState(() =>
+            _deletionLoadError = context.l10n.appDeletionCheckFailed);
       }
       return;
     }
@@ -128,7 +129,7 @@ class _AppInitializerState extends State<AppInitializer>
                 setState(() => _deletionLoadError = null);
                 _initializeApp();
               },
-              child: const Text('Try again')),
+              child: Text(context.l10n.commonTryAgain)),
         ]),
       ))));
     }

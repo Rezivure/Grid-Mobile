@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:grid_frontend/l10n/l10n.dart';
 
 class RemindMeLaterButton extends StatelessWidget {
   final void Function()? onPressed;
@@ -16,7 +17,7 @@ class RemindMeLaterButton extends StatelessWidget {
         ),
       ),
       child: Text(
-        'Remind Me Later',
+        context.l10n.appRemindMeLater,
         style: TextStyle(
           color: ColorScheme.of(context).onSurface.withValues(alpha: 0.6),
           fontWeight: FontWeight.w500,

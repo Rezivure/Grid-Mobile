@@ -8,6 +8,8 @@ import 'package:permission_handler/permission_handler.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import 'package:grid_frontend/l10n/l10n.dart';
+
 import '../styles/tokens.dart';
 import '../styles/grid_colors.dart';
 import 'grid/grid_button.dart';
@@ -161,11 +163,10 @@ class _OnboardingModalState extends State<OnboardingModal>
           preset: TrackingPreset.balanced,
           config: LocationConfig(
             backgroundPermissionRationale: PermissionRationale(
-              title: 'Allow background location?',
-              message:
-                  'This app collects location data to enable real-time location sharing with your chosen contacts, even when not open.',
-              positiveAction: 'Allow',
-              negativeAction: 'Cancel',
+              title: context.l10n.onboardingBackgroundLocationTitle,
+              message: context.l10n.onboardingBackgroundLocationMessage,
+              positiveAction: context.l10n.onboardingAllow,
+              negativeAction: context.l10n.commonCancel,
             ),
           ),
         );
@@ -263,7 +264,7 @@ class _OnboardingModalState extends State<OnboardingModal>
         mainAxisSize: MainAxisSize.min,
         children: [
           GridButton(
-            label: 'Continue',
+            label: context.l10n.commonContinue,
             onPressed: _continueEnabled ? _onContinue : null,
           ),
           if (_currentPage == 1) ...[
@@ -278,7 +279,7 @@ class _OnboardingModalState extends State<OnboardingModal>
                 foregroundColor: context.gridColors.text3,
               ),
               child: Text(
-                'Not now',
+                context.l10n.onboardingNotNow,
                 style: GoogleFonts.getFont(
                   'Geist',
                   fontSize: 13,
@@ -309,7 +310,7 @@ class _OnboardingModalState extends State<OnboardingModal>
                 _LogoHero(),
                 const SizedBox(height: 22),
                 Text(
-                  'Welcome to grid.',
+                  context.l10n.onboardingWelcomeToGrid,
                   textAlign: TextAlign.center,
                   style: GoogleFonts.getFont(
                     'Geist',
@@ -322,8 +323,7 @@ class _OnboardingModalState extends State<OnboardingModal>
                 ),
                 const SizedBox(height: 8),
                 Text(
-                  'Location sharing without compromise — '
-                  'encrypted, private, fully yours.',
+                  context.l10n.onboardingValueProp,
                   textAlign: TextAlign.center,
                   style: GoogleFonts.getFont(
                     'Geist',
@@ -355,7 +355,7 @@ class _OnboardingModalState extends State<OnboardingModal>
           const _PermissionBanner(),
           const SizedBox(height: 22),
           Text(
-            'Allow location',
+            context.l10n.onboardingAllowLocation,
             style: GoogleFonts.getFont(
               'Geist',
               fontSize: 24,
@@ -367,7 +367,7 @@ class _OnboardingModalState extends State<OnboardingModal>
           ),
           const SizedBox(height: 6),
           Text(
-            'End-to-end encrypted. Only visible to people you add.',
+            context.l10n.onboardingAllowLocationSubtitle,
             style: GoogleFonts.getFont(
               'Geist',
               fontSize: 14,
@@ -381,8 +381,8 @@ class _OnboardingModalState extends State<OnboardingModal>
             icon: Icons.location_on_rounded,
             iconColor: context.gridColors.danger,
             iconBg: context.gridColors.dangerSoft,
-            title: 'Location',
-            subtitle: 'Always',
+            title: context.l10n.onboardingPermissionLocation,
+            subtitle: context.l10n.onboardingPermissionAlways,
             state: _location,
             requiredAction: true,
             onAllow: _requestLocation,
@@ -392,8 +392,10 @@ class _OnboardingModalState extends State<OnboardingModal>
             icon: Icons.directions_run_rounded,
             iconColor: context.gridColors.amber,
             iconBg: context.gridColors.amberSoft,
-            title: Platform.isIOS ? 'Motion & Fitness' : 'Motion',
-            subtitle: 'Saves battery',
+            title: Platform.isIOS
+                ? context.l10n.onboardingPermissionMotionFitness
+                : context.l10n.onboardingPermissionMotion,
+            subtitle: context.l10n.onboardingPermissionSavesBattery,
             state: _motion,
             requiredAction: false,
             onAllow: _requestMotion,
@@ -612,9 +614,9 @@ class _RowTrailing extends StatelessWidget {
             tapTargetSize: MaterialTapTargetSize.shrinkWrap,
             foregroundColor: context.gridColors.amber,
           ),
-          child: const Text(
-            'Settings',
-            style: TextStyle(
+          child: Text(
+            context.l10n.onboardingPermissionOpenSettings,
+            style: const TextStyle(
               fontSize: 13,
               fontWeight: FontWeight.w600,
             ),
@@ -629,9 +631,9 @@ class _RowTrailing extends StatelessWidget {
             tapTargetSize: MaterialTapTargetSize.shrinkWrap,
             foregroundColor: context.gridColors.mint,
           ),
-          child: const Text(
-            'Allow',
-            style: TextStyle(
+          child: Text(
+            context.l10n.onboardingAllow,
+            style: const TextStyle(
               fontSize: 14,
               fontWeight: FontWeight.w600,
             ),
@@ -668,10 +670,10 @@ class _BenefitChips extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final items = const [
-      ('End-to-end encrypted', Icons.lock_outline_rounded),
-      ('Only people you choose', Icons.shield_outlined),
-      ('Open source', Icons.code_rounded),
+    final items = [
+      (context.l10n.onboardingChipEncrypted, Icons.lock_outline_rounded),
+      (context.l10n.onboardingChipOnlyPeopleYouChoose, Icons.shield_outlined),
+      (context.l10n.onboardingChipOpenSource, Icons.code_rounded),
     ];
     return Column(
       mainAxisSize: MainAxisSize.min,
@@ -724,6 +726,9 @@ class _Chip extends StatelessWidget {
 class _PrivacyPolicyLine extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
+    const marker = '\u0001';
+    final parts =
+        context.l10n.onboardingSkepticalPrivacy(marker).split(marker);
     return Center(
       child: RichText(
         textAlign: TextAlign.center,
@@ -735,9 +740,9 @@ class _PrivacyPolicyLine extends StatelessWidget {
             height: 1.4,
           ),
           children: [
-            const TextSpan(text: 'Skeptical? Read our '),
+            TextSpan(text: parts.first),
             TextSpan(
-              text: 'Privacy Policy',
+              text: context.l10n.onboardingPrivacyPolicy,
               style: TextStyle(
                 color: context.gridColors.mint,
                 fontWeight: FontWeight.w600,
@@ -752,7 +757,7 @@ class _PrivacyPolicyLine extends StatelessWidget {
                   }
                 },
             ),
-            const TextSpan(text: '.'),
+            if (parts.length > 1) TextSpan(text: parts.sublist(1).join()),
           ],
         ),
       ),
@@ -775,7 +780,7 @@ class _StepCounter extends StatelessWidget {
         border: Border.all(color: context.gridColors.hairline),
       ),
       child: GridMono(
-        'ONBOARDING · $step OF $total',
+        context.l10n.onboardingStepCounter(step, total),
         size: 10,
         color: context.gridColors.text2,
         letterSpacing: 0.12,

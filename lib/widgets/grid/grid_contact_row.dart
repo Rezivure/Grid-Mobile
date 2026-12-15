@@ -6,6 +6,7 @@ import 'grid_avatar.dart';
 import 'grid_mono.dart';
 import 'grid_status_pill.dart';
 import 'sharing_row_state.dart';
+import 'package:grid_frontend/l10n/l10n.dart';
 
 /// 52pt min-height contact row — used in the bottom sheet's contacts list
 /// and the standalone contacts list.
@@ -97,7 +98,7 @@ class GridContactRow extends StatelessWidget {
                         ),
                         if (isAgent) ...[
                           const SizedBox(width: 6),
-                          const GridMono('Agent', size: 10),
+                          GridMono(context.l10n.mapAgentBadge, size: 10),
                         ],
                         if (sharingState == SharingRowState.scheduledOut) ...[
                           const SizedBox(width: 4),

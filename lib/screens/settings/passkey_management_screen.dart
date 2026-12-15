@@ -1,6 +1,8 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:grid_frontend/l10n/l10n.dart';
+import 'package:intl/intl.dart';
 import 'package:passkeys/types.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:grid_frontend/services/in_app_notifier.dart';
@@ -46,7 +48,7 @@ class _PasskeyManagementScreenState extends State<PasskeyManagementScreen> {
       final jwt = await _getJwt();
       if (jwt == null) {
         setState(() {
-          _error = 'Not authenticated';
+          _error = L10n.current.accountNotAuthenticated;
           _isLoading = false;
         });
         return;
@@ -60,7 +62,7 @@ class _PasskeyManagementScreenState extends State<PasskeyManagementScreen> {
     } catch (e) {
       debugPrint('Load passkeys error: $e');
       setState(() {
-        _error = 'Failed to load passkeys';
+        _error = L10n.current.passkeyLoadFailed;
         _isLoading = false;
       });
     }
@@ -74,24 +76,26 @@ class _PasskeyManagementScreenState extends State<PasskeyManagementScreen> {
       setState(() => _isLoading = true);
       await _passkeyService.registerPasskey(jwt);
 
-      _showStyledSnackBar('Passkey added successfully', subtext: 'You can use it to sign in next time.');
+      _showStyledSnackBar(L10n.current.passkeyAdded,
+          subtext: L10n.current.passkeyAddedSubtext);
 
       await _loadPasskeys();
     } on ExcludeCredentialsCanNotBeRegisteredException {
       setState(() => _isLoading = false);
-      _showStyledSnackBar('A passkey from this device is already registered', subtext: 'No need to add it again.');
+      _showStyledSnackBar(L10n.current.passkeyAlreadyRegistered,
+          subtext: L10n.current.passkeyAlreadyRegisteredSubtext);
     } on PasskeyAuthCancelledException {
       setState(() => _isLoading = false);
     } catch (e) {
       setState(() => _isLoading = false);
       final isUnsupported = e.toString().contains('not expected challenge');
       final message = isUnsupported
-          ? 'This passkey provider is not supported. Please use iCloud Keychain.'
-          : 'Failed to add passkey';
+          ? L10n.current.passkeyProviderUnsupported
+          : L10n.current.passkeyAddFailed;
       _showStyledSnackBar(
         message,
         isError: true,
-        subtext: isUnsupported ? null : 'Please try again.',
+        subtext: isUnsupported ? null : L10n.current.passkeyPleaseTryAgain,
       );
     }
   }
@@ -162,7 +166,7 @@ class _PasskeyManagementScreenState extends State<PasskeyManagementScreen> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              'Delete passkey',
+                              context.l10n.passkeyDeleteTitle,
                               style: GoogleFonts.getFont(
                                 'Geist',
                                 fontSize: 17,
@@ -172,7 +176,7 @@ class _PasskeyManagementScreenState extends State<PasskeyManagementScreen> {
                             ),
                             const SizedBox(height: 2),
                             Text(
-                              "This can't be undone.",
+                              context.l10n.passkeyDeleteSubtitle,
                               style: GoogleFonts.getFont(
                                 'Geist',
                                 fontSize: 13,
@@ -207,7 +211,7 @@ class _PasskeyManagementScreenState extends State<PasskeyManagementScreen> {
                             const SizedBox(width: 10),
                             Expanded(
                               child: Text(
-                                "You won't be able to use this passkey to sign in anymore.",
+                                context.l10n.passkeyDeleteWarning,
                                 style: GoogleFonts.getFont(
                                   'Geist',
                                   fontSize: 13,
@@ -224,7 +228,7 @@ class _PasskeyManagementScreenState extends State<PasskeyManagementScreen> {
                         children: [
                           Expanded(
                             child: GridButton(
-                              label: 'Cancel',
+                              label: context.l10n.commonCancel,
                               style: GridButtonStyle.secondary,
                               onPressed: () =>
                                   Navigator.pop(context, false),
@@ -233,7 +237,7 @@ class _PasskeyManagementScreenState extends State<PasskeyManagementScreen> {
                           const SizedBox(width: 12),
                           Expanded(
                             child: GridButton(
-                              label: 'Delete',
+                              label: context.l10n.commonDelete,
                               style: GridButtonStyle.danger,
                               onPressed: () =>
                                   Navigator.pop(context, true),
@@ -259,20 +263,21 @@ class _PasskeyManagementScreenState extends State<PasskeyManagementScreen> {
 
       setState(() => _isLoading = true);
       await _passkeyService.deletePasskey(jwt, passkey.credentialId);
-      _showStyledSnackBar('Passkey deleted', subtext: 'It can no longer be used to sign in.');
+      _showStyledSnackBar(L10n.current.passkeyDeleted,
+          subtext: L10n.current.passkeyDeletedSubtext);
       await _loadPasskeys();
     } catch (e) {
       setState(() => _isLoading = false);
       final isOnlyPasskey = e.toString().contains('only passkey');
       final message = isOnlyPasskey
-          ? 'Cannot delete your only passkey'
-          : 'Failed to delete passkey';
+          ? L10n.current.passkeyCannotDeleteOnly
+          : L10n.current.passkeyDeleteFailed;
       _showStyledSnackBar(
         message,
         isError: true,
         subtext: isOnlyPasskey
-            ? 'Add another passkey first, then remove this one.'
-            : 'Please try again.',
+            ? L10n.current.passkeyCannotDeleteOnlySubtext
+            : L10n.current.passkeyPleaseTryAgain,
       );
     }
   }
@@ -334,7 +339,7 @@ class _PasskeyManagementScreenState extends State<PasskeyManagementScreen> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              'Rename passkey',
+                              context.l10n.passkeyRenameTitle,
                               style: GoogleFonts.getFont(
                                 'Geist',
                                 fontSize: 17,
@@ -344,7 +349,7 @@ class _PasskeyManagementScreenState extends State<PasskeyManagementScreen> {
                             ),
                             const SizedBox(height: 2),
                             Text(
-                              'Give this passkey a recognizable name',
+                              context.l10n.passkeyRenameSubtitle,
                               style: GoogleFonts.getFont(
                                 'Geist',
                                 fontSize: 13,
@@ -371,7 +376,7 @@ class _PasskeyManagementScreenState extends State<PasskeyManagementScreen> {
                         ),
                         cursorColor: context.gridColors.mint,
                         decoration: InputDecoration(
-                          hintText: 'e.g. YubiKey, iPhone, Work laptop',
+                          hintText: context.l10n.passkeyRenameHint,
                           hintStyle: GoogleFonts.getFont(
                             'Geist',
                             color: context.gridColors.text3,
@@ -412,7 +417,7 @@ class _PasskeyManagementScreenState extends State<PasskeyManagementScreen> {
                         children: [
                           Expanded(
                             child: GridButton(
-                              label: 'Cancel',
+                              label: context.l10n.commonCancel,
                               style: GridButtonStyle.secondary,
                               onPressed: () => Navigator.pop(context),
                             ),
@@ -420,7 +425,7 @@ class _PasskeyManagementScreenState extends State<PasskeyManagementScreen> {
                           const SizedBox(width: 12),
                           Expanded(
                             child: GridButton(
-                              label: 'Save',
+                              label: context.l10n.commonSave,
                               style: GridButtonStyle.primary,
                               onPressed: () => Navigator.pop(
                                 context,
@@ -449,7 +454,8 @@ class _PasskeyManagementScreenState extends State<PasskeyManagementScreen> {
       await _passkeyService.renamePasskey(jwt, passkey.credentialId, name);
       await _loadPasskeys();
     } catch (e) {
-      _showStyledSnackBar('Failed to rename passkey', isError: true, subtext: 'Please try again.');
+      _showStyledSnackBar(L10n.current.passkeyRenameFailed,
+          isError: true, subtext: L10n.current.passkeyPleaseTryAgain);
     }
   }
 
@@ -472,7 +478,7 @@ class _PasskeyManagementScreenState extends State<PasskeyManagementScreen> {
                 children: [
                   _menuRow(
                     icon: Icons.edit_outlined,
-                    label: 'Rename',
+                    label: context.l10n.passkeyRename,
                     onTap: () => Navigator.pop(context, 'rename'),
                   ),
                   Divider(
@@ -482,7 +488,7 @@ class _PasskeyManagementScreenState extends State<PasskeyManagementScreen> {
                   ),
                   _menuRow(
                     icon: Icons.delete_outline,
-                    label: 'Delete',
+                    label: context.l10n.commonDelete,
                     color: context.gridColors.danger,
                     onTap: () => Navigator.pop(context, 'delete'),
                   ),
@@ -544,7 +550,7 @@ class _PasskeyManagementScreenState extends State<PasskeyManagementScreen> {
         scrolledUnderElevation: 0,
         centerTitle: true,
         title: Text(
-          'Passkeys',
+          context.l10n.passkeyTitle,
           style: GoogleFonts.getFont(
             'Geist',
             fontSize: 17,
@@ -560,8 +566,9 @@ class _PasskeyManagementScreenState extends State<PasskeyManagementScreen> {
         actions: [
           if (!_isLoading && _error == null)
             Padding(
-              padding: const EdgeInsets.only(right: 8),
+              padding: const EdgeInsetsDirectional.only(end: 8),
               child: IconButton(
+                tooltip: context.l10n.passkeyAddTooltip,
                 icon: Icon(Icons.add, color: context.gridColors.mint),
                 onPressed: _addPasskey,
               ),
@@ -616,7 +623,7 @@ class _PasskeyManagementScreenState extends State<PasskeyManagementScreen> {
             ),
             const SizedBox(height: 20),
             GridButton(
-              label: 'Retry',
+              label: context.l10n.commonRetry,
               expand: false,
               onPressed: _loadPasskeys,
             ),
@@ -640,11 +647,11 @@ class _PasskeyManagementScreenState extends State<PasskeyManagementScreen> {
           _buildInfoCard(),
           const SizedBox(height: 8),
           GridSectionHeader(
-            text: 'YOUR PASSKEYS',
+            text: context.l10n.passkeyYourPasskeys,
             trailing: _passkeys.isEmpty
                 ? null
                 : GridMono(
-                    '${_passkeys.length} ACTIVE',
+                    context.l10n.passkeyActiveCount(_passkeys.length),
                     color: context.gridColors.text3,
                     size: 10.5,
                     letterSpacing: 0.12,
@@ -689,7 +696,7 @@ class _PasskeyManagementScreenState extends State<PasskeyManagementScreen> {
           const SizedBox(width: 12),
           Expanded(
             child: Text(
-              'Sign in with Face ID, Touch ID, or your device PIN — phishing-proof and faster.',
+              context.l10n.passkeyInfo,
               style: GoogleFonts.getFont(
                 'Geist',
                 fontSize: 13,
@@ -730,7 +737,7 @@ class _PasskeyManagementScreenState extends State<PasskeyManagementScreen> {
           ),
           const SizedBox(height: 14),
           Text(
-            'No passkeys yet',
+            context.l10n.passkeyEmptyTitle,
             style: GoogleFonts.getFont(
               'Geist',
               fontSize: 16,
@@ -740,7 +747,7 @@ class _PasskeyManagementScreenState extends State<PasskeyManagementScreen> {
           ),
           const SizedBox(height: 4),
           Text(
-            'Add a passkey for faster, more secure login.',
+            context.l10n.passkeyEmptyBody,
             style: GoogleFonts.getFont(
               'Geist',
               fontSize: 13,
@@ -758,8 +765,12 @@ class _PasskeyManagementScreenState extends State<PasskeyManagementScreen> {
     required bool isCurrentDevice,
   }) {
     final name = passkey.name ??
-        (passkey.backedUp ? 'Synced passkey' : 'Security key');
-    final typeLabel = passkey.backedUp ? 'SYNCED' : 'HARDWARE';
+        (passkey.backedUp
+            ? context.l10n.passkeyDefaultNameSynced
+            : context.l10n.passkeyDefaultNameSecurityKey);
+    final typeLabel = passkey.backedUp
+        ? context.l10n.passkeyTypeSynced
+        : context.l10n.passkeyTypeHardware;
     final tileBg =
         passkey.backedUp ? context.gridColors.mintFaint : context.gridColors.amberSoft;
     final iconColor =
@@ -784,7 +795,7 @@ class _PasskeyManagementScreenState extends State<PasskeyManagementScreen> {
       key: Key(passkey.credentialId),
       direction: DismissDirection.endToStart,
       background: Container(
-        alignment: Alignment.centerRight,
+        alignment: AlignmentDirectional.centerEnd,
         padding: const EdgeInsets.symmetric(horizontal: 20),
         decoration: BoxDecoration(
           color: context.gridColors.dangerSoft,
@@ -808,7 +819,7 @@ class _PasskeyManagementScreenState extends State<PasskeyManagementScreen> {
               border: cardBorder,
             ),
             child: Padding(
-              padding: const EdgeInsets.fromLTRB(14, 14, 6, 14),
+              padding: const EdgeInsetsDirectional.fromSTEB(14, 14, 6, 14),
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
@@ -858,7 +869,7 @@ class _PasskeyManagementScreenState extends State<PasskeyManagementScreen> {
                             ),
                             if (isCurrentDevice)
                               _MonoChip(
-                                label: 'THIS DEVICE',
+                                label: context.l10n.passkeyThisDevice,
                                 bg: context.gridColors.surface2,
                                 fg: context.gridColors.text2,
                               ),
@@ -893,47 +904,32 @@ class _PasskeyManagementScreenState extends State<PasskeyManagementScreen> {
   }
 
   String _formatAdded(DateTime? dt) {
-    if (dt == null) return 'ADDED —';
-    const months = [
-      'JAN',
-      'FEB',
-      'MAR',
-      'APR',
-      'MAY',
-      'JUN',
-      'JUL',
-      'AUG',
-      'SEP',
-      'OCT',
-      'NOV',
-      'DEC',
-    ];
-    return 'ADDED ${months[dt.month - 1]} ${dt.day}';
+    if (dt == null) return context.l10n.passkeyAddedUnknown;
+    return context.l10n
+        .passkeyAddedOn(DateFormat.MMMd().format(dt).toUpperCase());
   }
 
   String? _formatLastUsed(DateTime? dt) {
     if (dt == null) return null;
+    final l10n = context.l10n;
     final now = DateTime.now();
     final diff = now.difference(dt);
-    if (diff.inMinutes < 1) return 'LAST USED JUST NOW';
+    if (diff.inMinutes < 1) return l10n.passkeyLastUsedJustNow;
     if (diff.inMinutes < 60) {
-      return 'LAST USED ${diff.inMinutes} MIN AGO';
+      return l10n.passkeyLastUsedMinutes(diff.inMinutes);
     }
     if (diff.inHours < 24) {
-      return 'LAST USED ${diff.inHours} HR AGO';
+      return l10n.passkeyLastUsedHours(diff.inHours);
     }
-    if (diff.inDays == 1) return 'LAST USED YESTERDAY';
-    if (diff.inDays < 7) return 'LAST USED ${diff.inDays} DAYS AGO';
+    if (diff.inDays == 1) return l10n.passkeyLastUsedYesterday;
+    if (diff.inDays < 7) return l10n.passkeyLastUsedDays(diff.inDays);
     if (diff.inDays < 30) {
-      final weeks = (diff.inDays / 7).floor();
-      return 'LAST USED $weeks ${weeks == 1 ? 'WEEK' : 'WEEKS'} AGO';
+      return l10n.passkeyLastUsedWeeks((diff.inDays / 7).floor());
     }
     if (diff.inDays < 365) {
-      final months = (diff.inDays / 30).floor();
-      return 'LAST USED $months ${months == 1 ? 'MONTH' : 'MONTHS'} AGO';
+      return l10n.passkeyLastUsedMonths((diff.inDays / 30).floor());
     }
-    final years = (diff.inDays / 365).floor();
-    return 'LAST USED $years ${years == 1 ? 'YEAR' : 'YEARS'} AGO';
+    return l10n.passkeyLastUsedYears((diff.inDays / 365).floor());
   }
 }
 

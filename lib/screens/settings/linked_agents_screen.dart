@@ -3,6 +3,8 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:grid_frontend/l10n/l10n.dart';
+import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:qr_code_scanner_plus/qr_code_scanner_plus.dart';
 
@@ -81,7 +83,7 @@ class _LinkedAgentsScreenState extends State<LinkedAgentsScreen> {
         _error = null;
       } catch (e) {
         _agents = await _service.cached();
-        _error = 'Could not refresh agents. Showing saved connections.';
+        _error = L10n.current.agentsRefreshFailed;
       }
       _blocked = await _service.locallyBlocked();
       _removing = await _service.pendingRemovals();
@@ -147,11 +149,10 @@ class _LinkedAgentsScreenState extends State<LinkedAgentsScreen> {
         _history[agent.id] = await _service.sentHistory(agent.id);
       }
       if (manual && !sent) {
-        _error =
-            'No update sent yet. Check location permission and sharing, then retry.';
+        _error = L10n.current.agentsNoUpdateSent;
       }
     } catch (_) {
-      if (manual) _error = 'Could not send a location yet. Please retry.';
+      if (manual) _error = L10n.current.agentsSendFailed;
     } finally {
       if (mounted) {
         setState(() {
@@ -195,26 +196,19 @@ class _LinkedAgentsScreenState extends State<LinkedAgentsScreen> {
         final pending = await _service.preview(id);
         if (!mounted) return;
         final approved = await _confirm(
-          title: 'Connect ${pending.name}?',
-          confirmLabel: 'Allow location access',
+          title: context.l10n.agentsConnectTitle(pending.name),
+          confirmLabel: context.l10n.agentsAllowLocationAccess,
           content: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text(
-                  'Check that this code matches the one displayed by your agent.'),
+              Text(context.l10n.agentsCheckCode),
               const SizedBox(height: 16),
               Center(
                   child: GridMono(pending.confirmationCode,
                       size: 28, color: context.gridColors.mint)),
               const SizedBox(height: 16),
-              const Text(
-                  'Allow this agent to read your precise location, accuracy, and timestamps '
-                  'while sharing is enabled, including in the background when your phone permits it. '
-                  'This lets the agent provide location-aware assistance. '
-                  'Your AI provider may receive and retain locations when the agent uses them. '
-                  'Any agent allowed to use this Grid connection can access your shared locations. '
-                  'You can pause or remove access here. Locations already received cannot be recalled.'),
+              Text(context.l10n.agentsConsent),
             ],
           ),
         );
@@ -227,11 +221,10 @@ class _LinkedAgentsScreenState extends State<LinkedAgentsScreen> {
 
   Future<void> _remove(LinkedAgent agent) async {
     final confirmed = await _confirm(
-      title: 'Remove ${agent.name}?',
-      confirmLabel: 'Remove agent',
+      title: context.l10n.agentsRemoveTitle(agent.name),
+      confirmLabel: context.l10n.agentsRemoveAgent,
       destructive: true,
-      content: const Text(
-          'This stops future location access. Locations the agent already received cannot be recalled.'),
+      content: Text(context.l10n.agentsRemoveBody),
     );
     if (confirmed != true || !mounted) return;
     await _action(() async {
@@ -275,7 +268,7 @@ class _LinkedAgentsScreenState extends State<LinkedAgentsScreen> {
                         onPressed: () => Navigator.pop(ctx, true)),
                     const SizedBox(height: 8),
                     GridButton(
-                        label: 'Cancel',
+                        label: ctx.l10n.commonCancel,
                         style: GridButtonStyle.ghost,
                         onPressed: () => Navigator.pop(ctx, false)),
                   ])),
@@ -290,11 +283,11 @@ class _LinkedAgentsScreenState extends State<LinkedAgentsScreen> {
     final c = context.gridColors;
     return Scaffold(
       backgroundColor: c.bg,
-      appBar: _agentAppBar(context, 'Linked agents', actions: [
+      appBar: _agentAppBar(context, context.l10n.agentsTitle, actions: [
         Padding(
-          padding: const EdgeInsets.only(right: 18),
+          padding: const EdgeInsetsDirectional.only(end: 18),
           child: Tooltip(
-            message: 'Refresh agents',
+            message: context.l10n.agentsRefreshTooltip,
             child: GridNavIconButton(
               icon: Icons.refresh_rounded,
               onPressed: _busy || _refreshing ? null : _load,
@@ -313,12 +306,12 @@ class _LinkedAgentsScreenState extends State<LinkedAgentsScreen> {
               padding: const EdgeInsets.fromLTRB(18, 8, 18, 32),
               children: [
                 Text(
-                    'Give your personal agent access to your location. You approve each connection here.',
+                    context.l10n.agentsIntro,
                     style: GoogleFonts.getFont('Geist',
                         fontSize: 14, height: 1.5, color: c.text2)),
                 const SizedBox(height: 18),
                 GridButton(
-                    label: 'Connect an agent',
+                    label: context.l10n.agentsConnectButton,
                     icon: Icons.qr_code_scanner_rounded,
                     onPressed: _busy || _sending ? null : _scan),
                 if (_busy || _loading || _sending)
@@ -341,7 +334,7 @@ class _LinkedAgentsScreenState extends State<LinkedAgentsScreen> {
                   Padding(
                       padding: const EdgeInsets.symmetric(vertical: 32),
                       child: Text(
-                          'No linked agents yet. Set up the Grid MCP connector or OpenClaw plugin, then scan its pairing code.',
+                          context.l10n.agentsEmpty,
                           style: GoogleFonts.getFont('Geist',
                               fontSize: 14, height: 1.5, color: c.text2))),
                 for (final agent in _agents) _card(agent, globallyPaused),
@@ -357,16 +350,16 @@ class _LinkedAgentsScreenState extends State<LinkedAgentsScreen> {
     final paused = _blocked.contains(agent.id) || !agent.sharing;
     final snapshot = _lastSent[agent.id];
     final status = removing
-        ? 'Removal pending'
+        ? context.l10n.agentsStatusRemovalPending
         : agent.state != 'active'
-            ? 'Waiting for agent'
+            ? context.l10n.agentsStatusWaitingForAgent
             : globallyPaused
-                ? 'Grid sharing paused'
+                ? context.l10n.agentsStatusGridPaused
                 : paused
-                    ? 'Paused'
+                    ? context.l10n.agentsStatusPaused
                     : snapshot == null
-                        ? 'Waiting for location'
-                        : 'Sharing';
+                        ? context.l10n.agentsStatusWaitingForLocation
+                        : context.l10n.agentsStatusSharing;
     final canSend = agent.state == 'active' &&
         agent.roomId != null &&
         !paused &&
@@ -393,7 +386,7 @@ class _LinkedAgentsScreenState extends State<LinkedAgentsScreen> {
                       fontSize: 17,
                       fontWeight: FontWeight.w600,
                       color: c.text))),
-          GridMono('AGENT', color: c.text3, size: 10),
+          GridMono(context.l10n.agentsBadge, color: c.text3, size: 10),
         ]),
         const SizedBox(height: 14),
         GridStatusPill(
@@ -404,7 +397,8 @@ class _LinkedAgentsScreenState extends State<LinkedAgentsScreen> {
             icon: canSend && snapshot == null ? Icons.schedule_rounded : null),
         const SizedBox(height: 8),
         GridMono(
-            'Linked ${agent.createdAt.toLocal().toString().split(' ').first}',
+            context.l10n
+                .agentsLinkedOn(DateFormat.yMMMd().format(agent.createdAt.toLocal())),
             color: c.text3,
             size: 11),
         const SizedBox(height: 14),
@@ -416,7 +410,7 @@ class _LinkedAgentsScreenState extends State<LinkedAgentsScreen> {
             trackColor: WidgetStateProperty.resolveWith((states) =>
                 states.contains(WidgetState.selected) ? c.mint : c.surface3),
             trackOutlineColor: WidgetStateProperty.all(Colors.transparent),
-            title: Text('Share location',
+            title: Text(context.l10n.agentsShareLocation,
                 style:
                     GoogleFonts.getFont('Geist', fontSize: 14, color: c.text)),
             value: !paused && !removing,
@@ -426,10 +420,10 @@ class _LinkedAgentsScreenState extends State<LinkedAgentsScreen> {
         if (agent.state == 'active') ...[
           GridButton(
               label: _gettingLocation
-                  ? 'Getting location…'
+                  ? context.l10n.agentsGettingLocation
                   : _sending
-                      ? 'Sending location…'
-                      : 'Send location now',
+                      ? context.l10n.agentsSendingLocation
+                      : context.l10n.agentsSendLocationNow,
               icon: Icons.my_location_rounded,
               style: GridButtonStyle.secondary,
               onPressed: _busy || _sending || !canSend
@@ -441,20 +435,22 @@ class _LinkedAgentsScreenState extends State<LinkedAgentsScreen> {
           if (_gettingLocation)
             Padding(
                 padding: const EdgeInsets.only(top: 8),
-                child: Text('GPS may take up to 30 seconds.',
+                child: Text(context.l10n.agentsGpsWait,
                     style: GoogleFonts.getFont('Geist',
                         fontSize: 12, color: c.text2))),
           const SizedBox(height: 8),
         ],
         if (agent.state == 'approved' || agent.state == 'provisioning') ...[
           GridButton(
-              label: 'Retry setup',
+              label: context.l10n.agentsRetrySetup,
               style: GridButtonStyle.secondary,
               onPressed: _busy ? null : () => _pair(agent.id)),
           const SizedBox(height: 8),
         ],
         GridButton(
-            label: removing ? 'Retry removal' : 'Remove agent',
+            label: removing
+                ? context.l10n.agentsRetryRemoval
+                : context.l10n.agentsRemoveAgent,
             style: GridButtonStyle.danger,
             onPressed: _busy ? null : () => _remove(agent)),
       ]),
@@ -470,13 +466,14 @@ class _LinkedAgentsScreenState extends State<LinkedAgentsScreen> {
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       ListTile(
         contentPadding: EdgeInsets.zero,
-        title: Text('Recent locations',
+        title: Text(context.l10n.agentsRecentLocations,
             style: GoogleFonts.getFont('Geist',
                 fontSize: 14, fontWeight: FontWeight.w500, color: c.text)),
         subtitle: Text(
             snapshot == null
-                ? 'No location sent from this phone yet'
-                : 'Last sent ${TimeAgoFormatter.format(snapshot['sent_at'] as String?)}',
+                ? context.l10n.agentsNoLocationSentYet
+                : context.l10n.agentsLastSent(
+                    TimeAgoFormatter.format(snapshot['sent_at'] as String?)),
             style: GoogleFonts.getFont('Geist', fontSize: 12, color: c.text2)),
         trailing: Icon(
             expanded ? Icons.expand_less_rounded : Icons.expand_more_rounded,
@@ -490,15 +487,15 @@ class _LinkedAgentsScreenState extends State<LinkedAgentsScreen> {
         }),
       ),
       if (expanded) ...[
-        Text('Sent updates are encrypted. This does not confirm the agent read them.',
+        Text(context.l10n.agentsHistoryEncrypted,
             style: GoogleFonts.getFont('Geist', fontSize: 12, color: c.text2)),
         const SizedBox(height: 10),
-        GridMono('LAST 24 HOURS · UP TO 100 UPDATES', color: c.text3, size: 10),
+        GridMono(context.l10n.agentsHistoryWindow, color: c.text3, size: 10),
         const SizedBox(height: 10),
         if (history.isEmpty)
           Padding(
               padding: const EdgeInsets.symmetric(vertical: 14),
-              child: Text('No locations sent in the last 24 hours.',
+              child: Text(context.l10n.agentsHistoryEmpty,
                   style: GoogleFonts.getFont('Geist',
                       fontSize: 13, color: c.text2)))
         else
@@ -538,14 +535,22 @@ class _LinkedAgentsScreenState extends State<LinkedAgentsScreen> {
                         children: [
                           Text(
                               point == null
-                                  ? 'Location sent'
+                                  ? context.l10n.agentsHistoryLocationSent
                                   : '${point.latitude.toStringAsFixed(5)}, ${point.longitude.toStringAsFixed(5)}',
                               style: GoogleFonts.getFont('Geist Mono',
                                   fontSize: 12, color: c.text)),
                           const SizedBox(height: 4),
                           Text(
-                              'Sent $time · ${TimeAgoFormatter.format(entry['sent_at'] as String?)}'
-                              '${entry['accuracy'] is num ? ' · ±${(entry['accuracy'] as num).round()} m' : ''}',
+                              entry['accuracy'] is num
+                                  ? context.l10n.agentsHistorySentWithAccuracy(
+                                      time,
+                                      TimeAgoFormatter.format(
+                                          entry['sent_at'] as String?),
+                                      (entry['accuracy'] as num).round())
+                                  : context.l10n.agentsHistorySent(
+                                      time,
+                                      TimeAgoFormatter.format(
+                                          entry['sent_at'] as String?)),
                               style: GoogleFonts.getFont('Geist',
                                   fontSize: 11, color: c.text2)),
                         ]),
@@ -557,7 +562,7 @@ class _LinkedAgentsScreenState extends State<LinkedAgentsScreen> {
         Padding(
             padding: const EdgeInsets.only(top: 10, bottom: 14),
             child: Text(
-                'Sent from this phone. Delivery does not confirm the agent read it.',
+                context.l10n.agentsHistoryFooter,
                 style: GoogleFonts.getFont('Geist',
                     fontSize: 11, height: 1.4, color: c.text3))),
       ],
@@ -588,7 +593,7 @@ class _AgentPairingScannerState extends State<AgentPairingScanner> {
   @override
   Widget build(BuildContext context) => Scaffold(
         backgroundColor: context.gridColors.bg,
-        appBar: _agentAppBar(context, 'Scan agent code'),
+        appBar: _agentAppBar(context, context.l10n.agentsScanTitle),
         body: SafeArea(
             top: false,
             child: Column(children: [
@@ -602,8 +607,8 @@ class _AgentPairingScannerState extends State<AgentPairingScanner> {
                           if (_scanned || !mounted) return;
                           final id = parseAgentPairingQr(barcode.code ?? '');
                           if (id == null) {
-                            setState(() => _error =
-                                'Scan the pairing code displayed by your Grid agent connector.');
+                            setState(() =>
+                                _error = context.l10n.agentsScanInvalidCode);
                             return;
                           }
                           _scanned = true;
@@ -615,7 +620,7 @@ class _AgentPairingScannerState extends State<AgentPairingScanner> {
                   padding: const EdgeInsets.all(20),
                   child: Text(
                       _error ??
-                          'Scan the QR code in your agent’s terminal or on your computer.',
+                          context.l10n.agentsScanHint,
                       style: GoogleFonts.getFont('Geist',
                           color: context.gridColors.text2, height: 1.5))),
             ])),
@@ -637,7 +642,7 @@ AppBar _agentAppBar(BuildContext context, String title,
               color: context.gridColors.text,
               letterSpacing: -0.01)),
       leading: IconButton(
-          tooltip: 'Back',
+          tooltip: context.l10n.commonBack,
           icon: Icon(Icons.arrow_back_ios_new_rounded,
               color: context.gridColors.text, size: 20),
           onPressed: () => Navigator.of(context).maybePop()),

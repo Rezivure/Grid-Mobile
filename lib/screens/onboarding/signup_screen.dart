@@ -8,6 +8,7 @@ import 'package:matrix/matrix.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'package:grid_frontend/l10n/l10n.dart';
 import 'package:grid_frontend/screens/map/grid_map_style.dart';
 import 'package:grid_frontend/services/user_service.dart';
 import 'package:grid_frontend/styles/tokens.dart';
@@ -230,7 +231,7 @@ class _SignUpScreenState extends State<SignUpScreen> with TickerProviderStateMix
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          'Pick a handle.',
+          context.l10n.onboardingPickAHandle,
           style: GoogleFonts.getFont(
             'Geist',
             fontSize: 30,
@@ -242,7 +243,7 @@ class _SignUpScreenState extends State<SignUpScreen> with TickerProviderStateMix
         ),
         const SizedBox(height: 8),
         Text(
-          "This is how friends find you. It's the only thing about you the server sees.",
+          context.l10n.onboardingPickAHandleSubtitle,
           style: GoogleFonts.getFont(
             'Geist',
             fontSize: 14,
@@ -336,14 +337,14 @@ class _SignUpScreenState extends State<SignUpScreen> with TickerProviderStateMix
           color: context.gridColors.mint,
           bg: context.gridColors.mintSoft,
           icon: Icons.check_rounded,
-          label: 'available',
+          label: context.l10n.onboardingHandleAvailableBadge,
         );
       case _HandleState.taken:
         return _Badge(
           color: context.gridColors.danger,
           bg: context.gridColors.dangerSoft,
           icon: Icons.close_rounded,
-          label: 'taken',
+          label: context.l10n.onboardingHandleTakenBadge,
         );
       case _HandleState.checking:
       case _HandleState.idle:
@@ -368,16 +369,20 @@ class _SignUpScreenState extends State<SignUpScreen> with TickerProviderStateMix
       fontWeight: FontWeight.w500,
       color: context.gridColors.text3,
     );
+    const symbolsMarker = '\u0001';
+    final parts =
+        context.l10n.onboardingHandleRules(symbolsMarker).split(symbolsMarker);
     return RichText(
       text: TextSpan(
         style: body,
         children: [
-          const TextSpan(text: 'Lowercase only  ·  3–24 chars  ·  letters, numbers, '),
+          TextSpan(text: parts.first),
           TextSpan(text: '.', style: mono),
           const TextSpan(text: ' '),
           TextSpan(text: '_', style: mono),
           const TextSpan(text: ' '),
           TextSpan(text: '-', style: mono),
+          if (parts.length > 1) TextSpan(text: parts.sublist(1).join()),
         ],
       ),
     );
@@ -393,7 +398,7 @@ class _SignUpScreenState extends State<SignUpScreen> with TickerProviderStateMix
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        GridMono('Or try one of these',
+        GridMono(context.l10n.onboardingOrTryOneOfThese,
             color: context.gridColors.text3, size: 10, letterSpacing: 0.12),
         const SizedBox(height: 12),
         Wrap(
@@ -450,7 +455,7 @@ class _SignUpScreenState extends State<SignUpScreen> with TickerProviderStateMix
                     isDense: true,
                     contentPadding: EdgeInsets.zero,
                     border: InputBorder.none,
-                    hintText: 'Password',
+                    hintText: context.l10n.onboardingPasswordLabel,
                     hintStyle: GoogleFonts.getFont(
                       'Geist',
                       fontSize: 18,
@@ -466,7 +471,7 @@ class _SignUpScreenState extends State<SignUpScreen> with TickerProviderStateMix
         ),
         const SizedBox(height: 8),
         Text(
-          "Make sure to remember your password. It can't be recovered.",
+          context.l10n.onboardingRememberPassword,
           style: GoogleFonts.getFont(
             'Geist',
             fontSize: 12,
@@ -517,7 +522,13 @@ class _SignUpScreenState extends State<SignUpScreen> with TickerProviderStateMix
       _handleState != _HandleState.taken;
 
   Widget _buildBottomBar() {
-    final label = _handle.isEmpty ? 'Sign up' : 'Sign up as @$_handle';
+    final label = _handle.isEmpty
+        ? context.l10n.onboardingSignUp
+        : context.l10n.onboardingSignUpAs(_handle);
+    const signInMarker = '\u0001';
+    final alreadyParts = context.l10n
+        .onboardingAlreadyHaveAccount(signInMarker)
+        .split(signInMarker);
     return Container(
       padding: const EdgeInsets.fromLTRB(24, 12, 24, 16),
       decoration: BoxDecoration(
@@ -548,7 +559,7 @@ class _SignUpScreenState extends State<SignUpScreen> with TickerProviderStateMix
               },
               child: RichText(
                 text: TextSpan(
-                  text: 'Already have an account? ',
+                  text: alreadyParts.first,
                   style: GoogleFonts.getFont(
                     'Geist',
                     fontSize: 13,
@@ -557,7 +568,7 @@ class _SignUpScreenState extends State<SignUpScreen> with TickerProviderStateMix
                   ),
                   children: [
                     TextSpan(
-                      text: 'Sign in',
+                      text: context.l10n.onboardingSignInLink,
                       style: GoogleFonts.getFont(
                         'Geist',
                         fontSize: 13,
@@ -565,6 +576,8 @@ class _SignUpScreenState extends State<SignUpScreen> with TickerProviderStateMix
                         color: context.gridColors.mint,
                       ),
                     ),
+                    if (alreadyParts.length > 1)
+                      TextSpan(text: alreadyParts.sublist(1).join()),
                   ],
                 ),
               ),
@@ -608,7 +621,7 @@ class _SignUpScreenState extends State<SignUpScreen> with TickerProviderStateMix
 
     if (username.isEmpty || password.isEmpty) {
       setState(() {
-        _errorMessage = 'Username and password cannot be empty';
+        _errorMessage = context.l10n.onboardingUsernamePasswordEmpty;
         _isLoading = false;
       });
       return;
@@ -627,7 +640,7 @@ class _SignUpScreenState extends State<SignUpScreen> with TickerProviderStateMix
       await _registerUser(client, username, password);
     } catch (e) {
       setState(() {
-        _errorMessage = 'Failed to sign up: $e';
+        _errorMessage = context.l10n.onboardingFailedToSignUp('$e');
         _isLoading = false;
       });
     }
@@ -658,7 +671,7 @@ class _SignUpScreenState extends State<SignUpScreen> with TickerProviderStateMix
         await _handleAdditionalAuth(client, username, password, e.session);
       } else {
         setState(() {
-          _errorMessage = 'Failed to sign up: $e';
+          _errorMessage = context.l10n.onboardingFailedToSignUp('$e');
           _isLoading = false;
         });
       }
@@ -692,7 +705,7 @@ class _SignUpScreenState extends State<SignUpScreen> with TickerProviderStateMix
       Navigator.pushReplacementNamed(context, '/main');
     } catch (e) {
       setState(() {
-        _errorMessage = 'Failed to sign up: $e';
+        _errorMessage = context.l10n.onboardingFailedToSignUp('$e');
         _isLoading = false;
       });
     }

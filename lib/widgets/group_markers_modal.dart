@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:intl/intl.dart';
+import 'package:grid_frontend/l10n/l10n.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:grid_frontend/models/map_icon.dart';
@@ -105,10 +107,12 @@ class _GroupMarkersModalState extends State<GroupMarkersModal> {
     );
 
     if (distanceInMeters < 1000) {
-      return '${distanceInMeters.toStringAsFixed(0)} m away';
+      return context.l10n
+          .groupsDistanceMetersAway(NumberFormat('0').format(distanceInMeters));
     } else {
       final distanceInKm = distanceInMeters / 1000;
-      return '${distanceInKm.toStringAsFixed(1)} km away';
+      return context.l10n
+          .groupsDistanceKmAway(NumberFormat('0.0').format(distanceInKm));
     }
   }
 
@@ -156,14 +160,14 @@ class _GroupMarkersModalState extends State<GroupMarkersModal> {
   Widget build(BuildContext context) {
     final count = _markers.length;
     final subtitle = _isLoading
-        ? 'Loading markers in ${widget.roomName}'
-        : '$count marker${count != 1 ? 's' : ''} in ${widget.roomName}';
+        ? context.l10n.groupsMarkersLoadingIn(widget.roomName)
+        : context.l10n.groupsMarkersCountIn(count, widget.roomName);
     return GridSheetContainer(
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
           GridSheetHeader(
-            title: 'Group markers',
+            title: context.l10n.groupsMarkersTitle,
             subtitle: subtitle,
           ),
           SizedBox(
@@ -195,7 +199,7 @@ class _GroupMarkersModalState extends State<GroupMarkersModal> {
           ),
           const SizedBox(height: 14),
           GridMono(
-            'LOADING MARKERS',
+            context.l10n.groupsMarkersLoadingMono,
             size: 11,
             color: context.gridColors.text3,
             letterSpacing: 0.12,
@@ -229,7 +233,7 @@ class _GroupMarkersModalState extends State<GroupMarkersModal> {
           ),
           const SizedBox(height: 16),
           Text(
-            'No markers yet',
+            context.l10n.groupsMarkersEmptyTitle,
             textAlign: TextAlign.center,
             style: GoogleFonts.getFont(
               'Geist',
@@ -241,7 +245,7 @@ class _GroupMarkersModalState extends State<GroupMarkersModal> {
           ),
           const SizedBox(height: 6),
           Text(
-            'Markers added to the map will appear here.',
+            context.l10n.groupsMarkersEmptyBody,
             textAlign: TextAlign.center,
             style: GoogleFonts.getFont(
               'Geist',
@@ -262,7 +266,7 @@ class _GroupMarkersModalState extends State<GroupMarkersModal> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const GridSectionHeader(text: 'MARKERS'),
+          GridSectionHeader(text: context.l10n.groupsMarkersSection),
           Padding(
             padding: const EdgeInsets.fromLTRB(18, 0, 18, 0),
             child: Container(
@@ -319,7 +323,7 @@ class _MarkerTile extends StatelessWidget {
         (marker.iconData.isNotEmpty
             ? marker.iconData.substring(0, 1).toUpperCase() +
                 marker.iconData.substring(1)
-            : 'Marker');
+            : context.l10n.groupsMarkerFallbackName);
     final hasDescription =
         marker.description != null && marker.description!.isNotEmpty;
 
@@ -328,7 +332,7 @@ class _MarkerTile extends StatelessWidget {
       child: InkWell(
         onTap: onTap,
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(14, 12, 12, 12),
+          padding: const EdgeInsetsDirectional.fromSTEB(14, 12, 12, 12),
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [

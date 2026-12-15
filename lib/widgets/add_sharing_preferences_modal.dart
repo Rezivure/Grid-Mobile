@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:grid_frontend/l10n/l10n.dart';
+import 'package:intl/intl.dart';
 
 import '../models/sharing_window.dart';
 import '../styles/tokens.dart';
@@ -42,15 +44,10 @@ class _AddSharingPreferenceModalState
   final FocusNode _labelFocus = FocusNode();
   final List<bool> _selectedDays = List.generate(7, (_) => false);
 
-  static const List<String> _weekdays = [
-    'M',
-    'T',
-    'W',
-    'T',
-    'F',
-    'S',
-    'S',
-  ];
+  /// Narrow weekday label for index [i] (0 = Monday). 2024-01-01 was a
+  /// Monday.
+  static String _weekday(int i) =>
+      DateFormat.EEEEE().format(DateTime(2024, 1, 1 + i));
 
   bool _isAllDay = false;
   TimeOfDay _startTime = const TimeOfDay(hour: 9, minute: 0);
@@ -154,8 +151,8 @@ class _AddSharingPreferenceModalState
           children: [
             GridSheetHeader(
               title: widget.initial == null
-                  ? 'New sharing window'
-                  : 'Edit sharing window',
+                  ? context.l10n.contactsNewSharingWindow
+                  : context.l10n.contactsEditSharingWindow,
             ),
             SizedBox(
               height: MediaQuery.of(context).size.height * 0.6,
@@ -188,7 +185,7 @@ class _AddSharingPreferenceModalState
       child: Row(
         children: [
           _PresetChip(
-            label: 'Workdays 9–5',
+            label: context.l10n.contactsPresetWorkdays,
             onTap: () => _quickPreset(
               const [0, 1, 2, 3, 4],
               const TimeOfDay(hour: 9, minute: 0),
@@ -198,7 +195,7 @@ class _AddSharingPreferenceModalState
           ),
           const SizedBox(width: 6),
           _PresetChip(
-            label: 'Weekends',
+            label: context.l10n.contactsWindowWeekends,
             onTap: () => _quickPreset(
               const [5, 6],
               const TimeOfDay(hour: 0, minute: 0),
@@ -208,7 +205,7 @@ class _AddSharingPreferenceModalState
           ),
           const SizedBox(width: 6),
           _PresetChip(
-            label: 'Evenings',
+            label: context.l10n.contactsPresetEvenings,
             onTap: () => _quickPreset(
               const [0, 1, 2, 3, 4, 5, 6],
               const TimeOfDay(hour: 18, minute: 0),
@@ -228,14 +225,16 @@ class _AddSharingPreferenceModalState
         Row(
           children: [
             GridMono(
-              'DAYS',
+              context.l10n.contactsDaysLabel,
               size: 10,
               color: context.gridColors.text3,
               letterSpacing: 0.12,
             ),
             const Spacer(),
             _MiniLink(
-              label: _hasDays ? 'Clear' : 'Every day',
+              label: _hasDays
+                  ? context.l10n.contactsClear
+                  : context.l10n.contactsWindowEveryDay,
               onTap: () {
                 setState(() {
                   final fill = !_hasDays;
@@ -253,7 +252,7 @@ class _AddSharingPreferenceModalState
             for (var i = 0; i < 7; i++) ...[
               Expanded(
                 child: _DayChip(
-                  label: _weekdays[i],
+                  label: _weekday(i),
                   active: _selectedDays[i],
                   onTap: () => setState(
                       () => _selectedDays[i] = !_selectedDays[i]),
@@ -274,7 +273,7 @@ class _AddSharingPreferenceModalState
         Row(
           children: [
             GridMono(
-              'TIME',
+              context.l10n.contactsTimeLabel,
               size: 10,
               color: context.gridColors.text3,
               letterSpacing: 0.12,
@@ -304,7 +303,7 @@ class _AddSharingPreferenceModalState
               border: Border.all(color: context.gridColors.hairline),
             ),
             child: Text(
-              'Shares for the entire day',
+              context.l10n.contactsSharesEntireDay,
               style: GoogleFonts.getFont(
                 'Geist',
                 fontSize: 14,
@@ -317,7 +316,7 @@ class _AddSharingPreferenceModalState
           Padding(
             padding: const EdgeInsets.only(top: 8),
             child: Text(
-              'End time must be after start.',
+              context.l10n.contactsEndAfterStart,
               style: GoogleFonts.getFont(
                 'Geist',
                 fontSize: 12,
@@ -334,7 +333,7 @@ class _AddSharingPreferenceModalState
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         GridMono(
-          'NAME (OPTIONAL)',
+          context.l10n.contactsNameOptional,
           size: 10,
           color: context.gridColors.text3,
           letterSpacing: 0.12,
@@ -356,7 +355,7 @@ class _AddSharingPreferenceModalState
           decoration: InputDecoration(
             isDense: true,
             contentPadding: const EdgeInsets.symmetric(vertical: 8),
-            hintText: 'e.g. Work hours',
+            hintText: context.l10n.contactsWindowNameHint,
             hintStyle: GoogleFonts.getFont(
               'Geist',
               fontSize: 15,
@@ -383,7 +382,7 @@ class _AddSharingPreferenceModalState
         children: [
           Expanded(
             child: GridButton(
-              label: 'Cancel',
+              label: context.l10n.commonCancel,
               style: GridButtonStyle.secondary,
               onPressed: () => Navigator.of(context).pop(),
             ),
@@ -392,7 +391,9 @@ class _AddSharingPreferenceModalState
           Expanded(
             flex: 2,
             child: GridButton(
-              label: widget.initial == null ? 'Add window' : 'Save changes',
+              label: widget.initial == null
+                  ? context.l10n.contactsAddWindow
+                  : context.l10n.contactsSaveChanges,
               onPressed: _isValid
                   ? () {
                       widget.onSave(
@@ -526,7 +527,7 @@ class _AllDayChip extends StatelessWidget {
             ),
           ),
           child: Text(
-            'All day',
+            context.l10n.contactsWindowAllDay,
             style: GoogleFonts.getFont(
               'Geist',
               fontSize: 12,
@@ -553,12 +554,8 @@ class _TimeRangeRow extends StatelessWidget {
   final VoidCallback onTapStart;
   final VoidCallback onTapEnd;
 
-  String _fmt(TimeOfDay t) {
-    final mm = t.minute.toString().padLeft(2, '0');
-    final isPm = t.hour >= 12;
-    final h12 = t.hour == 0 ? 12 : (t.hour > 12 ? t.hour - 12 : t.hour);
-    return '$h12:$mm ${isPm ? 'PM' : 'AM'}';
-  }
+  String _fmt(TimeOfDay t) =>
+      DateFormat.jm().format(DateTime(2000, 1, 1, t.hour, t.minute));
 
   @override
   Widget build(BuildContext context) {

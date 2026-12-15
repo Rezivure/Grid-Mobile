@@ -68,6 +68,7 @@ import '../../widgets/layout/gap.dart';
 import 'grid_map_style.dart';
 import 'maplibre_camera_facade.dart';
 import 'marker_projection.dart';
+import 'package:grid_frontend/l10n/l10n.dart';
 
 // Helper class to return both zoom and center point
 class MapZoomResult {
@@ -805,9 +806,8 @@ class _MapTabState extends State<MapTab>
 
     // Show confirmation immediately with shorter duration
     InAppNotifier.instance.show(
-      title:
-          '${iconType.name.substring(0, 1).toUpperCase()}${iconType.name.substring(1)} icon placed',
-      message: 'Group members will see it on the map.',
+      title: context.l10n.mapIconPlaced(iconType.name),
+      message: context.l10n.mapIconPlacedMessage,
       variant: InAppNotificationVariant.success,
       duration: const Duration(milliseconds: 1800),
     );
@@ -823,8 +823,8 @@ class _MapTabState extends State<MapTab>
           .add(MapIconDeleted(iconId: newIcon.id, roomId: newIcon.roomId));
 
       InAppNotifier.instance.show(
-        title: 'Failed to save icon',
-        message: 'Check your connection and try again.',
+        title: context.l10n.mapIconSaveFailedTitle,
+        message: context.l10n.mapIconSaveFailedMessage,
         variant: InAppNotificationVariant.error,
         duration: const Duration(seconds: 2),
       );
@@ -859,8 +859,8 @@ class _MapTabState extends State<MapTab>
   void _sendPing() {
     _locationManager?.grabLocationAndPing();
     InAppNotifier.instance.show(
-      title: 'Ping sent',
-      message: 'Location pinged to all active contacts and groups.',
+      title: context.l10n.mapPingSentTitle,
+      message: context.l10n.mapPingSentMessage,
       variant: InAppNotificationVariant.success,
     );
 
@@ -1565,9 +1565,9 @@ class _MapTabState extends State<MapTab>
                               if (_movingIcon!.creatorId !=
                                   context.read<Client>().userID) {
                                 InAppNotifier.instance.show(
-                                  title: 'You can only move icons you created',
+                                  title: context.l10n.mapIconMoveNotOwnerTitle,
                                   message:
-                                      'Ask the creator to move it instead.',
+                                      context.l10n.mapIconMoveNotOwnerMessage,
                                   variant: InAppNotificationVariant.warning,
                                   duration: const Duration(seconds: 2),
                                 );
@@ -1611,9 +1611,9 @@ class _MapTabState extends State<MapTab>
                               });
 
                               InAppNotifier.instance.show(
-                                title: 'Icon moved',
+                                title: context.l10n.mapIconMovedTitle,
                                 message:
-                                    'Group members will see the new location.',
+                                    context.l10n.mapIconMovedMessage,
                                 variant: InAppNotificationVariant.success,
                                 duration: const Duration(seconds: 2),
                               );
@@ -1694,7 +1694,9 @@ class _MapTabState extends State<MapTab>
                           final accent = inside
                               ? context.gridColors.mint
                               : context.gridColors.amber;
-                          final label = inside ? 'AT HOME' : 'HOME';
+                          final label = inside
+                              ? context.l10n.mapAtHomeLabel
+                              : context.l10n.mapHomeLabel;
 
                           // Geofence radius circle in screen pixels — Web Mercator
                           // resolution at 512-pixel world tiles (matches maplibre's
@@ -1931,8 +1933,8 @@ class _MapTabState extends State<MapTab>
                     if (_selectedMapIcon!.creatorId !=
                         context.read<Client>().userID) {
                       InAppNotifier.instance.show(
-                        title: 'You can only delete icons you created',
-                        message: 'Ask the creator to remove it instead.',
+                        title: context.l10n.mapIconDeleteNotOwnerTitle,
+                        message: context.l10n.mapIconDeleteNotOwnerMessage,
                         variant: InAppNotificationVariant.warning,
                         duration: const Duration(seconds: 2),
                       );
@@ -1971,8 +1973,8 @@ class _MapTabState extends State<MapTab>
                         _selectedIconPosition = null;
                       });
                       InAppNotifier.instance.show(
-                        title: 'Icon deleted',
-                        message: 'It is no longer visible to the group.',
+                        title: context.l10n.mapIconDeletedTitle,
+                        message: context.l10n.mapIconDeletedMessage,
                         variant: InAppNotificationVariant.success,
                         duration: const Duration(seconds: 2),
                       );
@@ -2029,7 +2031,7 @@ class _MapTabState extends State<MapTab>
                   position: _selectedIconPosition!,
                   creatorName: _selectedMapIcon!.creatorId ==
                           context.read<Client>().userID
-                      ? 'You'
+                      ? context.l10n.iconsCreatorYou
                       : null, // We can fetch the actual name later
                   onClose: () {
                     setState(() {
@@ -2115,7 +2117,7 @@ class _MapTabState extends State<MapTab>
                         ),
                         Gap.small,
                         Text(
-                          'Tap anywhere to move the icon',
+                          context.l10n.mapTapToMoveIcon,
                           style: TextStyle(
                             color: Theme.of(context).colorScheme.onPrimary,
                             fontWeight: FontWeight.w600,
@@ -2181,13 +2183,13 @@ class _MapTabState extends State<MapTab>
                       icon: Icons.public_rounded,
                       active: _isAtResetView,
                       onPressed: _resetToInitialZoom,
-                      tooltip: 'Reset view',
+                      tooltip: context.l10n.mapResetViewTooltip,
                     ),
                     Gap.normal,
                     MapOverlayIconButton(
                       icon: Icons.my_location_rounded,
                       active: _followUser,
-                      tooltip: 'Center on me',
+                      tooltip: context.l10n.mapCenterOnMeTooltip,
                       onPressed: () {
                         final target = _locationManager?.currentLatLng ??
                             _mapController.camera.center;
@@ -2313,7 +2315,7 @@ class _MapTabState extends State<MapTab>
             ),
             const SizedBox(height: 16),
             Text(
-              'Loading...',
+              context.l10n.mapLoading,
               style: TextStyle(
                 fontSize: 13,
                 color: colorScheme.onSurface.withOpacity(0.6),

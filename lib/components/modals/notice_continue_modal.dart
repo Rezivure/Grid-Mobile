@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:grid_frontend/l10n/l10n.dart';
 
 // TODO(Chandler): remove if unused
 class NoticeContinueModal extends StatelessWidget {
@@ -103,7 +104,7 @@ class NoticeContinueModal extends StatelessWidget {
                     }
                   },
                   child: Text(
-                    'Continue',
+                    context.l10n.commonContinue,
                     style: theme.textTheme.labelLarge?.copyWith(
                       fontWeight: FontWeight.w600,
                       color: colorScheme.onPrimary,
