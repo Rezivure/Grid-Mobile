@@ -59,6 +59,8 @@ void main() {
 
       // Common setup
       when(() => mockRoomService.getMyUserId()).thenReturn('current_user_id');
+      when(() => mockRoomService.getUserRoomMembership(any(), 'current_user_id'))
+          .thenAnswer((_) async => 'join');
     });
 
     tearDown(() {
@@ -192,6 +194,91 @@ void main() {
       );
     });
 
+    group('Membership reconciliation', () {
+      setUp(() {
+        when(() => mockUserRepository.getDirectContacts()).thenAnswer((_) async => [
+          GridUser(userId: 'peer', displayName: 'Peer', lastSeen: ''),
+        ]);
+        when(() => mockUserRepository.getDirectRoomForContact('peer'))
+            .thenAnswer((_) async => 'room');
+        when(() => mockUserRepository.getUserRelationshipsForRoom('room'))
+            .thenAnswer((_) async => [
+              {'userId': 'peer', 'membershipStatus': 'invite'},
+            ]);
+      });
+
+      for (final departed in ['leave', 'ban']) {
+        blocTest<ContactsBloc, ContactsState>(
+          'owner $departed removes only the stale direct link, preserving group data',
+          build: () {
+            when(() => mockRoomService.getUserRoomMembership('room', 'current_user_id'))
+                .thenAnswer((_) async => departed);
+            when(() => mockUserRepository.removeUserRelationship('peer', 'room'))
+                .thenAnswer((_) async {});
+            return bloc;
+          },
+          act: (bloc) => bloc.add(RefreshContacts()),
+          expect: () => [isA<ContactsLoaded>()],
+          verify: (bloc) {
+            expect((bloc.state as ContactsLoaded).contacts, isEmpty);
+            expect(bloc.directContactFor('peer'), isNull);
+            verify(() => mockUserRepository.removeUserRelationship('peer', 'room')).called(1);
+            verifyNever(() => mockUserRepository.deleteUser(any()));
+            verifyNever(() => mockUserRepository.removeContact(any()));
+            verifyNever(() => mockRoomService.leaveRoom(any()));
+            verifyZeroInteractions(mockLocationRepository);
+            verifyZeroInteractions(mockSharingPreferencesRepository);
+            verifyZeroInteractions(mockUserLocationProvider);
+          },
+        );
+      }
+
+      blocTest<ContactsBloc, ContactsState>(
+        'unknown own membership retains a saved contact without deleting data',
+        build: () {
+          when(() => mockRoomService.getUserRoomMembership('room', 'current_user_id'))
+              .thenAnswer((_) async => null);
+          when(() => mockRoomService.getUserRoomMembership('room', 'peer'))
+              .thenAnswer((_) async => null);
+          return bloc;
+        },
+        act: (bloc) => bloc.add(RefreshContacts()),
+        expect: () => [isA<ContactsLoaded>()],
+        verify: (bloc) {
+          expect((bloc.state as ContactsLoaded).contacts.single.userId, 'peer');
+          verifyNever(() => mockUserRepository.removeUserRelationship(any(), any()));
+        },
+      );
+
+      blocTest<ContactsBloc, ContactsState>(
+        'synced join replaces a stored pending invite',
+        build: () {
+          when(() => mockRoomService.getUserRoomMembership('room', 'peer'))
+              .thenAnswer((_) async => 'join');
+          return bloc;
+        },
+        act: (bloc) => bloc.add(RefreshContacts()),
+        expect: () => [isA<ContactsLoaded>()],
+        verify: (bloc) {
+          expect((bloc.state as ContactsLoaded).contacts.single.membershipStatus, 'join');
+        },
+      );
+
+      blocTest<ContactsBloc, ContactsState>(
+        'saved invite remains visible while Matrix state is missing',
+        build: () {
+          when(() => mockRoomService.getUserRoomMembership('room', 'peer'))
+              .thenAnswer((_) async => null);
+          return bloc;
+        },
+        act: (bloc) => bloc.add(RefreshContacts()),
+        expect: () => [isA<ContactsLoaded>()],
+        verify: (bloc) {
+          expect((bloc.state as ContactsLoaded).contacts.single.membershipStatus, 'invite');
+        },
+      );
+    });
+
     group('SearchContacts', () {
       final mockContacts = [
         ContactDisplay(userId: 'alice123', displayName: 'Alice Smith', lastSeen: 'Offline'),
@@ -283,6 +370,25 @@ void main() {
         expect(state.contacts.length, equals(1));
         expect(state.contacts.first.displayName, equals('Alice Smith'));
       });
+    });
+
+    test('profile lookup still finds a direct friend hidden by search', () async {
+      when(() => mockUserRepository.getDirectContacts()).thenAnswer((_) async => [
+        GridUser(userId: '@friend:test', displayName: 'Friend', lastSeen: ''),
+      ]);
+      when(() => mockUserRepository.getDirectRoomForContact(any()))
+          .thenAnswer((_) async => '!direct:test');
+      when(() => mockRoomService.getUserRoomMembership(any(), any()))
+          .thenAnswer((_) async => 'join');
+      final loaded = bloc.stream.firstWhere((state) => state is ContactsLoaded);
+      bloc.add(LoadContacts());
+      await loaded;
+      final filtered = bloc.stream.firstWhere((state) =>
+          state is ContactsLoaded && state.contacts.isEmpty);
+      bloc.add(SearchContacts('someone else'));
+      await filtered;
+      expect(bloc.directContactFor('@friend:test')?.membershipStatus, 'join');
+      expect(bloc.directContactFor('@group-only:test'), isNull);
     });
 
     group('DeleteContact', () {

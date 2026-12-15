@@ -11,12 +11,16 @@ import 'package:grid_frontend/models/grid_user.dart';
 
 import '../../providers/user_location_provider.dart';
 import '../map/map_event.dart';
+import '../../services/linked_agent_service.dart';
 
 class ContactsBloc extends Bloc<ContactsEvent, ContactsState> {
   final RoomService roomService;
   final UserRepository userRepository;
   final LocationRepository locationRepository;
   List<ContactDisplay> _allContacts = []; // Cache for search filtering
+  // Profiles need the full contact list even while a search hides a friend.
+  ContactDisplay? directContactFor(String userId) =>
+      _allContacts.where((contact) => contact.userId == userId).firstOrNull;
   final MapBloc mapBloc;
   final UserLocationProvider userLocationProvider;
   final SharingPreferencesRepository sharingPreferencesRepository;
@@ -73,6 +77,11 @@ class ContactsBloc extends Bloc<ContactsEvent, ContactsState> {
       print("ContactsBloc: Found room $roomId for contact ${event.userId}");
 
       if (roomId != null) {
+        final agentId = agentIdForUser(event.userId);
+        if (agentId != null) {
+          // Server revocation must succeed before removing the visible connection.
+          await roomService.linkedAgents.remove(agentId);
+        }
         // Check if user is in any group rooms BEFORE doing any deletions
         final allUserRooms = await userRepository.getUserRooms(event.userId);
         final hasOtherRooms = allUserRooms.length > 1; // More than just the direct room
@@ -142,21 +151,24 @@ class ContactsBloc extends Bloc<ContactsEvent, ContactsState> {
       String? membershipStatus;
       
       if (directRoomId != null) {
-        // For direct rooms, check stored relationship status first (more reliable for recent invites)
-        final relationships = await userRepository.getUserRelationshipsForRoom(directRoomId);
-        final userRelationship = relationships.where((r) => r['userId'] == contact.userId).firstOrNull;
-        if (userRelationship != null) {
-          final storedStatus = userRelationship['membershipStatus'] as String?;
-          if (storedStatus != null) {
-            membershipStatus = storedStatus;
-            print("ContactsBloc: Using stored membership status: $membershipStatus for ${contact.userId}");
+        if (currentUserId != null) {
+          final ownMembership = await roomService.getUserRoomMembership(
+            directRoomId, currentUserId,
+          );
+          if (ownMembership == 'leave' || ownMembership == 'ban') {
+            // Remove only this obsolete direct link; shared groups stay intact.
+            await userRepository.removeUserRelationship(contact.userId, directRoomId);
+            continue;
           }
         }
-        
-        // If no stored status, fall back to Matrix room status
+        // Synced Matrix state can be newer than the saved outgoing invite.
+        membershipStatus = await roomService.getUserRoomMembership(
+          directRoomId, contact.userId,
+        );
         if (membershipStatus == null) {
-          membershipStatus = await roomService.getUserRoomMembership(directRoomId, contact.userId);
-          print("ContactsBloc: Contact ${contact.userId} has Matrix membership status: $membershipStatus in room $directRoomId");
+          final relationships = await userRepository.getUserRelationshipsForRoom(directRoomId);
+          final relationship = relationships.where((r) => r['userId'] == contact.userId).firstOrNull;
+          membershipStatus = relationship?['membershipStatus'] as String?;
         }
       } else {
         print("ContactsBloc: No direct room found for contact ${contact.userId}");
@@ -168,6 +180,7 @@ class ContactsBloc extends Bloc<ContactsEvent, ContactsState> {
         avatarUrl: contact.avatarUrl,
         lastSeen: 'Offline',
         membershipStatus: membershipStatus,
+        isAgent: agentIdForUser(contact.userId) != null,
       ));
     }
     

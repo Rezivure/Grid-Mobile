@@ -4,7 +4,8 @@ import 'package:grid_frontend/services/room_service.dart';
 import 'package:provider/provider.dart';
 import 'package:matrix/matrix.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
-import '../../dialogs/account_deletion_support_dialog.dart';
+import 'account_deletion_screen.dart';
+import '../../services/account_deletion_service.dart';
 import '../../services/sync_manager.dart';
 import '/services/database_service.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -46,6 +47,7 @@ import 'package:grid_frontend/blocs/invitations/invitations_event.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:grid_frontend/screens/settings/subscription_screen.dart';
 import 'package:grid_frontend/screens/settings/passkey_management_screen.dart';
+import 'linked_agents_screen.dart';
 import 'package:grid_frontend/screens/settings/password_setup_screen.dart';
 import 'package:grid_frontend/services/password_auth_service.dart';
 import 'package:grid_frontend/screens/settings/developer_tools_screen.dart';
@@ -2106,16 +2108,10 @@ class _SettingsPageState extends State<SettingsPage> {
   Future<void> _deleteAccount() async {
     // first check which server in use
     final client = Provider.of<Client>(context, listen: false);
-    final sharedPreferences = await SharedPreferences.getInstance();
-    final serverType = sharedPreferences.getString('serverType');
-    final homeserver = await client.homeserver;
-    final defaultHomeserver = await dotenv.env['MATRIX_SERVER_URL'];
-    if (serverType == 'default' || (homeserver?.toString().trim() == defaultHomeserver?.trim())) {
-      // Accounts on the default homeserver are passkey-only now that SMS
-      // registration is gone, and GAUTH has no passkey self-deactivation
-      // endpoint — so there is no in-app path. Send them to a human rather
-      // than failing with a misleading error.
-      await _showDeletionSupportDialog();
+    if (usesGridDeletionServer(client.homeserver, dotenv.env['MATRIX_SERVER_URL'])) {
+      if (!mounted || client.userID == null) return;
+      final screen = buildAccountDeletionScreen(context);
+      await Navigator.of(context).push(MaterialPageRoute(builder: (_) => screen));
       return;
     }
 
@@ -2167,6 +2163,7 @@ class _SettingsPageState extends State<SettingsPage> {
         locationManager.stopTracking();
         syncManager.stopSync();
         databaseService.deleteAndReinitialize();
+        final sharedPreferences = await SharedPreferences.getInstance();
         await sharedPreferences.clear();
         applySavedMapsUrl(sharedPreferences);
 
@@ -2377,6 +2374,15 @@ class _SettingsPageState extends State<SettingsPage> {
               theme: theme,
               colorScheme: colorScheme,
               children: [
+                _buildMenuOption(
+                  icon: Icons.smart_toy_outlined,
+                  title: 'Linked agents',
+                  onTap: () => Navigator.push(context, MaterialPageRoute(
+                    builder: (_) => const LinkedAgentsScreen(),
+                  )),
+                  colorScheme: colorScheme,
+                ),
+                _buildSettingsDivider(),
                 if (!isCustom) ...[
                   _buildMenuOption(
                     icon: Icons.key_outlined,
@@ -3034,30 +3040,13 @@ class _SettingsPageState extends State<SettingsPage> {
     );
   }
 
-  /// Deleting a default-homeserver account needs a human.
-  ///
-  /// Those accounts are passkey-only since SMS registration was removed, and
-  /// GAUTH exposes no passkey self-deactivation endpoint, so there is nothing
-  /// the app can call. Rather than dead-ending the user, hand them their
-  /// account details on the clipboard and point them at Discord.
-  Future<void> _showDeletionSupportDialog() async {
-    final client = Provider.of<Client>(context, listen: false);
-    final userId = client.userID ?? 'unknown';
-    final details = 'Grid account deletion request\n'
-        'User ID: $userId\n'
-        'Requested: ${DateTime.now().toUtc().toIso8601String()}';
-
-    if (!mounted) return;
-
-    await showAccountDeletionSupportDialog(context, details: details);
-  }
-
   // Modern Delete Account Dialog Methods
   Widget _buildDeleteConfirmationDialog({bool isCustomServer = false}) {
     final bullets = <_DangerBullet>[
       const _DangerBullet(Icons.delete_forever, 'Your account will be permanently deleted'),
       const _DangerBullet(Icons.group_remove, 'You will be removed from all groups and contacts'),
-      if (isCustomServer) const _DangerBullet(Icons.storage, 'All your data will be permanently erased'),
+      if (isCustomServer) const _DangerBullet(Icons.storage, 'Old messages and shared media may remain'),
+      const _DangerBullet(Icons.receipt_long, 'Cancel store subscriptions separately'),
     ];
 
     return Dialog(
@@ -3334,7 +3323,7 @@ class _SettingsPageState extends State<SettingsPage> {
                         const SizedBox(width: 10),
                         Expanded(
                           child: Text(
-                            'This will permanently delete your account and all associated data.',
+                            'This removes account access. Old messages and shared media may remain.',
                             style: GoogleFonts.getFont(
                               'Geist',
                               fontSize: 13,

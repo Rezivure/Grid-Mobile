@@ -2,9 +2,13 @@ import 'dart:convert';
 import 'dart:math' as math;
 
 import 'package:crypto/crypto.dart';
+import 'package:matrix/matrix.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../utilities/lat_lng_validation.dart';
+import '../linked_agent_service.dart';
+import '../user_service.dart';
+import 'agent_encryption.dart';
 import 'location_update.dart';
 
 /// Final privacy check used by every location sender, including headless work.
@@ -262,4 +266,95 @@ class _DepartureEvidence {
   final DateTime first;
   final DateTime last;
   final bool confirmed;
+}
+
+/// Final check shared by foreground, headless, requested and queued sends.
+Future<bool> canSendLocationToRoom(
+    Room room, UserService users, LinkedAgentService agents,
+    {bool paused = false, Future<bool> Function()? canShareLocation}) async {
+  // Matrix keeps custom state and lazy-loaded members in its database.
+  await room.postLoad();
+  final members = (await room.requestParticipants())
+      .where((p) => p.membership == Membership.join)
+      .toList();
+  final prefs = await SharedPreferences.getInstance();
+  await prefs.reload();
+  if (paused ||
+      prefs.getBool('incognito_mode') == true ||
+      (canShareLocation == null && prefs.getBool('paused_at_home') == true) ||
+      room.membership != Membership.join) {
+    return false;
+  }
+  if (!members.any((p) => p.id == room.client.userID)) return false;
+  bool allowed;
+  if (isAgentRoom(room)) {
+    allowed = await agents.canShare(room);
+  } else if (room.name.startsWith('Grid:Direct:') && members.length == 2) {
+    allowed = await users.isInSharingWindow(
+        members.firstWhere((p) => p.id != room.client.userID).id);
+  } else if (room.name.startsWith('Grid:Group:') && members.length >= 2) {
+    final expiration =
+        int.tryParse(room.name.split(':').elementAtOrNull(2) ?? '');
+    if (expiration != null &&
+        expiration != 0 &&
+        expiration < DateTime.now().millisecondsSinceEpoch ~/ 1000) {
+      return false;
+    }
+    allowed = await users.isGroupInSharingWindow(room.id);
+  } else {
+    return false;
+  }
+  // Re-evaluate the fix after network work. The persisted UI pause can be
+  // stale in a headless worker; the guard checks current departure evidence.
+  return allowed && (canShareLocation == null || await canShareLocation());
+}
+
+/// Room.sendEvent queues/retries internally. An agent location must instead
+/// retry through our consent guard, including after potentially slow key setup.
+Future<String?> sendLocationWithPolicy(Room room, UserService users,
+    LinkedAgentService agents, Map<String, dynamic> content,
+    {bool Function()? isPaused,
+    Future<bool> Function()? canShareLocation}) async {
+  if (!await canSendLocationToRoom(room, users, agents,
+      paused: isPaused?.call() ?? false, canShareLocation: canShareLocation)) {
+    return null;
+  }
+  if (!isAgentRoom(room)) return room.sendEvent(content);
+  final encryption = room.client.encryption;
+  if (!room.client.encryptionEnabled || encryption == null) return null;
+  final agentUserId =
+      room.getState(agentRoomEvent)!.content['agent_user_id'] as String;
+  // A newly linked agent may not be in the SDK's cached device list yet.
+  var devices = room.client.userDeviceKeys[agentUserId];
+  if (devices == null || devices.outdated || devices.deviceKeys.isEmpty) {
+    await room.client.updateUserDeviceKeys(additionalUsers: {agentUserId});
+    devices = room.client.userDeviceKeys[agentUserId];
+  }
+  if (devices == null ||
+      devices.outdated ||
+      !devices.deviceKeys.values
+          .any((key) => key.isValid && key.encryptToDevice)) {
+    throw StateError(
+        'Agent encryption keys are not ready. Keep its receiver running and try again.');
+  }
+  await repairAgentOlmSessions(encryption, room.id, devices.deviceKeys.values);
+  if (!await canSendLocationToRoom(room, users, agents,
+      paused: isPaused?.call() ?? false, canShareLocation: canShareLocation)) {
+    return null;
+  }
+  final encrypted = await encryption.encryptGroupMessagePayload(
+      room.id, agentLocationPayload(content),
+      type: EventTypes.Message);
+  if (!encrypted.containsKey('ciphertext')) {
+    throw StateError('Agent location encryption is not ready.');
+  }
+  if (!await canSendLocationToRoom(room, users, agents,
+      paused: isPaused?.call() ?? false, canShareLocation: canShareLocation)) {
+    return null;
+  }
+  return room.client.sendMessage(room.id, EventTypes.Encrypted,
+      room.client.generateUniqueTransactionId(), {
+    ...encrypted,
+    agentRoomEvent: room.getState(agentRoomEvent)!.content['id'],
+  });
 }

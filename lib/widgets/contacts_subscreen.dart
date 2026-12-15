@@ -41,6 +41,7 @@ import 'package:grid_frontend/blocs/map/map_bloc.dart';
 import 'package:grid_frontend/blocs/map/map_event.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 import 'package:share_plus/share_plus.dart';
+import '../screens/settings/linked_agents_screen.dart';
 import 'package:flutter/services.dart';
 
 class ContactsSubscreen extends StatefulWidget {
@@ -240,6 +241,10 @@ class ContactsSubscreenState extends State<ContactsSubscreen> with TickerProvide
   /// rendered by MapTab inside its own Stack so the map underneath
   /// stays interactive while the sheet is up.
   void _openContactSheet(ContactDisplay contact) {
+    if (contact.isAgent) {
+      Navigator.push(context, MaterialPageRoute(builder: (_) => const LinkedAgentsScreen()));
+      return;
+    }
     // Just nudge the camera center; preserve the user's current zoom.
     context.read<MapBloc>().add(MapMoveToUser(contact.userId));
     ContactSheetController.instance.open(contact);
@@ -270,6 +275,7 @@ class ContactsSubscreenState extends State<ContactsSubscreen> with TickerProvide
           lastSeen: formattedLastSeen,
           lastUpdateAt: lastUpdateAt,
           membershipStatus: contact.membershipStatus,
+          isAgent: contact.isAgent,
         ),
         'timestamp': lastSeenTimestamp,
       };
@@ -594,10 +600,11 @@ class ContactsSubscreenState extends State<ContactsSubscreen> with TickerProvide
 
     return GridContactRow(
       name: contact.displayName,
+      isAgent: contact.isAgent,
       handle: handle,
       userId: contact.userId,
-      placeLine: _placeLineFor(contact, place: place),
-      timeText: _timeTextFor(contact),
+      placeLine: contact.isAgent ? 'Manage location access' : _placeLineFor(contact, place: place),
+      timeText: contact.isAgent ? null : _timeTextFor(contact),
       avatarStatus: _avatarStatusFor(contact),
       showDivider: !isLast,
       statusKind: isInvite ? null : null,

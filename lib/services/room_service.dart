@@ -19,11 +19,13 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'location_manager.dart';
 import 'location/location_dispatch.dart';
 import 'location/location_update.dart';
+import 'linked_agent_service.dart';
 import 'location/location_sharing_guard.dart';
 import 'package:grid_frontend/models/room.dart' as GridRoom;
 
 class RoomService {
   final LocationSharingGuard sharingGuard;
+  late final LinkedAgentService linkedAgents = LinkedAgentService(client);
   final UserService userService;
   final Client client;
   final UserRepository userRepository;
@@ -59,6 +61,7 @@ class RoomService {
   LocationDispatch? locationDispatch;
 
   StreamSubscription<LocationUpdate>? _locationStreamSub;
+  Timer? _agentRetryTimer;
   bool _disposed = false;
   bool get isDisposed => _disposed;
 
@@ -74,6 +77,10 @@ class RoomService {
       LocationManager locationManager, // Inject LocationManager
       {this.roomLocationHistoryRepository, LocationSharingGuard? sharingGuard}
       ) : sharingGuard = sharingGuard ?? LocationSharingGuard.instance {
+    unawaited(linkedAgents.retryPendingChanges());
+    _agentRetryTimer = Timer.periodic(const Duration(seconds: 60), (_) {
+      unawaited(linkedAgents.retryPendingChanges());
+    });
     // Subscribe to location updates
     _locationStreamSub = locationManager.locationStream.listen((location) async {
       if (_disposed) return;
@@ -94,6 +101,7 @@ class RoomService {
 
   void dispose() {
     _disposed = true;
+    _agentRetryTimer?.cancel();
     _locationStreamSub?.cancel();
     _locationStreamSub = null;
     _locationUpdateTimer?.cancel();
@@ -102,6 +110,7 @@ class RoomService {
     _recentlySentMessages.clear();
     _lastSentLocationByRoom.clear();
     _offlineQueue.clear();
+    linkedAgents.dispose();
   }
   
   void _handleLocationUpdate(LocationUpdate location) {
@@ -200,6 +209,8 @@ class RoomService {
     for (final room in client.rooms) {
       if (room.membership != Membership.join) continue;
       if (!room.name.startsWith('Grid:')) continue;
+      // Agent keys are prepared by the consent-checked location send path.
+      if (isAgentRoom(room)) continue;
       final isMember = room
           .getParticipants()
           .any((m) => m.id == userId && m.membership == Membership.join);
@@ -231,7 +242,39 @@ class RoomService {
 
  /// create direct grid room (contact)
   /// Caller is responsible for verifying the user exists before invoking.
+  Future<String> createAgentRoom(LinkedAgent agent) async {
+    if (agent.roomId != null) return agent.roomId!;
+    for (final room in client.rooms) {
+      if (room.getState(agentRoomEvent)?.content['id'] == agent.id &&
+          room.membership == Membership.join) return room.id;
+    }
+    final owner = client.userID!;
+    return client.createRoom(
+      roomVersion: '11', // Explicit owner power levels use the v11 authorization rules.
+      name: 'Grid:Direct:$owner:${agent.userId}',
+      creationContent: {'m.federate': false},
+      isDirect: true,
+      preset: CreateRoomPreset.privateChat,
+      invite: [agent.userId],
+      powerLevelContentOverride: {
+        'users': {owner: 100, agent.userId: 0},
+        'users_default': 0, 'events_default': 100, 'state_default': 100,
+        'invite': 100, 'kick': 100, 'ban': 100, 'redact': 100,
+      },
+      initialState: [
+        StateEvent(type: 'm.room.encryption', content: {'algorithm': 'm.megolm.v1.aes-sha2'}),
+        StateEvent(type: 'm.room.history_visibility', content: {'history_visibility': 'joined'}),
+        StateEvent(type: agentRoomEvent, content: {
+          'id': agent.id, 'owner': owner, 'agent_user_id': agent.userId,
+        }),
+      ],
+    );
+  }
+
   Future<bool> createRoomAndInviteContact(String matrixUserId) async {
+    if (agentIdForUser(matrixUserId) != null) {
+      throw StateError('Use Linked agents in Settings to connect an agent.');
+    }
     // Check if direct grid contact already exists
     final myUserId = client.userID ?? 'error';
 
@@ -281,6 +324,20 @@ class RoomService {
   // In RoomService
   Future<String?> getUserRoomMembership(String roomId, String userId) async {
     Room? room = client.getRoomById(roomId);
+    if (userId == client.userID) {
+      if (room != null) return room.membership.name;
+      // A departed room is absent from sync, but its saved contact may remain.
+      // Only an explicit server membership can distinguish this from slow sync.
+      try {
+        final state = await client
+            .getRoomStateWithKey(roomId, EventTypes.RoomMember, userId)
+            .timeout(const Duration(seconds: 8));
+        return client.getRoomById(roomId)?.membership.name ??
+            state['membership'] as String?;
+      } catch (_) {
+        return null;
+      }
+    }
     if (room != null) {
       // Check all members, not just joined participants
       try {
@@ -307,15 +364,7 @@ class RoomService {
       } catch (e) {
         print("RoomService: User $userId not found in participants, checking if room was just created");
         
-        // If this is a Grid room that was just created, the invited user might not appear
-        // in participants yet, so we assume they're invited
-        final roomName = room.name ?? '';
-        if (roomName.startsWith('Grid:Direct:') || roomName.startsWith('Grid:Group:')) {
-          print("RoomService: Grid room detected, assuming user $userId is invited");
-          return 'invite';
-        }
-        
-        print("RoomService: User $userId not found, returning null");
+        // Missing lazy-loaded state is unknown, not proof of an invitation.
         return null;
       }
     }
@@ -437,37 +486,8 @@ class RoomService {
       await client.joinRoom(roomId);
       print("Successfully joined room: $roomId");
 
-      // Brief wait so sync populates participants before the validity check below.
-      await Future.delayed(const Duration(milliseconds: 200));
-
-      // Check if the room exists
-      final room = client.getRoomById(roomId);
-      if (room == null) {
-        print("Room not found after joining - might be sync delay.");
-        // Don't auto-leave - might just need more time to sync
-        return false; // Invalid invite
-      }
-
-      // Check participants - but be more lenient
-      final participants = await room.getParticipants();
-      final joinedParticipants = participants.where(
-        (user) => user.membership == Membership.join
-      ).toList();
-      
-      // Check for invited participants too (they might not have joined yet)
-      final invitedParticipants = participants.where(
-        (user) => user.membership == Membership.invite && user.id != client.userID
-      ).toList();
-      
-      if (joinedParticipants.length == 1 && 
-          joinedParticipants.first.id == client.userID &&
-          invitedParticipants.isEmpty) {
-        // We're alone and no one is invited - this is actually invalid
-        print("No valid participants found, leaving the room.");
-        await leaveRoom(roomId);
-        return false; // Invalid invite
-      }
-      
+      // The server accepted the join. A slow sync or a lazy-loaded member
+      // list must not turn that success into a failure or leave the room.
       return true; // Successfully joined
     } catch (e) {
       print("Error during acceptInvitation: $e");
@@ -521,8 +541,15 @@ class RoomService {
           continue;
         }
         
-        print("Trying to get rooms");
-        final participants = await room.getParticipants();
+        // A lazy-loaded list can omit the peer. Never leave a room on that
+        // evidence; fetch the full list before making a destructive decision.
+        List<User> participants;
+        try {
+          participants = await room.requestParticipants();
+        } catch (e) {
+          Logs().w('[cleanRooms] Could not load members for ${room.id}: $e');
+          continue;
+        }
         bool shouldLeave = false;
         String leaveReason = '';
 
@@ -680,6 +707,9 @@ class RoomService {
   }
 
   Future<String> createGroup(String groupName, List<String> userIds, int durationInHours) async {
+    if (userIds.any((id) => agentIdForUser(normalizeToMatrixId(id)) != null)) {
+      throw StateError('Linked agents use their own private connection, not group rooms.');
+    }
     final effectiveUserId = client.userID ?? client.userID?.localpart;
     if (effectiveUserId == null) {
       throw Exception('Unable to determine current user ID');
@@ -819,7 +849,9 @@ class RoomService {
           longitude,
         );
 
-        if (distance < 10) {
+        // The dispatcher already throttles agent updates. Preserve its
+        // stationary heartbeats so capture time stays useful to the agent.
+        if (distance < 10 && !isAgentRoom(room)) {
           print("⚠️  Skipping - only moved ${distance.toStringAsFixed(1)}m (threshold: 10m)");
           return false;
         }
@@ -847,6 +879,7 @@ class RoomService {
           'geo_uri': 'geo:$latitude,$longitude',
           'description': 'Current location',
           'timestamp': DateTime.now().toUtc().toIso8601String(),
+          'captured_at': location.timestamp.toUtc().toIso8601String(),
           'gridv': 2,
           'accuracy': accuracy,
           'speed': location.speed,
@@ -861,7 +894,12 @@ class RoomService {
 
         try {
           if (!await sharingGuard.allows(location) || _disposed) return false;
-          await room.sendEvent(eventContent);
+          final content = isAgentRoom(room) ? agentLocationPayload(eventContent) : eventContent;
+          final eventId = await sendLocationWithPolicy(room, userService, linkedAgents, content,
+              isPaused: () => _disposed || (locationDispatch?.isPaused ?? false),
+              canShareLocation: () => sharingGuard.allows(location));
+          if (eventId == null) return false;
+          await _recordAgentSend(room, content, eventId);
           print("✓ Location event sent to room $roomId: ${room.name}  $latitude, $longitude");
 
           // Track the sent message
@@ -901,7 +939,7 @@ class RoomService {
             _offlineQueue.add({
               'roomId': roomId,
               'location': location,
-              'eventContent': eventContent,
+              'eventContent': isAgentRoom(room) ? agentLocationPayload(eventContent) : eventContent,
               'timestamp': DateTime.now(),
             });
             print("📦 Queued location for offline sync (${_offlineQueue.length} pending)");
@@ -911,7 +949,7 @@ class RoomService {
             _offlineQueue.add({
               'roomId': roomId,
               'location': location,
-              'eventContent': eventContent,
+              'eventContent': isAgentRoom(room) ? agentLocationPayload(eventContent) : eventContent,
               'timestamp': DateTime.now(),
             });
           }
@@ -982,8 +1020,7 @@ class RoomService {
         }
 
         // Get joined members and log
-        var joinedMembers = room
-            .getParticipants()
+        var joinedMembers = (await room.requestParticipants())
             .where((member) => member.membership == Membership.join)
             .toList();
         print("Grid: Room has ${joinedMembers.length} joined members");
@@ -995,7 +1032,7 @@ class RoomService {
 
         if (joinedMembers.length > 1) {
 
-          if (joinedMembers.length == 2 && room.name.startsWith('Grid:Direct:')) {
+          if (joinedMembers.length == 2 && room.name.startsWith('Grid:Direct:') && !isAgentRoom(room)) {
             final myUserId = getMyUserId();
             var otherUsers = joinedMembers.where((member) =>
             member.id != myUserId);
@@ -1098,8 +1135,7 @@ class RoomService {
     final room = client.getRoomById(roomId);
     if (room != null && currentLocation != null) {
       // Verify it's a valid room to send to (direct room or group)
-      var joinedMembers = room
-          .getParticipants()
+      var joinedMembers = (await room.requestParticipants())
           .where((member) => member.membership == Membership.join)
           .toList();
 
@@ -1270,6 +1306,17 @@ class RoomService {
     }
   }
 
+  Future<void> _recordAgentSend(Room room, Map<String, dynamic> content, String eventId) async {
+    final id = room.getState(agentRoomEvent)?.content['id'];
+    if (id is! String) return;
+    try {
+      await linkedAgents.recordSent(id, content, eventId);
+    } catch (_) {
+      // A local storage failure must not resend an already delivered location.
+      Logs().w('Could not save the last agent update.');
+    }
+  }
+
   // Process offline queue - retry failed location sends
   Future<void> _processOfflineQueue() async {
     if (_offlineQueue.isEmpty) return;
@@ -1304,7 +1351,13 @@ class RoomService {
               !await sharingGuard.allows(location, observe: false)) {
             continue;
           }
-          await room.sendEvent(item['eventContent']);
+          final queued = Map<String, dynamic>.from(item['eventContent']);
+          final content = isAgentRoom(room) ? agentLocationPayload(queued) : queued;
+          final eventId = await sendLocationWithPolicy(room, userService, linkedAgents, content,
+              isPaused: () => _disposed || (locationDispatch?.isPaused ?? false),
+              canShareLocation: () => sharingGuard.allows(location, observe: false));
+          if (eventId == null) continue;
+          await _recordAgentSend(room, content, eventId);
           successCount++;
         }
       } catch (e) {

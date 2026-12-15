@@ -19,6 +19,8 @@ class MockClient extends Mock implements Client {}
 
 class MockRoom extends Mock implements Room {}
 
+class MockUser extends Mock implements User {}
+
 class MockUserService extends Mock implements UserService {}
 
 class MockUserRepository extends Mock implements UserRepository {}
@@ -65,19 +67,36 @@ void main() {
     final client = MockClient();
     room = MockRoom();
     when(() => client.getRoomById('!room:test')).thenReturn(room);
-    when(() => client.userID).thenReturn(null);
+    when(() => client.userID).thenReturn('@owner:test');
+    when(() => room.client).thenReturn(client);
+    when(() => room.id).thenReturn('!room:test');
+    when(() => room.postLoad()).thenAnswer((_) async {});
+    final members = ['@owner:test', '@friend:test'].map((id) {
+      final user = MockUser();
+      when(() => user.id).thenReturn(id);
+      when(() => user.membership).thenReturn(Membership.join);
+      return user;
+    }).toList();
+    when(() => room.getParticipants()).thenReturn(members);
+    when(() => room.requestParticipants()).thenAnswer((_) async => members);
     when(() => room.membership).thenReturn(Membership.join);
     when(() => room.name).thenReturn('Grid:Direct:test');
     final manager = MockLocationManager();
+    final users = MockUserService();
+    when(() => users.isInSharingWindow('@friend:test'))
+        .thenAnswer((_) async => true);
+    final history = MockLocationHistoryRepository();
+    when(() => history.addLocationPoint(any(), any(), any()))
+        .thenAnswer((_) async {});
     when(() => manager.locationStream).thenAnswer((_) => const Stream.empty());
     service = RoomService(
         client,
-        MockUserService(),
+        users,
         MockUserRepository(),
         MockUserKeysRepository(),
         MockRoomRepository(),
         MockLocationRepository(),
-        MockLocationHistoryRepository(),
+        history,
         MockSharingPreferencesRepository(),
         manager,
         sharingGuard: guard);

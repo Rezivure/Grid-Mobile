@@ -1,6 +1,8 @@
 import 'dart:ui' show DartPluginRegistrant;
-import 'location/location_sharing_guard.dart';
 import 'location/location_update.dart';
+import 'linked_agent_service.dart';
+import 'matrix_http_client.dart';
+import 'location/location_sharing_guard.dart';
 import 'package:flutter/foundation.dart' show compute;
 import 'package:flutter/widgets.dart' show WidgetsFlutterBinding;
 import 'package:flutter/services.dart' show MethodChannel;
@@ -221,6 +223,8 @@ Future<void> _processBackgroundLocationBody(
       _cachedClient = Client(
         'Grid App',
         database: _cachedDatabase!,
+        httpClient: MatrixHttpClient(),
+        importantStateEvents: {agentRoomEvent},
         nativeImplementations: NativeImplementationsIsolate(
           compute,
           vodozemacInit: () => _ensureVodInitialized(),
@@ -257,6 +261,7 @@ Future<void> _processBackgroundLocationBody(
       sharingPreferencesRepository,
     );
 
+    final agents = LinkedAgentService(_cachedClient!);
     // Process rooms and send updates
     List<Room> rooms = _cachedClient!.rooms;
     print("Grid: Found ${rooms.length} total rooms to process");
@@ -269,8 +274,7 @@ Future<void> _processBackgroundLocationBody(
 
         if (!_shouldProcessRoom(room, currentTimestamp)) continue;
 
-        var joinedMembers = room
-            .getParticipants()
+        var joinedMembers = (await room.requestParticipants())
             .where((member) => member.membership == Membership.join)
             .toList();
 
@@ -282,7 +286,7 @@ Future<void> _processBackgroundLocationBody(
         }
 
         if (joinedMembers.length > 1) {
-          if (!await _checkSharingWindow(room, joinedMembers, _cachedClient!, userService)) continue;
+          if (!isAgentRoom(room) && !await _checkSharingWindow(room, joinedMembers, _cachedClient!, userService)) continue;
 
           await _sendLocationUpdate(
             room,
@@ -290,6 +294,9 @@ Future<void> _processBackgroundLocationBody(
             longitude,
             accuracy,
             location: location,
+            agents: agents,
+            users: userService,
+            capturedAt: timestamp,
             speed: speed,
             heading: heading,
             batteryLevel: batteryLevel,
@@ -304,6 +311,7 @@ Future<void> _processBackgroundLocationBody(
       }
     }
 
+    agents.dispose();
     // Note: We DON'T dispose the client here since we're caching it for reuse!
     // Headless stays send-only. client.sync() without `since` is a full
     // initial sync that does not advance client state, and peers already
@@ -385,6 +393,9 @@ Future<bool> _sendLocationUpdate(
   double longitude,
   double accuracy, {
   required LocationUpdate location,
+  required LinkedAgentService agents,
+  required UserService users,
+  required DateTime capturedAt,
   double? speed,
   double? heading,
   double? batteryLevel,
@@ -403,6 +414,7 @@ Future<bool> _sendLocationUpdate(
     'geo_uri': 'geo:$latitude,$longitude',
     'description': 'Current location',
     'timestamp': DateTime.now().toUtc().toIso8601String(),
+    'captured_at': capturedAt.toUtc().toIso8601String(),
     'gridv': 2,
     'accuracy': accuracy,
     if (speed != null) 'speed': speed,
@@ -423,7 +435,18 @@ Future<bool> _sendLocationUpdate(
   }
 
   if (!await LocationSharingGuard.instance.allows(location)) return false;
-  await room.sendEvent(eventContent);
+  final content = isAgentRoom(room) ? agentLocationPayload(eventContent) : eventContent;
+  final eventId = await sendLocationWithPolicy(room, users, agents, content,
+      canShareLocation: () => LocationSharingGuard.instance.allows(location));
+  if (eventId == null) return false;
+  final agentId = room.getState(agentRoomEvent)?.content['id'];
+  if (agentId is String) {
+    try {
+      await agents.recordSent(agentId, content, eventId);
+    } catch (_) {
+      Logs().w('Could not save the last background agent update.');
+    }
+  }
   DebugLogService.instance.log('bg_location_sent', {
     'roomId': room.id,
     'encrypted': room.encrypted,

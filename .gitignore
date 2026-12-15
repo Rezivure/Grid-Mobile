@@ -66,6 +66,8 @@ test-infra/reports/
 
 # Fastlane secrets
 *.p8
+*.p12
+*.mobileprovision
 fastlane/report.xml
 fastlane/README.md
 google-play-key.json

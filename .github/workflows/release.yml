@@ -129,34 +129,37 @@ jobs:
         run: |
           cp "$HOME/.fastlane-secrets/google-services.json" android/app/google-services.json
 
-      - name: Build iOS
+      - name: Clean iOS build artifacts
         run: |
           export PATH="/opt/homebrew/bin:$PATH"
-          flutter build ipa --release --export-options-plist=ios/ExportOptions.plist
+          flutter clean
+          rm -rf ~/Library/Developer/Xcode/DerivedData/Runner-*
+          rm -rf ios/Pods ios/Podfile.lock ios/.symlinks ios/build
 
-      - name: Build Android
-        run: |
-          export PATH="/opt/homebrew/bin:$PATH"
-          flutter build appbundle --release
-          flutter build apk --release
-
-      - name: Upload iOS to TestFlight
+      # The beta lanes build after preparing their signing profiles.
+      - name: Build and upload iOS to TestFlight
         run: |
           export LC_ALL=en_US.UTF-8
           export LANG=en_US.UTF-8
           export PATH="/opt/homebrew/lib/ruby/gems/3.3.0/bin:/opt/homebrew/opt/ruby@3.3/bin:/opt/homebrew/bin:$PATH"
           fastlane ios beta
 
-      - name: Upload Android to Play Store Internal
+      - name: Build and upload Android to Play Store Internal
         run: |
           export LC_ALL=en_US.UTF-8
           export LANG=en_US.UTF-8
           export PATH="/opt/homebrew/lib/ruby/gems/3.3.0/bin:/opt/homebrew/opt/ruby@3.3/bin:/opt/homebrew/bin:$PATH"
           fastlane android beta
 
+      - name: Build release APK
+        run: |
+          export PATH="/opt/homebrew/bin:$PATH"
+          flutter build apk --release
+
       - name: Create GitHub Release
         if: ${{ inputs.skip_github_release != true }}
         run: |
+          export PATH="/opt/homebrew/bin:$PATH"
           VERSION="${{ steps.version.outputs.version }}"
           STORE_NOTES=$(bash scripts/build-release-notes.sh)
 

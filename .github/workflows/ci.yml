@@ -38,6 +38,9 @@ jobs:
           TURNSTILE_SITE_KEY=0x4AAAAAACuoM-Fe6MODnKzk
           EOF
 
+      - name: Test native agent encryption and upgrade recovery
+        run: bash test-infra/crypto/run.sh
+
       - name: Run Flutter unit tests
         run: flutter test --reporter expanded
 

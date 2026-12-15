@@ -129,6 +129,7 @@ class HomeGeofenceService {
   }
 
   Future<void> _unregister() async {
+    await _sharingState.setPausedAtHome(_sharingGuard.pausedAtHome);
     if (!_registered) return;
     try {
       await libre.LibreLocation.removeGeofence(_geofenceId);
