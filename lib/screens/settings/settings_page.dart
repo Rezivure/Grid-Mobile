@@ -287,6 +287,8 @@ class _SettingsPageState extends State<SettingsPage> {
       _incognitoMode = value;
     });
 
+    // Read strings before the awaits; the page may be gone afterwards.
+    final l10n = context.l10n;
     await sharingState.setUserIncognito(value);
 
     // Re-sync the home geofence: removed while sharing is off (region
@@ -297,15 +299,15 @@ class _SettingsPageState extends State<SettingsPage> {
     if (value) {
       locationManager.stopTracking();
       InAppNotifier.instance.show(
-        title: context.l10n.settingsSharingPausedTitle,
-        message: context.l10n.settingsSharingPausedBody,
+        title: l10n.settingsSharingPausedTitle,
+        message: l10n.settingsSharingPausedBody,
         variant: InAppNotificationVariant.info,
       );
     } else {
       locationManager.startTracking();
       InAppNotifier.instance.show(
-        title: context.l10n.settingsSharingResumedTitle,
-        message: context.l10n.settingsSharingResumedBody,
+        title: l10n.settingsSharingResumedTitle,
+        message: l10n.settingsSharingResumedBody,
         variant: InAppNotificationVariant.success,
       );
     }

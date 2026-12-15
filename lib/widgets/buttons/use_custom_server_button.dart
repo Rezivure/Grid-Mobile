@@ -24,12 +24,14 @@ class UseCustomServerButton extends StatelessWidget {
         children: [
           Icon(Icons.link_rounded, size: 14, color: context.gridColors.mint),
           SizedBox(width: 4),
-          Text(
-            context.l10n.onboardingUseCustomServer,
-            style: TextStyle(
-              fontSize: 12.5,
-              color: context.gridColors.mint,
-              fontWeight: FontWeight.w500,
+          Flexible(
+            child: Text(
+              context.l10n.onboardingUseCustomServer,
+              style: TextStyle(
+                fontSize: 12.5,
+                color: context.gridColors.mint,
+                fontWeight: FontWeight.w500,
+              ),
             ),
           ),
         ],

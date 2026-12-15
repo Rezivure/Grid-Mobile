@@ -79,9 +79,28 @@ class LocaleController extends ChangeNotifier with WidgetsBindingObserver {
   }
 
   /// Best match for the device's preferred languages among the ones Grid ships.
-  static Locale resolveDeviceLocale() {
-    final device = PlatformDispatcher.instance.locales;
-    return basicLocaleListResolution(device, AppLocalizations.supportedLocales);
+  static Locale resolveDeviceLocale() =>
+      resolve(PlatformDispatcher.instance.locales, AppLocalizations.supportedLocales);
+
+  /// Picks the shipped language for the device's preferred list. Chinese
+  /// from Taiwan, Hong Kong or Macau without a script tag (common on
+  /// Android) means Traditional, not Simplified.
+  static Locale resolve(List<Locale>? preferred, Iterable<Locale> supported) {
+    final normalized = (preferred ?? const <Locale>[]).map((l) {
+      if (l.languageCode == 'zh' &&
+          l.scriptCode == null &&
+          const {'TW', 'HK', 'MO'}.contains(l.countryCode)) {
+        return Locale.fromSubtags(
+            languageCode: 'zh', scriptCode: 'Hant', countryCode: l.countryCode);
+      }
+      return l;
+    }).toList();
+    // Unmatched languages fall back to the first entry: make that English.
+    final ordered = [
+      ...supported.where((l) => l.languageCode == 'en'),
+      ...supported.where((l) => l.languageCode != 'en'),
+    ];
+    return basicLocaleListResolution(normalized, ordered);
   }
 
   static String encode(Locale l) => [
@@ -99,6 +118,12 @@ class LocaleController extends ChangeNotifier with WidgetsBindingObserver {
     return null;
   }
 
-  /// Locale tag in the form package:intl expects (e.g. `zh_Hant`, `pt`).
-  static String intlTag(Locale l) => encode(l);
+  /// Locale tag for package:intl's date data. intl has no `zh_Hant`, so
+  /// Traditional Chinese uses Taiwan's (or Hong Kong's) formats.
+  static String intlTag(Locale l) {
+    if (l.languageCode == 'zh' && l.scriptCode == 'Hant') {
+      return const {'HK', 'MO'}.contains(l.countryCode) ? 'zh_HK' : 'zh_TW';
+    }
+    return encode(l);
+  }
 }

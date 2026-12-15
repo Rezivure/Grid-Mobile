@@ -1,0 +1,6 @@
+/* Permission prompts shown by iOS. Keys must match Info.plist. */
+"NSCameraUsageDescription" = "Grid 需要取用相機，以便掃描 QR Code 快速新增好友，以及拍攝個人照片。個人照片皆經過端對端加密。";
+"NSLocationAlwaysAndWhenInUseUsageDescription" = "Grid 需要取用你的位置，才能在背景將更新傳送到你的 Grid，例如在旅途中與家人即時分享你的位置，或讓群組成員知道你目前的位置。你的位置資料經過端對端加密，且絕不會被儲存。";
+"NSLocationAlwaysUsageDescription" = "Grid 會使用你的位置，即使 App 未開啟，也能持續與你選擇的聯絡人或群組分享位置，例如讓好友即時追蹤你的旅程。你的位置經過端對端加密，且絕不會被儲存。";
+"NSLocationWhenInUseUsageDescription" = "Grid 會使用你的位置，與你選擇的聯絡人或群組分享你目前的位置，例如在外出時讓家人知道你在哪裡。你的位置經過端對端加密，且絕不會被儲存。";
+"NSMotionUsageDescription" = "Grid 需要取用你的動作資料，以有效率地更新位置，例如判斷你是在步行、開車或靜止，藉此最佳化電池用量和位置更新。你的位置資料經過端對端加密，且絕不會被儲存。";

@@ -77,6 +77,28 @@ void main() {
     expect(LocaleController.decode('xx'), isNull);
   });
 
+  test('Chinese from Taiwan or Hong Kong resolves to Traditional', () {
+    const supported = AppLocalizations.supportedLocales;
+    for (final country in ['TW', 'HK', 'MO']) {
+      final resolved = LocaleController.resolve(
+          [Locale('zh', country)], supported);
+      expect(resolved.scriptCode, 'Hant', reason: 'zh_$country');
+    }
+    expect(LocaleController.resolve(const [Locale('zh', 'CN')], supported),
+        const Locale('zh'));
+    expect(LocaleController.resolve(const [Locale('de', 'AT')], supported),
+        const Locale('de'));
+    expect(LocaleController.resolve(const [Locale('xx')], supported),
+        const Locale('en'));
+  });
+
+  test('Traditional Chinese uses Taiwan date formats', () {
+    expect(LocaleController.intlTag(
+            const Locale.fromSubtags(languageCode: 'zh', scriptCode: 'Hant')),
+        'zh_TW');
+    expect(LocaleController.intlTag(const Locale('pt')), 'pt');
+  });
+
   test('Traditional Chinese is distinct from Simplified', () {
     final hant = lookupAppLocalizations(
         const Locale.fromSubtags(languageCode: 'zh', scriptCode: 'Hant'));

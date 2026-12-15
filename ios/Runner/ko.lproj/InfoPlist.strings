@@ -1,0 +1,6 @@
+/* Permission prompts shown by iOS. Keys must match Info.plist. */
+"NSCameraUsageDescription" = "Grid에서 QR 코드를 스캔해 친구를 빠르게 추가하고 프로필 사진을 찍기 위해 카메라에 접근해요. 프로필 사진은 종단간 암호화돼요.";
+"NSLocationAlwaysAndWhenInUseUsageDescription" = "Grid는 백그라운드에서 Grid에 위치 업데이트를 보내기 위해 위치에 접근해야 해요. 예를 들어 여행 중 가족과 실시간 위치를 공유하거나 그룹 멤버에게 현재 위치를 알려 줄 수 있어요. 위치 데이터는 종단간 암호화되며 저장되지 않아요.";
+"NSLocationAlwaysUsageDescription" = "Grid는 앱이 열려 있지 않을 때도 선택한 연락처나 그룹과 위치를 계속 공유하기 위해 위치를 사용해요. 예를 들어 친구가 내 여정을 실시간으로 따라올 수 있어요. 위치는 종단간 암호화되며 저장되지 않아요.";
+"NSLocationWhenInUseUsageDescription" = "Grid는 선택한 연락처나 그룹과 현재 위치를 공유하기 위해 위치를 사용해요. 예를 들어 외출 중에 가족에게 내가 어디 있는지 알려 줄 수 있어요. 위치는 종단간 암호화되며 저장되지 않아요.";
+"NSMotionUsageDescription" = "Grid는 위치를 효율적으로 업데이트하기 위해 동작 정보에 접근해야 해요. 예를 들어 걷는 중인지, 운전 중인지, 멈춰 있는지 파악해 배터리 사용량과 위치 업데이트를 최적화해요. 위치 데이터는 종단간 암호화되며 저장되지 않아요.";
