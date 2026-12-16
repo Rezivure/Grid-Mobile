@@ -1130,7 +1130,7 @@ packages:
     description:
       path: maplibre_gl
       ref: "fix/grid-defer-camera-on-zero-frame"
-      resolved-ref: "705ca06b77c6938d90d25e2fee640645cc796596"
+      resolved-ref: d4f33b6001f536cd12afbb3cdbc8cbdf3b997c8b
       url: "https://github.com/Rezivure/flutter-maplibre-gl.git"
     source: git
     version: "0.26.1"

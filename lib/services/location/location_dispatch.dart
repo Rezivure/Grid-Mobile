@@ -209,6 +209,21 @@ class LocationDispatch {
     return false;
   }
 
+  /// Same decision for a fix from the Android background worker. The native
+  /// service already spaces these out for the current mode, so only skip one
+  /// that lands right after another post.
+  bool shouldPostBackgroundFix(LocationUpdate fix) {
+    if (_sharingState.isPaused) return false;
+    if (!isFiniteLatLng(fix.latitude, fix.longitude)) return false;
+    final now = DateTime.now();
+    final last = _lastPostAt;
+    if (last != null && now.difference(last) < _minBackgroundGap) return false;
+    _record(fix, now);
+    return true;
+  }
+
+  static const _minBackgroundGap = Duration(seconds: 30);
+
   void _record(LocationUpdate fix, DateTime at) {
     _lastPostedLocation = fix;
     _lastPostAt = at;
