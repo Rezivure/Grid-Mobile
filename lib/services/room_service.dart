@@ -99,6 +99,19 @@ class RoomService {
     });
   }
 
+  /// Sends a fix handed over by the Android background worker. These are the
+  /// only regular updates while the phone stays in one place, so unlike the
+  /// tracker's own fixes they are sent even when the position is unchanged.
+  Future<void> sendBackgroundFix(LocationUpdate location) async {
+    if (_disposed) return;
+    // Every fix goes through the home check first, even an inaccurate one.
+    if (!await sharingGuard.allows(location) || _disposed) return;
+    if (location.accuracy > 100) return;
+    _currentLocation = location;
+    if (locationDispatch?.shouldPostBackgroundFix(location) == false) return;
+    await updateRooms(location, allowUnchanged: true);
+  }
+
   void dispose() {
     _disposed = true;
     _agentRetryTimer?.cancel();
@@ -821,7 +834,8 @@ class RoomService {
     }
   }
 
-  Future<bool> sendLocationEvent(String roomId, LocationUpdate location) async {
+  Future<bool> sendLocationEvent(String roomId, LocationUpdate location,
+      {bool allowUnchanged = false}) async {
     if (!await sharingGuard.allows(location) || _disposed) return false;
     final room = client.getRoomById(roomId);
     if (room == null || room.membership != Membership.join) {
@@ -841,6 +855,7 @@ class RoomService {
 
       // Distance-based duplicate prevention
       final lastLocation = _lastSentLocationByRoom[roomId];
+      var unchanged = false;
       if (lastLocation != null) {
         final distance = _calculateDistance(
           lastLocation.latitude,
@@ -851,7 +866,8 @@ class RoomService {
 
         // The dispatcher already throttles agent updates. Preserve its
         // stationary heartbeats so capture time stays useful to the agent.
-        if (distance < 10 && !isAgentRoom(room)) {
+        unchanged = distance < 10;
+        if (unchanged && !allowUnchanged && !isAgentRoom(room)) {
           print("⚠️  Skipping - only moved ${distance.toStringAsFixed(1)}m (threshold: 10m)");
           return false;
         }
@@ -916,7 +932,7 @@ class RoomService {
           
           // Save to room-specific location history
           final myUserId = client.userID;
-          if (myUserId != null) {
+          if (myUserId != null && !(unchanged && allowUnchanged)) {
             // Save to room-specific history
             if (roomLocationHistoryRepository != null) {
               await roomLocationHistoryRepository!.addLocationPoint(
@@ -971,7 +987,8 @@ class RoomService {
         .length;
   }
 
-  Future<void> updateRooms(LocationUpdate location) async {
+  Future<void> updateRooms(LocationUpdate location,
+      {bool allowUnchanged = false}) async {
     // Prevent rapid duplicate updates
     final now = DateTime.now();
     if (_lastUpdateTime != null && 
@@ -1079,7 +1096,8 @@ class RoomService {
       final startTime = DateTime.now();
 
       final results = await Future.wait(
-        roomsToUpdate.map((roomId) => sendLocationEvent(roomId, location)),
+        roomsToUpdate.map((roomId) => sendLocationEvent(roomId, location,
+            allowUnchanged: allowUnchanged)),
         eagerError: false, // Continue even if some sends fail
       );
 

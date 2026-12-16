@@ -41,6 +41,7 @@ import 'package:grid_frontend/services/user_service.dart';
 import 'package:grid_frontend/services/room_service.dart';
 import 'package:grid_frontend/services/sharing_state_notifier.dart';
 import 'package:grid_frontend/services/location/location_dispatch.dart';
+import 'package:grid_frontend/services/location/location_sender_owner.dart';
 import 'package:grid_frontend/services/location/home_geofence_service.dart';
 import 'package:grid_frontend/services/user_device_status_cache.dart';
 import 'package:grid_frontend/services/log_stream_service.dart';
@@ -100,6 +101,7 @@ void main() async {
           return;
         } catch (e, s) {
           debugPrint('[Boot] FATAL: $e\n$s');
+          AppLocationSender.instance.release();
           await _runBootErrorFlow(e);
         }
       }
@@ -166,6 +168,9 @@ Future<void> _boot() async {
   }
 
   await vod.init().timeout(const Duration(seconds: 15));
+
+  // From here on the app sends locations, not the background worker.
+  await AppLocationSender.instance.claim();
 
   // Initialize Matrix Client with backwards compatible database
   final database = await BackwardsCompatibilityService.createMatrixDatabase()
@@ -304,6 +309,7 @@ Future<void> _boot() async {
     locationManager,
     roomLocationHistoryRepository: roomLocationHistoryRepository,
   )..locationDispatch = locationDispatch;
+  AppLocationSender.instance.onFix(roomService.sendBackgroundFix);
 
   final messageParser = MessageParser();
 

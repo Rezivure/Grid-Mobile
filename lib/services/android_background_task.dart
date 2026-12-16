@@ -2,6 +2,7 @@ import 'dart:ui' show DartPluginRegistrant;
 import 'location/location_update.dart';
 import 'linked_agent_service.dart';
 import 'matrix_http_client.dart';
+import 'location/location_sender_owner.dart';
 import 'location/location_sharing_guard.dart';
 import 'package:flutter/foundation.dart' show compute;
 import 'package:flutter/widgets.dart' show WidgetsFlutterBinding;
@@ -204,6 +205,37 @@ Future<void> _processBackgroundLocationBody(
     batteryLevel: batteryLevel,
     isCharging: isCharging,
   );
+  final turn = await WorkerLocationTurn.begin(location);
+  try {
+    if (turn.clientIsStale) await _closeClient();
+    if (!turn.shouldSend) {
+      print('[HeadlessTask] App is running; it will send this fix');
+      return;
+    }
+    await _sendLocation(location, turn);
+    // The app may have started meanwhile. Finish with the client before it
+    // opens its own.
+    if (turn.clientIsStale) await _closeClient();
+  } finally {
+    turn.end();
+  }
+}
+
+Future<void> _closeClient() async {
+  final client = _cachedClient;
+  _cachedClient = null;
+  _cachedDatabase = null;
+  _cachedDatabaseService = null;
+  try {
+    // sqflite shares one connection per file across the whole process, so
+    // closing the database here would close it for the app too.
+    await client?.dispose(closeDatabase: false);
+  } catch (e) {
+    print('[HeadlessTask] Could not close Matrix client: $e');
+  }
+}
+
+Future<void> _sendLocation(LocationUpdate location, WorkerLocationTurn turn) async {
   var initFailed = false;
   try {
     // Check before opening Matrix or its database. This also protects a
@@ -269,6 +301,7 @@ Future<void> _processBackgroundLocationBody(
     final currentTimestamp = DateTime.now().millisecondsSinceEpoch ~/ 1000;
 
     for (Room room in rooms) {
+      if (!turn.shouldSend) break;
       try {
         print("Grid: Processing room ${room.name} (${room.id})");
 
@@ -288,19 +321,20 @@ Future<void> _processBackgroundLocationBody(
         if (joinedMembers.length > 1) {
           if (!isAgentRoom(room) && !await _checkSharingWindow(room, joinedMembers, _cachedClient!, userService)) continue;
 
+          if (!turn.shouldSend) break;
           await _sendLocationUpdate(
             room,
-            latitude,
-            longitude,
-            accuracy,
+            location.latitude,
+            location.longitude,
+            location.accuracy,
             location: location,
             agents: agents,
             users: userService,
-            capturedAt: timestamp,
-            speed: speed,
-            heading: heading,
-            batteryLevel: batteryLevel,
-            isCharging: isCharging,
+            capturedAt: location.timestamp,
+            speed: location.speed,
+            heading: location.heading,
+            batteryLevel: location.batteryLevel,
+            isCharging: location.isCharging,
           );
         } else {
           print("Grid: Skipping room ${room.id} - insufficient members");

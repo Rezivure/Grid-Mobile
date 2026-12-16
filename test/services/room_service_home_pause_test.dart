@@ -6,7 +6,9 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:grid_frontend/services/room_service.dart';
 import 'package:grid_frontend/services/user_service.dart';
 import 'package:grid_frontend/services/location_manager.dart';
+import 'package:grid_frontend/services/location/location_dispatch.dart';
 import 'package:grid_frontend/services/location/location_update.dart';
+import 'package:grid_frontend/services/sharing_state_notifier.dart';
 import 'package:grid_frontend/services/location/location_sharing_guard.dart';
 import 'package:grid_frontend/repositories/user_repository.dart';
 import 'package:grid_frontend/repositories/user_keys_repository.dart';
@@ -137,5 +139,44 @@ void main() {
     expect(await service.sendLocationEvent('!room:test', fix(.01)), isTrue);
     await Future<void>.delayed(const Duration(milliseconds: 20));
     expect(sent.map((e) => e['geo_uri']), ['geo:0.01,0.0']);
+  });
+
+  group('fixes handed over by the background worker', () {
+    late SharedPreferences prefs;
+
+    setUp(() async {
+      prefs = await SharedPreferences.getInstance();
+      await prefs.setBool('auto_pause_at_home_enabled', false);
+      when(() => room.encrypted).thenReturn(true);
+      when(() => room.sendEvent(any())).thenAnswer((_) async => r'$event');
+      when(() => service.client.rooms).thenReturn([room]);
+      service.locationDispatch = LocationDispatch(SharingStateNotifier());
+    });
+
+    test('are sent even when the position is unchanged', () async {
+      expect(await service.sendLocationEvent('!room:test', fix(1)), isTrue);
+      // The app's own repeat fixes are still skipped.
+      expect(await service.sendLocationEvent('!room:test', fix(1)), isFalse);
+      await service.sendBackgroundFix(fix(1));
+      verify(() => room.sendEvent(any())).called(2);
+    });
+
+    test('are skipped right after another send', () async {
+      await service.sendBackgroundFix(fix(1));
+      await service.sendBackgroundFix(fix(1));
+      verify(() => room.sendEvent(any())).called(1);
+    });
+
+    test('are not sent while incognito', () async {
+      await prefs.setBool('incognito_mode', true);
+      await service.sendBackgroundFix(fix(1));
+      verifyNever(() => room.sendEvent(any()));
+    });
+
+    test('are not sent from home while paused there', () async {
+      await prefs.setBool('auto_pause_at_home_enabled', true);
+      await service.sendBackgroundFix(fix(0));
+      verifyNever(() => room.sendEvent(any()));
+    });
   });
 }
