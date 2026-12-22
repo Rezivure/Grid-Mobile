@@ -277,10 +277,13 @@ class OlmManager {
       _uploadKeysLock = false;
 
       // we failed to upload the keys. If we only tried to upload one time keys, try to recover by removing them and generating new ones.
+      // Grid patch: this recovery used to run only for dehydrated devices
+      // (`dehydratedDeviceAlgorithm != null`). A normal device whose
+      // one-time keys the server rejected then re-sent the same keys on
+      // every sync and stayed rejected forever. See patches/matrix/GRID_PATCH.md.
       if (!uploadDeviceKeys &&
           unusedFallbackKey != false &&
           retry > 0 &&
-          dehydratedDeviceAlgorithm != null &&
           signedOneTimeKeys.isNotEmpty &&
           exception.error == MatrixError.M_UNKNOWN) {
         Logs().w('Rotating otks because upload failed', exception);
@@ -296,6 +299,8 @@ class OlmManager {
           oldKeyCount: oldKeyCount,
           updateDatabase: updateDatabase,
           unusedFallbackKey: unusedFallbackKey,
+          dehydratedDeviceAlgorithm: dehydratedDeviceAlgorithm,
+          dehydratedDevicePickleKey: dehydratedDevicePickleKey,
           retry: retry - 1,
         );
       }
