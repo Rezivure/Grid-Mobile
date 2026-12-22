@@ -3,6 +3,7 @@ import 'package:flutter/foundation.dart';
 import 'package:matrix/matrix.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
+import 'package:grid_frontend/utilities/utils.dart' as utils;
 
 /// Service responsible for registering/unregistering Matrix push notification
 /// pushers with Synapse via the Matrix SDK's built-in `postPusher` /
@@ -60,6 +61,10 @@ class PushNotificationService {
       return;
     }
 
+    if (!utils.isCustomHomeserver(client.homeserver?.host ?? '')) {
+      await silenceEncryptedEventPushes(client);
+    }
+
     try {
       final PusherConfig config = await _detectPusherConfig();
       await _setPusher(config);
@@ -67,6 +72,41 @@ class PushNotificationService {
       debugPrint('[Push] Pusher registered: ${config.transport} / ${config.appId}');
     } catch (e, st) {
       debugPrint('[Push] Failed to register pusher: $e\n$st');
+    }
+  }
+
+  /// Push rule that stops pushes for encrypted events.
+  static const String silentEncryptedRuleId = 'app.mygrid.silent_encrypted';
+
+  /// Adds an account push rule so the homeserver does not push encrypted
+  /// events.
+  ///
+  /// Nearly all of them are location updates, sent every few minutes. The
+  /// server cannot read them, so by default it pushes every one, and the
+  /// iOS notification extension, which cannot decrypt them either, would
+  /// show "New activity in Grid" each time. Invites are not encrypted and
+  /// still push.
+  ///
+  /// Push rules apply to the whole account, so this is only set on the
+  /// default server, where accounts are used only by Grid.
+  @visibleForTesting
+  static Future<void> silenceEncryptedEventPushes(MatrixApi api) async {
+    try {
+      await api.setPushRule(
+        PushRuleKind.override,
+        silentEncryptedRuleId,
+        const [],
+        conditions: [
+          PushCondition(
+            kind: 'event_match',
+            key: 'type',
+            pattern: 'm.room.encrypted',
+          ),
+        ],
+      );
+      debugPrint('[Push] Encrypted event pushes turned off');
+    } catch (e) {
+      debugPrint('[Push] Failed to set push rule for encrypted events: $e');
     }
   }
 
