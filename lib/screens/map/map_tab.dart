@@ -680,18 +680,14 @@ class _MapTabState extends State<MapTab>
         final pauseDuration = DateTime.now().difference(lastFg);
         if (pauseDuration.inSeconds > _longPauseThresholdSeconds) {
           print(
-              '[MapTab] Long pause detected (${pauseDuration.inSeconds}s) - restarting');
-          // Mark handled so the stale ts can't re-trigger another restart.
+              '[MapTab] Long pause detected (${pauseDuration.inSeconds}s) - recovering');
+          // Mark handled so the stale ts can't re-trigger another recovery.
           unawaited(_persistLastForegroundTs(DateTime.now()));
-          if (mounted) {
-            Navigator.of(context).pushAndRemoveUntil(
-              MaterialPageRoute(
-                builder: (context) =>
-                    AppInitializer(client: context.read<Client>()),
-              ),
-              (route) => false,
-            );
-          }
+          // Recover in place. Rebuilding the app here let the old MapTab's
+          // dispose() stop location tracking after the new MapTab had
+          // started it, so sharing stayed off until the app was restarted.
+          await AvatarCacheService().reloadFromPersistent();
+          if (mounted) _refreshAfterLongPause();
           return;
         }
       }
@@ -739,17 +735,22 @@ class _MapTabState extends State<MapTab>
       await AvatarCacheService().reloadFromPersistent();
       if (!mounted) return;
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (!mounted) return;
-        try {
-          context.read<AvatarBloc>().add(RefreshAllAvatars());
-          context.read<MapBloc>().add(MapLoadUserLocations());
-          context.read<SyncManager>().handleAppLifecycleState(true);
-        } catch (e) {
-          print('[MapTab] Cold-launch recovery dispatch failed: $e');
-        }
+        if (mounted) _refreshAfterLongPause();
       });
     } catch (e) {
       print('[MapTab] Cold-launch long-pause check failed: $e');
+    }
+  }
+
+  /// Refreshes avatars, contact locations and sync after a long time in the
+  /// background. Call after reloading the avatar cache from disk.
+  void _refreshAfterLongPause() {
+    try {
+      context.read<AvatarBloc>().add(RefreshAllAvatars());
+      context.read<MapBloc>().add(MapLoadUserLocations());
+      context.read<SyncManager>().handleAppLifecycleState(true);
+    } catch (e) {
+      print('[MapTab] Long-pause recovery dispatch failed: $e');
     }
   }
 
