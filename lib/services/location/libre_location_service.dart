@@ -231,11 +231,46 @@ class LibreLocationService implements LocationService {
     }
   }
 
+  /// How long to wait for iOS to answer a While Using to Always upgrade.
+  static const Duration permissionUpgradeTimeout = Duration(seconds: 10);
+
+  /// Decides the location permission to track with.
+  ///
+  /// Always needs no request. On iOS, a request to upgrade While Using to
+  /// Always may never be answered: iOS shows that prompt at most once and
+  /// reports nothing when it skips it. Tracking must still start, so after
+  /// [upgradeTimeout] the current While Using permission is used.
+  /// [check], [request] and [isIOS] exist for tests.
+  @visibleForTesting
+  static Future<libre.LocationPermission> resolvePermission({
+    Future<libre.LocationPermission> Function()? check,
+    Future<libre.LocationPermission> Function()? request,
+    bool? isIOS,
+    Duration upgradeTimeout = permissionUpgradeTimeout,
+  }) async {
+    final checkPermission = check ?? libre.LibreLocation.checkPermission;
+    final requestPermission = request ?? libre.LibreLocation.requestPermission;
+
+    final current = await checkPermission();
+    if (current == libre.LocationPermission.always) return current;
+
+    if (current == libre.LocationPermission.whileInUse &&
+        (isIOS ?? Platform.isIOS)) {
+      return requestPermission().timeout(upgradeTimeout, onTimeout: () {
+        print("Always permission request was not answered; "
+            "continuing with While Using");
+        DebugLogService.instance.log('permission_upgrade_timeout', {});
+        return current;
+      });
+    }
+    return requestPermission();
+  }
+
   @override
   Future<bool> requestPermission() async {
     try {
       print("Requesting location permissions...");
-      final permission = await libre.LibreLocation.requestPermission();
+      final permission = await resolvePermission();
       print("Permission status: $permission");
       
       DebugLogService.instance.log('permission', {'status': permission.toString()});
