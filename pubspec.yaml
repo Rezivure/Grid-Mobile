@@ -105,6 +105,10 @@ dependency_overrides:
   vodozemac: 0.5.0
   flutter_rust_bridge:
     path: patches/flutter_rust_bridge
+  # matrix 4.0.0 with one change in lib/encryption/olm_manager.dart: a rejected
+  # one-time key upload is recovered for normal devices too. See patches/matrix/GRID_PATCH.md.
+  matrix:
+    path: patches/matrix
   # Fork of maplibre_gl v0.26.1 with upstream PR #820 backported + the
   # zero-frame guard extended to camera#move and camera#animate handlers.
   # Fixes the SIGABRT out of mbgl::LatLng that no Dart-side gating could

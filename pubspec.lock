@@ -1177,10 +1177,9 @@ packages:
   matrix:
     dependency: "direct main"
     description:
-      name: matrix
-      sha256: "0660c8f662f53b56eb2c0d7a7019517b735f20218ce35bc20f44de43bc3a9466"
-      url: "https://pub.dev"
-    source: hosted
+      path: "patches/matrix"
+      relative: true
+    source: path
     version: "4.0.0"
   meta:
     dependency: transitive
