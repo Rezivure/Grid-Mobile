@@ -611,6 +611,15 @@ class _SignUpScreenState extends State<SignUpScreen> with TickerProviderStateMix
 
   // ── Sign up flow (logic preserved verbatim) ───────────────────────────────
 
+  Uri get _homeserverUri {
+    final homeserver = _homeserver.trim();
+    if (homeserver.startsWith('http://') ||
+        homeserver.startsWith('https://')) {
+      return Uri.parse(homeserver);
+    }
+    return Uri.https(homeserver, '');
+  }
+
   Future<void> _signUp() async {
     setState(() {
       _isLoading = true;
@@ -636,7 +645,7 @@ class _SignUpScreenState extends State<SignUpScreen> with TickerProviderStateMix
         await client.logout();
       }
 
-      await client.checkHomeserver(Uri.https(_homeserver.trim(), ''));
+      await client.checkHomeserver(_homeserverUri);
 
       await _registerUser(client, username, password);
     } catch (e) {
@@ -692,13 +701,14 @@ class _SignUpScreenState extends State<SignUpScreen> with TickerProviderStateMix
                 builder: (dialogContext, updateDialogState) {
                   return AlertDialog(
                     title: const Text('Verify you are human'),
+                    scrollable: true,
                     content: Column(
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         const Text('Complete the Google reCAPTCHA challenge.'),
                         RecaptchaWidget(
                           siteKey: siteKey,
-                          baseUrl: Uri.https(_homeserver.trim(), '').toString(),
+                          baseUrl: _homeserverUri.origin,
                           onTokenReceived: (value) {
                             Navigator.of(dialogContext).pop(value);
                           },

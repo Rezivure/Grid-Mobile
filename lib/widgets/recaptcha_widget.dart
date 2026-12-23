@@ -124,11 +124,10 @@ class _RecaptchaWidgetState extends State<RecaptchaWidget> {
             }
           },
           onWebResourceError: (error) {
-            if (mounted) {
-              widget.onError?.call(
-                'Unable to load Google reCAPTCHA: ${error.description}',
-              );
-            }
+            if (!mounted || error.isForMainFrame == false) return;
+            widget.onError?.call(
+              'Unable to load Google reCAPTCHA: ${error.description}',
+            );
           },
         ),
       )
