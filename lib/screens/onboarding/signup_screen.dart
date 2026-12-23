@@ -15,6 +15,7 @@ import 'package:grid_frontend/styles/tokens.dart';
 import 'package:grid_frontend/styles/grid_colors.dart';
 import 'package:grid_frontend/widgets/grid/grid_button.dart';
 import 'package:grid_frontend/widgets/grid/grid_mono.dart';
+import 'package:grid_frontend/widgets/recaptcha_widget.dart';
 
 class SignUpScreen extends StatefulWidget {
   @override
@@ -646,68 +647,143 @@ class _SignUpScreenState extends State<SignUpScreen> with TickerProviderStateMix
     }
   }
 
-  Future<void> _registerUser(Client client, String username, String password) async {
+  Future<void> _registerUser(
+    Client client,
+    String username,
+    String password,
+  ) async {
     try {
-      final response = await client.register(
-        kind: AccountKind.user,
-        username: username,
-        password: password,
-        auth: null,
-        deviceId: null,
-        initialDeviceDisplayName: 'Grid App Device',
-        inhibitLogin: false,
-        refreshToken: true,
+      final firstUpdate = Completer<void>();
+      final uia = UiaRequest<RegisterResponse>(
+        request: (auth) => client.register(
+          kind: AccountKind.user,
+          username: username,
+          password: password,
+          auth: auth,
+          deviceId: null,
+          initialDeviceDisplayName: 'Grid App Device',
+          inhibitLogin: false,
+          refreshToken: true,
+        ),
+        onUpdate: (state) {
+          if (state != UiaRequestState.loading &&
+              !firstUpdate.isCompleted) {
+            firstUpdate.complete();
+          }
+        },
       );
+      await firstUpdate.future;
 
+      while (uia.state == UiaRequestState.waitForUser) {
+        if (uia.nextStages.contains(AuthenticationTypes.recaptcha)) {
+          final params = uia.params[AuthenticationTypes.recaptcha];
+          if (params is! Map ||
+              params['public_key'] is! String ||
+              uia.session == null) {
+            throw Exception('Invalid reCAPTCHA parameters from homeserver.');
+          }
+          final siteKey = params['public_key'] as String;
+          String? captchaError;
+          final token = await showDialog<String>(
+            context: context,
+            barrierDismissible: false,
+            builder: (dialogContext) {
+              return StatefulBuilder(
+                builder: (dialogContext, updateDialogState) {
+                  return AlertDialog(
+                    title: const Text('Verify you are human'),
+                    content: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const Text('Complete the Google reCAPTCHA challenge.'),
+                        RecaptchaWidget(
+                          siteKey: siteKey,
+                          baseUrl: Uri.https(_homeserver.trim(), '').toString(),
+                          onTokenReceived: (value) {
+                            Navigator.of(dialogContext).pop(value);
+                          },
+                          onError: (error) {
+                            updateDialogState(() {
+                              captchaError = error;
+                            });
+                          },
+                        ),
+                        if (captchaError != null)
+                          Text(
+                            captchaError!,
+                            style: TextStyle(
+                              color: Theme.of(dialogContext).colorScheme.error,
+                            ),
+                          ),
+                      ],
+                    ),
+                    actions: [
+                      TextButton(
+                        onPressed: () => Navigator.of(dialogContext).pop(),
+                        child: const Text('Cancel'),
+                      ),
+                    ],
+                  );
+                },
+              );
+            },
+          );
+          if (token == null || token.isEmpty) {
+            uia.cancel();
+            throw Exception('CAPTCHA verification was cancelled.');
+          }
+          await uia.completeStage(
+            AuthenticationRecaptcha(
+              session: uia.session!,
+              response: token,
+            ),
+          );
+          continue;
+        }
+
+        if (uia.nextStages.contains(AuthenticationTypes.emailIdentity)) {
+          throw Exception(
+            'Homeserver requires email verification. '
+            'Email verification is not supported yet.',
+          );
+        }
+        if (uia.nextStages.length == 1 &&
+            uia.nextStages.contains(AuthenticationTypes.dummy)) {
+          await uia.completeStage(
+            AuthenticationData(
+              type: AuthenticationTypes.dummy,
+              session: uia.session,
+            ),
+          );
+          continue;
+        }
+
+        throw Exception(
+          'Unsupported authentication stage: '
+          '${uia.nextStages.join(', ')}',
+        );
+      }
+      if (uia.state != UiaRequestState.done || uia.result == null) {
+        throw uia.error ??
+            Exception('Registration did not complete successfully.');
+      }
+
+      final response = uia.result!;
       if (response.accessToken == null || response.userId == null) {
-        throw Exception('Access token or user ID is null after registration.');
+        throw Exception('Access token or user ID is null.');
       }
 
       await _saveToken(response.accessToken!, response.userId!);
-
-      Navigator.pushReplacementNamed(context, '/main');
+      if (mounted) {
+        Navigator.pushReplacementNamed(context, '/main');
+      }
     } catch (e) {
-      if (e is MatrixException && e.errcode == 'M_FORBIDDEN') {
-        await _handleAdditionalAuth(client, username, password, e.session);
-      } else {
+      if (mounted) {
         setState(() {
           _errorMessage = context.l10n.onboardingFailedToSignUp('$e');
           _isLoading = false;
         });
       }
-    }
-  }
-
-  Future<void> _handleAdditionalAuth(Client client, String username, String password, String? session) async {
-    try {
-      final authData = AuthenticationData(
-        type: 'm.login.dummy',
-        session: session,
-      );
-
-      final response = await client.register(
-        kind: AccountKind.user,
-        username: username,
-        password: password,
-        auth: authData,
-        deviceId: null,
-        initialDeviceDisplayName: 'Grid App Device',
-        inhibitLogin: false,
-        refreshToken: true,
-      );
-
-      if (response.accessToken == null || response.userId == null) {
-        throw Exception('Access token or user ID is null after registration.');
-      }
-
-      await _saveToken(response.accessToken!, response.userId!);
-
-      Navigator.pushReplacementNamed(context, '/main');
-    } catch (e) {
-      setState(() {
-        _errorMessage = context.l10n.onboardingFailedToSignUp('$e');
-        _isLoading = false;
-      });
     }
   }
 
